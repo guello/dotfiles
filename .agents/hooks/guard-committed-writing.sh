@@ -12,7 +12,7 @@
 # Hard boundaries are also applied to:
 # - em or en dashes
 # - session links
-# - Claude-Session trailers
+# - Claude-Session trailers and claude.ai links
 # - AI co-author or "Generated with" lines
 #
 # Code, URLs, quotations, headings, and tables are skipped.
@@ -59,6 +59,8 @@ CONTRACTION = re.compile(
     re.IGNORECASE,
 )
 SESSION_LINK = re.compile(r"claude\.ai/code/session_\w+")
+PRIVATE_LINK = re.compile(r"claude\.ai/(?:artifact|code|chat|project|share)s?/", re.IGNORECASE)
+PRIVATE_ISSUE = "claude.ai link: artifacts, sessions, and chats are owner-scoped and must never be included in GitHub text or a commit. Describe the result or attach images instead."
 SESSION_TRAILER = re.compile(r"^\s*Claude-Session:", re.MULTILINE)
 AI_COAUTHOR = re.compile(
     r"^\s*Co-authored-by:.*\b(claude|anthropic|codex|openai|copilot|cursor|gemini)\b",
@@ -301,6 +303,8 @@ def command_mode(cmd, cwd):
                 and seg[2] in ("create", "edit", "comment", "review"):
             texts += collect(seg[3:], ("-t", "--title", "-b", "--body", "-n", "--notes"),
                              ("-F", "--body-file", "--notes-file"), False)
+        if len(seg) > 1 and seg[0] == "gh" and seg[1] == "api" and PRIVATE_LINK.search(" ".join(seg)):
+            emit([PRIVATE_ISSUE], "", "this GitHub API call")
 
     resolved = [t for t in (resolve(v, f, bodies, cwd) for v, f in texts) if t]
     if not resolved:
@@ -311,6 +315,8 @@ def command_mode(cmd, cwd):
         issues.append("em or en dash (AGENTS.md hard boundary): use a period, comma, colon, hyphen, or parentheses")
     if SESSION_LINK.search(raw) or SESSION_TRAILER.search(raw):
         issues.append("session link or Claude-Session trailer: remove it (AGENTS.md attribution rule)")
+    if PRIVATE_LINK.search(raw):
+        issues.append(PRIVATE_ISSUE)
     if AI_COAUTHOR.search(raw) or GENERATED.search(raw):
         issues.append("AI co-author or Generated-with line: remove it (AGENTS.md attribution rule)")
     prose = "\n\n".join(CC_PREFIX.sub("", t, count=1) for t in resolved)
@@ -355,7 +361,7 @@ fi
 cmd="$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)"
 case "$cmd" in
   "") ;;
-  *git*" commit"* | *git*" tag "* | *"gh pr "* | *"gh issue "* | *"gh release "*)
+  *git*" commit"* | *git*" tag "* | *"gh pr "* | *"gh issue "* | *"gh release "* | *"gh api "*claude.ai/*)
     ste
     exit 0
     ;;
