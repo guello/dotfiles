@@ -19,7 +19,7 @@
 #                  other than the default one to its compare page against the default branch
 # Segments: logo repo branch status model effort fast-mode context five-hour seven-day
 #           five-hour-burn seven-day-burn. A burn segment prints the window's used
-#           percentage over its elapsed percentage, hidden while the window is barely in.
+#           percentage over its elapsed percentage.
 
 set -uo pipefail
 
@@ -85,7 +85,7 @@ COLOR_CONTEXT_CRIT="31"       # red
 BURN_COOL=70
 BURN_HOT=110
 BURN_CRIT=150
-BURN_MIN_ELAPSED_PCT=10
+BURN_MIN_ELAPSED_PCT=0
 FIVE_HOUR_SECONDS=18000
 SEVEN_DAY_SECONDS=604800
 
@@ -421,6 +421,10 @@ format_remaining() {
 burn_index() {
   local pct=$1 resets_at=$2 window=$3
   local now rem elapsed
+  if awk -v pct="$pct" 'BEGIN { exit !(pct + 0 == 0) }'; then
+    printf '0'
+    return
+  fi
   now=$(date +%s)
   rem=$((resets_at - now))
   [[ "$rem" -lt 0 ]] && rem=0
