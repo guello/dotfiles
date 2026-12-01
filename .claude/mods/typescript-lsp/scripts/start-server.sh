@@ -10,7 +10,7 @@ set -euo pipefail
 
 require() {
   if ! command -v "$1" >/dev/null 2>&1; then
-    printf 'typescript-workspace-lsp: %s not found, run "npm install -g %s"\n' "$1" "$2" >&2
+    printf 'typescript-lsp: %s not found, run "npm install -g %s"\n' "$1" "$2" >&2
     exit 127
   fi
 }
