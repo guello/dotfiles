@@ -156,7 +156,7 @@ defaults -currentHost write com.apple.controlcenter Battery -int 1
 defaults -currentHost write com.apple.controlcenter BatteryShowPercentage -bool true
 defaults -currentHost write com.apple.controlcenter BatteryShowEnergyMode -bool true
 defaults -currentHost write com.apple.controlcenter Sound -int 18
-defaults -currentHost write com.apple.controlcenter NowPlaying -int 2
+defaults -currentHost write com.apple.controlcenter NowPlaying -int 8
 defaults -currentHost write com.apple.controlcenter WiFi -int 2
 defaults -currentHost write com.apple.controlcenter Bluetooth -int 2
 defaults -currentHost write com.apple.controlcenter Display -int 2
