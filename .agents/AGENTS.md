@@ -65,7 +65,7 @@ Before the task, read the file of each row that applies, unless it is already in
 | React or Next.js                                    | `rules/react.md`                                      |
 | UI or animation                                     | `rules/design.md`, `rules/motion.md` for animation    |
 | Browser work or UI verification                     | `rules/browser.md`                                    |
-| Prose, commit messages, and technical text          | `rules/writing.md`                                    |
+| Prose, code comments, and commit messages           | `rules/writing.md`                                    |
 | GitHub issues, pull requests, or projects           | `rules/github.md`                                     |
 | Sentry issues, events, or API                       | `rules/sentry.md`                                     |
 | `$HOME` dotfiles                                    | `rules/dotfiles/repository.md`                        |
