@@ -90,6 +90,8 @@ cask "tailscale-app"
 cask "terminal-browser"
 # Open-source BitTorrent client
 cask "transmission"
+# Command-line interface for Vercel
+cask "vercel"
 # Open-source code editor
 cask "visual-studio-code"
 # Native desktop client for WhatsApp
