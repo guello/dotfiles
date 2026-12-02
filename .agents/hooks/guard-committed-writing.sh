@@ -378,7 +378,7 @@ esac
 
 dir="$(dirname "$abs")"
 while [ ! -d "$dir" ] && [ "$dir" != "/" ]; do dir="$(dirname "$dir")"; done
-git -C "$dir" rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
+[ "$(git -C "$dir" rev-parse --is-inside-work-tree 2>/dev/null)" = true ] || exit 0
 git -C "$dir" check-ignore -q "$abs" 2>/dev/null && exit 0
 top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || true)"
 
