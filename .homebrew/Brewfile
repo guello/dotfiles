@@ -72,6 +72,7 @@ brew "getsentry/tools/sentry", trusted: true
 cask "1password"
 # Command-line interface for 1Password
 cask "1password-cli"
+# JetBrains Mono patched with Nerd Fonts developer icons
 cask "font-jetbrains-mono-nerd-font"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
