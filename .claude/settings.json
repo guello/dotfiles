@@ -84,12 +84,6 @@
             "type": "command",
             "command": "$HOME/.agents/hooks/autoname-session.sh",
             "timeout": 20
-          },
-          {
-            "type": "command",
-            "command": "$HOME/.agents/hooks/route-request.sh",
-            "timeout": 25,
-            "statusMessage": "Routing request"
           }
         ]
       }
