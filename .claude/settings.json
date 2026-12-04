@@ -139,11 +139,6 @@
     "bgIsolation": "none"
   },
   "workflowSizeGuideline": "small",
-  "statusLine": {
-    "type": "command",
-    "command": "~/.claude/statusline.sh",
-    "refreshInterval": 5
-  },
   "enabledPlugins": {
     "cc-plugin-you-should-know@builtin": true,
     "cowork-plugin-management@synced": false,
@@ -209,6 +204,13 @@
   "autoCompactWindow": 400000,
   "fastModePerSessionOptIn": true,
   "askUserQuestionTimeout": "never",
+  "pluginConfigs": {
+    "statusline@inline": {
+      "options": {
+        "theme": "mono"
+      }
+    }
+  },
   "autoUpdatesChannel": "latest",
   "plansDirectory": ".agents/plans",
   "tui": "fullscreen",
