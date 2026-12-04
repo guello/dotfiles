@@ -64,6 +64,8 @@ brew "shellcheck"
 brew "shfmt"
 # Official tldr client written in Rust
 brew "tlrc"
+# Feature-rich command-line audio/video downloader
+brew "yt-dlp"
 # OpenCode V2 - the AI coding agent for the terminal
 brew "anomalyco/tap/opencode-v2", trusted: true
 # Sentry command-line tool for error monitoring and debugging
