@@ -1,9 +1,19 @@
 tap "anomalyco/tap"
 tap "getsentry/tools"
+# Cryptography and SSL/TLS Toolkit
+brew "openssl@4"
+# Library for command-line editing
+brew "readline"
+# General-purpose data compression with high compression ratio
+brew "xz"
+# Zstandard is a real-time compression algorithm
+brew "zstd"
 # Browser automation CLI for AI agents
 brew "agent-browser"
 # YAML Parser
 brew "libyaml"
+# Library for decimal floating point arithmetic
+brew "mpdecimal"
 # Data validation using Python type hints
 brew "pydantic"
 # CLI tool to build, test, debug, and deploy Serverless applications using AWS SAM
@@ -16,8 +26,12 @@ brew "btop"
 brew "bun"
 # Cloudflare Tunnel client (formerly Argo Tunnel)
 brew "cloudflared"
+# GNU multiple precision arithmetic library
+brew "gmp"
 # GNU File, Shell, and Text utilities
 brew "coreutils"
+# GNU internationalization (i18n) and localization (l10n) library
+brew "gettext"
 # GitHub command-line tool
 brew "gh"
 # Distributed revision control system
@@ -42,6 +56,8 @@ brew "mas"
 brew "mole"
 # Open source relational database management system
 brew "mysql"
+# Text-based UI library
+brew "ncurses"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
 # HTTP(S) server and reverse proxy, and IMAP/POP3 proxy server
