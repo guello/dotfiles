@@ -103,8 +103,8 @@ defaults write -g AppleKeyboardUIMode -int 0
 defaults write -g NSAutomaticPeriodSubstitutionEnabled -bool false
 defaults write -g NSAutomaticCapitalizationEnabled -bool true
 defaults write -g NSUserKeyEquivalents -dict-add "System Settings..." '@~^,'
-defaults write com.apple.HIToolbox AppleFnUsageType -int 2
-defaults write com.apple.HIToolbox AppleDictationAutoEnable -int 0
+defaults write com.apple.HIToolbox AppleFnUsageType -int 3
+defaults write com.apple.HIToolbox AppleDictationAutoEnable -int 1
 defaults write com.apple.AppleMultitouchTrackpad Clicking -bool false
 defaults write com.apple.AppleMultitouchTrackpad Dragging -bool false
 defaults write com.apple.AppleMultitouchTrackpad DragLock -bool false
