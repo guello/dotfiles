@@ -1,4 +1,4 @@
-_plugin_path() {
+__plugin_path() {
   emulate -L zsh
   local name=$1
   local custom=$ZSH_CUSTOM/plugins/$name/$name.plugin.zsh
@@ -12,7 +12,7 @@ _plugin_path() {
   return 0
 }
 
-_plugin_update_one() {
+__plugin_update_one() {
   emulate -L zsh
   local name=$1 dir=$ZSH_CUSTOM/plugins/$1
 
@@ -69,7 +69,7 @@ plugin() {
       local name
       integer rc=0
       for name in "$@"; do
-        if _plugin_path $name; then
+        if __plugin_path $name; then
           source $PLUGIN || rc=1
         else
           print -ru2 -- "plugin: not found: $name"
@@ -93,7 +93,7 @@ plugin() {
 
       integer rc=0
       for name in "${names[@]}"; do
-        _plugin_update_one $name || rc=1
+        __plugin_update_one $name || rc=1
       done
       return rc
       ;;

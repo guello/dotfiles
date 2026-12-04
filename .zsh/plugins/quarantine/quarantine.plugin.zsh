@@ -2,19 +2,19 @@ if ((! ${+_quarantine_state_dir})); then
   typeset -gr _quarantine_state_dir=${XDG_STATE_HOME:-~/.local/state}/quarantine
 fi
 
-_quarantine_path() {
+__quarantine_path() {
   emulate -L zsh
   REPLY=${1:A}
 }
 
-_quarantine_record() {
+__quarantine_record() {
   emulate -L zsh
   local target=$1 digest
   digest=$(command md5 -qs $target) || return 1
   REPLY=$_quarantine_state_dir/$digest
 }
 
-_quarantine_value() {
+__quarantine_value() {
   emulate -L zsh
   local target=$1 attrs
   local -a names
@@ -36,11 +36,11 @@ _quarantine_value() {
   return 0
 }
 
-_quarantine_backup() {
+__quarantine_backup() {
   emulate -L zsh
   local target=$1 value=$2 record tmp saved
 
-  _quarantine_record $target || return 1
+  __quarantine_record $target || return 1
   record=$REPLY
   if [[ -d $record ]]; then
     if [[ ! -r $record/path || ! -r $record/value ]]; then
@@ -80,11 +80,11 @@ _quarantine_backup() {
   fi
 }
 
-_quarantine_backup_value() {
+__quarantine_backup_value() {
   emulate -L zsh
   local target=$1 record saved
 
-  _quarantine_record $target || return 2
+  __quarantine_record $target || return 2
   record=$REPLY
   [[ -d $record ]] || return 1
   if [[ ! -r $record/path || ! -r $record/value ]]; then
@@ -100,13 +100,13 @@ _quarantine_backup_value() {
   return 0
 }
 
-_quarantine_for_each() {
+__quarantine_for_each() {
   emulate -L zsh
   local operation=$1 recursive=$2 input=$3 root target
   local -a targets
   integer changed=0 failed=0 result
 
-  _quarantine_path "$input"
+  __quarantine_path "$input"
   root=$REPLY
   targets=($root)
   if ((recursive)) && [[ -d $root ]]; then
@@ -121,7 +121,7 @@ _quarantine_for_each() {
   done
 
   if ((! changed && ! failed)); then
-    if [[ $operation == _quarantine_remove ]]; then
+    if [[ $operation == __quarantine_remove ]]; then
       print -r -- "$input: not quarantined"
     else
       print -r -- "$input: not removed"
@@ -130,15 +130,15 @@ _quarantine_for_each() {
   ((failed == 0))
 }
 
-_quarantine_remove() {
+__quarantine_remove() {
   emulate -L zsh
   local target=$1 value result
 
-  _quarantine_value $target
+  __quarantine_value $target
   result=$?
   ((result == 0)) || return $result
   value=$REPLY
-  _quarantine_backup $target "$value" || return 2
+  __quarantine_backup $target "$value" || return 2
   if ! command xattr -d com.apple.quarantine $target 2>/dev/null; then
     print -ru2 -- "quarantine: cannot remove quarantine attribute: $target"
     return 2
@@ -147,15 +147,15 @@ _quarantine_remove() {
   return 0
 }
 
-_quarantine_restore() {
+__quarantine_restore() {
   emulate -L zsh
   local target=$1 value record result
 
-  _quarantine_backup_value $target
+  __quarantine_backup_value $target
   result=$?
   ((result == 0)) || return $result
   value=$REPLY
-  _quarantine_record $target || return 2
+  __quarantine_record $target || return 2
   record=$REPLY
   if ! command xattr -wx com.apple.quarantine "$value" $target 2>/dev/null; then
     print -ru2 -- "quarantine: cannot restore quarantine attribute: $target"
@@ -169,13 +169,13 @@ _quarantine_restore() {
   return 0
 }
 
-_quarantine_status() {
+__quarantine_status() {
   emulate -L zsh
   local input=$1 verbose=$2 target raw result
 
-  _quarantine_path "$input"
+  __quarantine_path "$input"
   target=$REPLY
-  _quarantine_value $target
+  __quarantine_value $target
   result=$?
   if ((result == 0)); then
     print -r -- "$input: quarantined"
@@ -187,7 +187,7 @@ _quarantine_status() {
   fi
   ((result == 1)) || return 1
 
-  _quarantine_backup_value $target
+  __quarantine_backup_value $target
   result=$?
   if ((result == 0)); then
     print -r -- "$input: removed"
@@ -201,7 +201,7 @@ _quarantine_status() {
   print -r -- "$input: not quarantined"
 }
 
-_quarantine_help() {
+__quarantine_help() {
   print -r -- 'Usage: quarantine <command>'
   print
   print -r -- 'Commands:'
@@ -242,7 +242,7 @@ quarantine() {
         return 1
       fi
       for target in "${paths[@]}"; do
-        _quarantine_status "$target" $verbose || rc=1
+        __quarantine_status "$target" $verbose || rc=1
       done
       return $rc
       ;;
@@ -268,7 +268,7 @@ quarantine() {
         return 1
       fi
       for target in "${paths[@]}"; do
-        _quarantine_for_each _quarantine_$cmd $recursive "$target" || rc=1
+        __quarantine_for_each _quarantine_$cmd $recursive "$target" || rc=1
       done
       return $rc
       ;;
@@ -278,7 +278,7 @@ quarantine() {
         return 1
       fi
       raw=$1
-      _quarantine_path "$2"
+      __quarantine_path "$2"
       target=$REPLY
       if [[ ! -e $target && ! -L $target ]]; then
         print -ru2 -- "quarantine: path not found: $2"
@@ -291,12 +291,12 @@ quarantine() {
       print -r -- "$2: quarantined"
       ;;
     help | -h | --help | '')
-      _quarantine_help
+      __quarantine_help
       ;;
     *)
       print -ru2 -- "quarantine: unknown command: $cmd"
       print -ru2
-      _quarantine_help >&2
+      __quarantine_help >&2
       return 1
       ;;
   esac

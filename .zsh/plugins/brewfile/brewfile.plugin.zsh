@@ -1,4 +1,4 @@
-_brewfile_global_file() {
+__brewfile_global_file() {
   if [[ -n ${HOMEBREW_BUNDLE_FILE_GLOBAL:-} ]]; then
     print -r -- $HOMEBREW_BUNDLE_FILE_GLOBAL
   elif [[ -n ${XDG_CONFIG_HOME:-} ]]; then
@@ -10,9 +10,9 @@ _brewfile_global_file() {
   fi
 }
 
-_brewfile_dump() {
+__brewfile_dump() {
   emulate -L zsh
-  local file=$(_brewfile_global_file) tmp mode
+  local file=$(__brewfile_global_file) tmp mode
   file=${file:a}
   tmp=$(command mktemp $file.XXXXXX) || return 1
   mode=$(command stat -f '%Lp' $file 2>/dev/null)
@@ -25,9 +25,9 @@ _brewfile_dump() {
   return 1
 }
 
-_brewfile_sync() {
+__brewfile_sync() {
   emulate -L zsh
-  if ! _brewfile_dump &>/dev/null; then
+  if ! __brewfile_dump &>/dev/null; then
     print -ru2 -- 'brewfile: Brewfile sync failed'
   fi
 }
@@ -48,7 +48,7 @@ brew() {
       if (( $# )); then
         command brew bundle dump --brews --casks --taps --mas --force --no-restart "$@"
       else
-        _brewfile_dump
+        __brewfile_dump
       fi
       ;;
     fresh)
@@ -72,7 +72,7 @@ brew() {
       local exit=$?
       if (( ${dump_commands[(Ie)$cmd]} )) && (( exit == 0 )) &&
         (( ! ${@[(Ie)-h]} )) && (( ! ${@[(Ie)--help]} )); then
-        _brewfile_sync &!
+        __brewfile_sync &!
       fi
       return $exit
       ;;
@@ -95,7 +95,7 @@ mas() {
   local exit=$?
 
   if (( in_dump )) && (( exit == 0 )); then
-    _brewfile_sync &!
+    __brewfile_sync &!
   fi
 
   return $exit

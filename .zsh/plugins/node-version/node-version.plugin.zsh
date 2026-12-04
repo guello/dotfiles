@@ -1,4 +1,4 @@
-_node_version_current() {
+__node_version_current() {
   emulate -L zsh
   local raw version
   (( $+commands[node] )) || { print -ru2 -- 'node-version: node not found'; return 1; }
@@ -25,7 +25,7 @@ node-version() {
       print -r -- 'Print the running Node.js version or pin a version to .node-version.'
       ;;
     '')
-      _node_version_current
+      __node_version_current
       ;;
     pin)
       local version
@@ -36,7 +36,7 @@ node-version() {
           return 1
         fi
       else
-        version=$(_node_version_current) || return 1
+        version=$(__node_version_current) || return 1
       fi
       print -r -- $version > ./.node-version
       ;;

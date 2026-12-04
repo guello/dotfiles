@@ -1,6 +1,6 @@
 typeset -ga _lts_langs=(node ruby python)
 
-_lts_print_help() {
+__lts_print_help() {
   emulate -L zsh
   print -r -- 'Usage: lts <command>'
   print -r --
@@ -21,18 +21,18 @@ _lts_print_help() {
   print -r -- '  lts install ruby@2.6        Install the latest LTS patch of Ruby 2.6.'
 }
 
-_lts_error() {
+__lts_error() {
   emulate -L zsh
   print -ru2 -- "lts: $*"
 }
 
-_lts_validate_language() {
+__lts_validate_language() {
   emulate -L zsh
   local lang=$1
   [[ -n $lang ]] && (( ${_lts_langs[(Ie)$lang]} ))
 }
 
-_lts_parse_spec() {
+__lts_parse_spec() {
   emulate -L zsh
   local MATCH MBEGIN MEND match mbegin mend
   local spec=$1 lang=${1%%@*} prefix=''
@@ -43,7 +43,7 @@ _lts_parse_spec() {
   reply=("$lang" "$prefix")
 }
 
-_lts_get_version_manager() {
+__lts_get_version_manager() {
   emulate -L zsh
   case $1 in
     node) print -r -- nodenv ;;
@@ -53,7 +53,7 @@ _lts_get_version_manager() {
   esac
 }
 
-_lts_get_language_name() {
+__lts_get_language_name() {
   emulate -L zsh
   case $1 in
     node) print -r -- 'Node.js' ;;
@@ -63,21 +63,21 @@ _lts_get_language_name() {
   esac
 }
 
-_lts_get_latest_version() {
+__lts_get_latest_version() {
   emulate -L zsh
   setopt local_options pipefail extended_glob
 
   local spec=$1
   local -a reply
-  if ! _lts_parse_spec "$spec"; then
-    _lts_error "invalid version: $spec"
+  if ! __lts_parse_spec "$spec"; then
+    __lts_error "invalid version: $spec"
     return 1
   fi
 
   local lang=${reply[1]}
   local prefix=${reply[2]}
   local vm
-  vm=$(_lts_get_version_manager "$lang") || return 1
+  vm=$(__lts_get_version_manager "$lang") || return 1
 
   if [[ $lang == node ]]; then
     local releases version date files npm v8 uv zlib openssl modules lts security
@@ -96,12 +96,12 @@ _lts_get_latest_version() {
       print -r -- $version
       return 0
     done <<< $releases
-    _lts_error "no release found: $spec"
+    __lts_error "no release found: $spec"
     return 1
   fi
 
   if (( ! ${+commands[$vm]} )); then
-    _lts_error "required tool not found: $vm"
+    __lts_error "required tool not found: $vm"
     return 1
   fi
 
@@ -127,26 +127,26 @@ _lts_get_latest_version() {
   fi
 
   if [[ -z $versions ]]; then
-    _lts_error "no release found: $spec"
+    __lts_error "no release found: $spec"
     return 1
   fi
   print -r -- $versions | command tail -1
 }
 
-_lts_get_active_version() {
+__lts_get_active_version() {
   emulate -L zsh
   local vm
-  vm=$(_lts_get_version_manager "$1") || return 1
+  vm=$(__lts_get_version_manager "$1") || return 1
 
   if (( ! ${+commands[$vm]} )); then
-    _lts_error "required tool not found: $vm"
+    __lts_error "required tool not found: $vm"
     return 1
   fi
 
   command $vm version-name
 }
 
-_lts_colorize() {
+__lts_colorize() {
   emulate -L zsh
   local color=$1 text=$2
   if (( _lts_use_color )); then
@@ -156,36 +156,36 @@ _lts_colorize() {
   fi
 }
 
-_lts_check_language() {
+__lts_check_language() {
   emulate -L zsh
   local lang=$1 labelled=$2 lang_name active latest
 
-  lang_name=$(_lts_get_language_name $lang) || return 2
-  active=$(_lts_get_active_version $lang) || return 2
-  latest=$(_lts_get_latest_version $lang) || return 2
+  lang_name=$(__lts_get_language_name $lang) || return 2
+  active=$(__lts_get_active_version $lang) || return 2
+  latest=$(__lts_get_latest_version $lang) || return 2
   [[ -z $active || -z $latest ]] && return 2
   _lts_check_latest=$latest
 
   if [[ $active == $latest ]]; then
     if [[ -n $labelled ]]; then
-      print -r -- "${lang_name}: $(_lts_colorize green "$active") (latest)"
+      print -r -- "${lang_name}: $(__lts_colorize green "$active") (latest)"
     else
-      print -r -- "Already on latest version ($(_lts_colorize green "$active"))"
+      print -r -- "Already on latest version ($(__lts_colorize green "$active"))"
     fi
     return 0
   fi
 
   local prefix=''
   [[ -n $labelled ]] && prefix="${lang_name}: "
-  print -r -- "${prefix}$(_lts_colorize yellow "$active") → $(_lts_colorize green "$latest")"
+  print -r -- "${prefix}$(__lts_colorize yellow "$active") → $(__lts_colorize green "$latest")"
   return 1
 }
 
-_lts_check() {
+__lts_check() {
   emulate -L zsh
 
   if (( $# > 1 )); then
-    _lts_error "invalid arguments: $*"
+    __lts_error "invalid arguments: $*"
     return 1
   fi
 
@@ -195,12 +195,12 @@ _lts_check() {
 
   if (( $# == 1 )); then
     local lang=$1
-    if ! _lts_validate_language "$lang"; then
-      _lts_error "invalid argument: $lang"
+    if ! __lts_validate_language "$lang"; then
+      __lts_error "invalid argument: $lang"
       return 1
     fi
 
-    _lts_check_language $lang
+    __lts_check_language $lang
     case $? in
       0) ;;
       1) print -r -- "Run \`lts install $lang\` to upgrade to $_lts_check_latest" ;;
@@ -211,7 +211,7 @@ _lts_check() {
 
   local lang any_outdated=0
   for lang in "${_lts_langs[@]}"; do
-    _lts_check_language $lang labelled
+    __lts_check_language $lang labelled
     case $? in
       0) ;;
       1) any_outdated=1 ;;
@@ -226,7 +226,7 @@ _lts_check() {
   fi
 }
 
-_lts_install() {
+__lts_install() {
   emulate -L zsh
 
   local -a versions
@@ -240,35 +240,35 @@ _lts_install() {
   local -a reply prefix_parts
 
   for spec in "${versions[@]}"; do
-    if ! _lts_parse_spec "$spec"; then
-      _lts_error "invalid argument: $spec"
+    if ! __lts_parse_spec "$spec"; then
+      __lts_error "invalid argument: $spec"
       return 1
     fi
     lang=${reply[1]}
     prefix=${reply[2]}
 
-    if ! _lts_validate_language "$lang"; then
-      _lts_error "invalid argument: $spec"
+    if ! __lts_validate_language "$lang"; then
+      __lts_error "invalid argument: $spec"
       return 1
     fi
 
-    lang_name=$(_lts_get_language_name $lang)
-    vm=$(_lts_get_version_manager $lang)
+    lang_name=$(__lts_get_language_name $lang)
+    vm=$(__lts_get_version_manager $lang)
 
     if (( ! ${+commands[$vm]} )); then
-      _lts_error "required tool not found: $vm"
+      __lts_error "required tool not found: $vm"
       return 1
     fi
     old=$(command $vm global) || return 1
-    new=$(_lts_get_latest_version $spec) || return 1
+    new=$(__lts_get_latest_version $spec) || return 1
     if [[ -z $new ]]; then
-      _lts_error "no release found: $spec"
+      __lts_error "no release found: $spec"
       return 1
     fi
 
     if [[ $old == $new ]]; then
       # The prefixed latest is already active, check if it's also the global latest.
-      if [[ $(_lts_get_latest_version $lang) == $new ]]; then
+      if [[ $(__lts_get_latest_version $lang) == $new ]]; then
         print -r -- "Already on latest $lang_name version"
         continue
       fi
@@ -288,7 +288,7 @@ _lts_install() {
       read -k1 -r choice || return 1
       if [[ $choice != [Nn] ]]; then
         command $vm global $new || {
-          _lts_error "failed to set $lang_name version to $new"
+          __lts_error "failed to set $lang_name version to $new"
           return 1
         }
       fi
@@ -296,43 +296,43 @@ _lts_install() {
     fi
 
     if ! command $vm install $new --skip-existing; then
-      _lts_error "failed to install $lang_name $new"
+      __lts_error "failed to install $lang_name $new"
       return 1
     fi
     if ! command $vm global $new; then
-      _lts_error "failed to set $lang_name version to $new"
+      __lts_error "failed to set $lang_name version to $new"
       return 1
     fi
   done
 }
 
-_lts_query() {
+__lts_query() {
   emulate -L zsh
 
   if (( $# == 0 )) || [[ $1 == (-h|--help) ]]; then
-    _lts_print_help
+    __lts_print_help
     return 0
   fi
 
   if (( $# > 1 )); then
-    _lts_error "invalid arguments: $*"
+    __lts_error "invalid arguments: $*"
     return 1
   fi
 
   local -a reply
-  if ! _lts_parse_spec "$1"; then
-    _lts_error "invalid argument: $1"
+  if ! __lts_parse_spec "$1"; then
+    __lts_error "invalid argument: $1"
     return 1
   fi
   local lang=${reply[1]}
 
-  if ! _lts_validate_language "$lang"; then
-    _lts_error "invalid argument: $lang"
+  if ! __lts_validate_language "$lang"; then
+    __lts_error "invalid argument: $lang"
     return 1
   fi
 
   local version
-  version=$(_lts_get_latest_version "$1") || return 1
+  version=$(__lts_get_latest_version "$1") || return 1
   [[ -z $version ]] && return 1
   print -r -- $version
 }
@@ -342,13 +342,13 @@ lts() {
 
   case $1 in
     install|i)
-      _lts_install "${@:2}"
+      __lts_install "${@:2}"
       ;;
     check)
-      _lts_check "${@:2}"
+      __lts_check "${@:2}"
       ;;
     *)
-      _lts_query "$@"
+      __lts_query "$@"
       ;;
   esac
 }

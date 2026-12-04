@@ -1,4 +1,4 @@
-_deps_get_package_root() {
+__deps_get_package_root() {
   emulate -L zsh
   local target=$1
   [[ -z $target ]] && { print -r -- $PWD; return 0; }
@@ -48,7 +48,7 @@ deps() {
   done
 
   local root
-  root=$(_deps_get_package_root $dir) || { print -ru2 -- "deps: invalid path: $dir"; return 1; }
+  root=$(__deps_get_package_root $dir) || { print -ru2 -- "deps: invalid path: $dir"; return 1; }
   [[ -f $root/package.json ]] || { print -ru2 -- 'deps: no package.json found'; return 1; }
 
   (( ${#groups} )) || groups=(dependencies)

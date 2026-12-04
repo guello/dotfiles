@@ -2,7 +2,7 @@
 
 typeset -g _npm_global_dir=${0:A:h}
 
-_npm_global_deps() {
+__npm_global_deps() {
   emulate -L zsh
   [[ -f $NPM_GLOBAL_DIR/package.json ]] || return 0
   command node -p \
@@ -10,7 +10,7 @@ _npm_global_deps() {
     $NPM_GLOBAL_DIR/package.json 2>/dev/null
 }
 
-_npm_global_dump() {
+__npm_global_dump() {
   emulate -L zsh
   setopt pipefail
   local json tmp
@@ -23,7 +23,7 @@ _npm_global_dump() {
   return 1
 }
 
-_npm_global_rehash() {
+__npm_global_rehash() {
   emulate -L zsh
   (( $+commands[nodenv] )) || return 0
   command nodenv rehash
@@ -39,7 +39,7 @@ npm() {
         print -ru2 -- 'Usage: npm dump'
         return 1
       fi
-      _npm_global_dump
+      __npm_global_dump
       return $?
       ;;
     fresh)
@@ -58,8 +58,8 @@ npm() {
       else
         command npm update --global || return $?
       fi
-      _npm_global_rehash
-      _npm_global_dump
+      __npm_global_rehash
+      __npm_global_dump
       return $?
       ;;
   esac
@@ -129,13 +129,13 @@ npm() {
 
   if (( npkgs == 0 )) && (( ${install_commands[(Ie)$cmd]} )); then
     local -a deps
-    deps=(${(f)"$(_npm_global_deps)"})
+    deps=(${(f)"$(__npm_global_deps)"})
     if (( ! ${#deps} )); then
       print -ru2 -- "npm: no dependencies saved in $NPM_GLOBAL_DIR/package.json"
       return 1
     fi
     command npm install --global "${deps[@]}" || return $?
-    _npm_global_rehash
+    __npm_global_rehash
     return 0
   fi
 
@@ -143,8 +143,8 @@ npm() {
   local exit=$?
 
   if (( exit == 0 )) && (( ${dump_commands[(Ie)$cmd]} )); then
-    _npm_global_rehash
-    _npm_global_dump || print -ru2 -- 'npm-global: package.json sync failed'
+    __npm_global_rehash
+    __npm_global_dump || print -ru2 -- 'npm-global: package.json sync failed'
   fi
 
   return $exit

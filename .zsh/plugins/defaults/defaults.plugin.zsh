@@ -1,6 +1,6 @@
 typeset -g _defaults_settings_file=${0:A:h}/settings.txt
 
-_defaults_parse() {
+__defaults_parse() {
   emulate -L zsh
   local line=$1
   local -a words
@@ -24,7 +24,7 @@ _defaults_parse() {
   return 0
 }
 
-_defaults_parse_setting() {
+__defaults_parse_setting() {
   emulate -L zsh
   local line=$1
   local -a words
@@ -44,7 +44,7 @@ _defaults_parse_setting() {
   return 0
 }
 
-_defaults_format() {
+__defaults_format() {
   emulate -L zsh
   local flag=$1 live=$2
   case $flag in
@@ -66,7 +66,7 @@ _defaults_format() {
   esac
 }
 
-_defaults_dump() {
+__defaults_dump() {
   emulate -L zsh
   local dry=$1 file=$2 tmp='' line mode live formatted new source=$file seed=''
   local -a reply_host
@@ -92,17 +92,17 @@ _defaults_dump() {
   command chmod ${mode:-644} $tmp
   while IFS= read -r line || [[ -n $line ]]; do
     if [[ $seed == seed ]]; then
-      _defaults_parse_setting "$line" || continue
+      __defaults_parse_setting "$line" || continue
       if live=$(command defaults $reply_host read ${(Q)reply_domain} ${(Q)reply_key} 2>/dev/null); then
-        formatted=$(_defaults_format "$reply_flag" "$live")
+        formatted=$(__defaults_format "$reply_flag" "$live")
         print -r -- "defaults${reply_host:+ -currentHost} write $reply_domain $reply_key $reply_flag $formatted"
       fi
       continue
     fi
     new=$line
-    if _defaults_parse "$line"; then
+    if __defaults_parse "$line"; then
       if live=$(command defaults $reply_host read ${(Q)reply_domain} ${(Q)reply_key} 2>/dev/null); then
-        formatted=$(_defaults_format "$reply_flag" "$live")
+        formatted=$(__defaults_format "$reply_flag" "$live")
         new="defaults${reply_host:+ -currentHost} write $reply_domain $reply_key $reply_flag $formatted"
       fi
     fi
@@ -125,7 +125,7 @@ _defaults_dump() {
   return 0
 }
 
-_defaults_apply() {
+__defaults_apply() {
   emulate -L zsh
   [[ $(command uname) == Darwin ]] || return 0
   local file=$1
@@ -137,7 +137,7 @@ _defaults_apply() {
   return 0
 }
 
-_defaults_list() {
+__defaults_list() {
   emulate -L zsh
   command grep -E '^[[:space:]]*defaults( -currentHost)? write ' "$1"
 }
@@ -176,9 +176,9 @@ defaults() {
   fi
 
   case $cmd in
-    dump) _defaults_dump "$dry" "$file" ;;
-    apply) _defaults_apply $file ;;
-    list) _defaults_list $file ;;
+    dump) __defaults_dump "$dry" "$file" ;;
+    apply) __defaults_apply $file ;;
+    list) __defaults_list $file ;;
   esac
 }
 

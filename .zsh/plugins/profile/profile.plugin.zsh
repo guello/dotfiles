@@ -2,7 +2,7 @@ typeset -g _profile_name_regex='^[A-Za-z[:space:],.]{2,}$'
 typeset -g _profile_email_regex='^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
 typeset -gx PROFILE_EDITOR=${PROFILE_EDITOR:-${EDITOR%% *}}
 
-_profile_editor_command() {
+__profile_editor_command() {
   emulate -L zsh
   case $1 in
     code|code-insiders) print -r -- "$1 --wait --reuse-window" ;;
@@ -13,7 +13,7 @@ _profile_editor_command() {
   esac
 }
 
-_profile_editor_name() {
+__profile_editor_name() {
   emulate -L zsh
   case $1 in
     atom) print -r -- 'Atom' ;;
@@ -26,7 +26,7 @@ _profile_editor_name() {
   esac
 }
 
-_profile_input_error() {
+__profile_input_error() {
   emulate -L zsh
   # CR, cursor up, clear line: rewrites the prompt line in place.
   local cut=$'\r\033[1A\033[0K'
@@ -40,7 +40,7 @@ _profile_input_error() {
 }
 
 # Validated input returned in $REPLY; --allow-blank keeps the current value on empty input.
-_profile_get_input() {
+__profile_get_input() {
   emulate -L zsh
   local MATCH MBEGIN MEND match mbegin mend
   local key=$1 value
@@ -53,23 +53,23 @@ _profile_get_input() {
   case $key in
     name)
       while { (( ! allow_blank )) || [[ -n $value ]] } && [[ ! $value =~ $_profile_name_regex ]]; do
-        _profile_input_error 'You must specify a valid name'
+        __profile_input_error 'You must specify a valid name'
         read -r value || return 1
       done
       ;;
     email)
       while { (( ! allow_blank )) || [[ -n $value ]] } && [[ ! $value =~ $_profile_email_regex ]]; do
         if [[ -z $value ]]; then
-          _profile_input_error 'You must specify an email'
+          __profile_input_error 'You must specify an email'
         else
-          _profile_input_error "$value is not a valid email"
+          __profile_input_error "$value is not a valid email"
         fi
         read -r value || return 1
       done
       ;;
     working_dir)
       while { (( ! allow_blank )) || [[ -n $value ]] } && [[ ! -d ~/$value ]]; do
-        _profile_input_error "$HOME/$value is not a valid directory"
+        __profile_input_error "$HOME/$value is not a valid directory"
         read -r value || return 1
       done
       [[ -n $value ]] && value=~/$value
@@ -77,9 +77,9 @@ _profile_get_input() {
     editor)
       while { (( ! allow_blank )) || [[ -n $value ]] } && (( ! $+commands[$value] )); do
         if [[ -z $value ]]; then
-          _profile_input_error 'You must specify an editor'
+          __profile_input_error 'You must specify an editor'
         else
-          _profile_input_error "$value not found"
+          __profile_input_error "$value not found"
         fi
         read -r value || return 1
       done
@@ -90,7 +90,7 @@ _profile_get_input() {
 }
 
 # Rewrites only the block in ~/.zprofile preserving content outside it.
-_profile_write() {
+__profile_write() {
   emulate -L zsh
   local zprofile=~/.zprofile
   local marker_begin='# BEGIN PROFILE'
@@ -98,7 +98,7 @@ _profile_write() {
   local -a lines block git_config
   local key tmp mode
 
-  export EDITOR=$(_profile_editor_command "$PROFILE_EDITOR")
+  export EDITOR=$(__profile_editor_command "$PROFILE_EDITOR")
   export VISUAL=$EDITOR
   export GIT_EDITOR=$EDITOR
 
@@ -178,9 +178,9 @@ profile() {
 
           print -r -- ${(P)msg_var}
           if (( is_installation )); then
-            _profile_get_input $tmp_key || return 1
+            __profile_get_input $tmp_key || return 1
           else
-            _profile_get_input $tmp_key --allow-blank || return 1
+            __profile_get_input $tmp_key --allow-blank || return 1
           fi
 
           if [[ -n $REPLY && $REPLY != ${(P)value_key} ]]; then
@@ -193,7 +193,7 @@ profile() {
       fi
 
       if (( changed_keys > 0 || is_installation || is_reload )); then
-        _profile_write || return 1
+        __profile_write || return 1
       else
         return 0
       fi
@@ -274,7 +274,7 @@ profile() {
       profile check || return 1
 
       local editor
-      editor=$(_profile_editor_name $PROFILE_EDITOR)
+      editor=$(__profile_editor_name $PROFILE_EDITOR)
 
       print -P "%Buser  %b${separator}$USER"
       print -P "%Bname  %b${separator}$NAME"
