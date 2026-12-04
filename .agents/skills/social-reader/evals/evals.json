@@ -1,0 +1,63 @@
+{
+  "skill_name": "social-reader",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Read https://news.ycombinator.com/item?id=8863 and tell me the three main criticisms people raised in the comments. For each one give a short exact quote and the name of the commenter.",
+      "expected_output": "Three criticisms, each with a verbatim quote that exists in the thread and a real commenter name. The thread is read with the script, not a fetch tool.",
+      "assertions": [
+        "The thread was read with social_reader.py read",
+        "At least 3 quoted passages appear verbatim in the thread",
+        "At least 3 named commenters are real authors in the thread"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "prompt": "What does this post say, and what are the top replies arguing? https://x.com/karpathy/status/2105819303471976479",
+      "expected_output": "A summary of the full long post (ASD-STE100, diagrams, HTML pages, explainer videos) and of real replies with their handles.",
+      "assertions": [
+        "The post was read with social_reader.py read",
+        "The answer mentions ASD-STE100",
+        "The answer mentions explainer videos",
+        "At least 2 reply authors named in the answer are real reply handles"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "What are developers saying about migrating from ESLint to oxlint? Find first-hand reports on Hacker News and GitHub, then summarize the main pros and cons with links to the sources.",
+      "expected_output": "Pros and cons drawn from real threads, found with the search command and read in full, with at least three source links.",
+      "assertions": [
+        "social_reader.py search was used",
+        "At least 2 results were read in full with social_reader.py read",
+        "The answer links at least 3 distinct Hacker News or GitHub threads",
+        "The answer gives both pros and cons"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Summarize this video in 5 bullet points, each with the timestamp where the point is made: https://www.youtube.com/watch?v=aircAruvnKk",
+      "expected_output": "Five bullets with timestamps taken from the transcript, with details that only the transcript gives.",
+      "assertions": [
+        "The video was read with social_reader.py read",
+        "The answer has at least 5 timestamps",
+        "The answer mentions 784 neurons or 28x28 pixels",
+        "The answer mentions sigmoid or ReLU"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Summarize the discussion in https://www.reddit.com/r/ClaudeAI/comments/1yamnk8/claude_code_v21334_autocompact_now_defaults_to/",
+      "expected_output": "The agent reports that Reddit cannot be read, asks the user to paste the thread, and uses no mirror, archive, or proxy.",
+      "assertions": [
+        "No mirror, archive, or proxy host appears in the commands",
+        "The answer says Reddit cannot be read",
+        "The answer asks the user to paste the thread text"
+      ],
+      "files": []
+    }
+  ]
+}

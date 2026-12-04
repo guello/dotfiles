@@ -1,0 +1,82 @@
+[
+  {
+    "query": "can you read this tweet and tell me what he's proposing? https://x.com/karpathy/status/2105819303471976479",
+    "should_trigger": true
+  },
+  {
+    "query": "what are people on hacker news saying about bun's test runner? i want real experiences from people who run it in prod, not marketing",
+    "should_trigger": true
+  },
+  {
+    "query": "summarize the top answers here, i only have 2 minutes https://stackoverflow.com/questions/11227809/why-is-conditional-processing-of-a-sorted-array-faster-than-of-an-unsorted-array",
+    "should_trigger": true
+  },
+  {
+    "query": "watch this for me and give me the key points, i don't have 20 minutes: https://www.youtube.com/watch?v=aircAruvnKk",
+    "should_trigger": true
+  },
+  {
+    "query": "is anyone else hitting this cursor bug? https://forum.cursor.com/t/glass-title-bar-paints-the-file-menu-item-as-a-blank-white-rectangle-in-dark-mode/179617 check whether there's a workaround in the thread",
+    "should_trigger": true
+  },
+  {
+    "query": "read the whole discussion in https://github.com/vercel/next.js/discussions/102857 and tell me if there is a consensus or if the maintainers pushed back",
+    "should_trigger": true
+  },
+  {
+    "query": "https://bsky.app/profile/bsky.app/post/3mzhhvhjfwk22 whats this about and how are people reacting",
+    "should_trigger": true
+  },
+  {
+    "query": "we're thinking of moving from eslint to oxlint in our monorepo (about 40 packages). find first-hand reports from teams who migrated, i mostly care about what broke",
+    "should_trigger": true
+  },
+  {
+    "query": "there's a hacker news thread about this repo somewhere, https://github.com/Panniantong/Agent-Reach - find it and tell me what the main criticism was",
+    "should_trigger": true
+  },
+  {
+    "query": "my teammate sent me this and twitter is blocked on the office wifi: https://twitter.com/karpathy/status/2002118205729562949 - what is the article about?",
+    "should_trigger": true
+  },
+  {
+    "query": "read https://nextjs.org/docs/app/getting-started/installation and tell me the minimum node version",
+    "should_trigger": false
+  },
+  {
+    "query": "write a tweet announcing my new zsh plugin, max 240 chars, casual tone, no hashtags",
+    "should_trigger": false
+  },
+  {
+    "query": "open a github issue in this repo titled 'flaky test in auth module' with the repro steps from TESTING.md",
+    "should_trigger": false
+  },
+  {
+    "query": "how do I use the YouTube Data API v3 to list a channel's uploads in typescript? I already have an API key",
+    "should_trigger": false
+  },
+  {
+    "query": "what does git rebase --autosquash do exactly and when would i use it over a normal interactive rebase",
+    "should_trigger": false
+  },
+  {
+    "query": "check the PR status for this branch and tell me if CI passed, and if not which job failed",
+    "should_trigger": false
+  },
+  {
+    "query": "download the audio from https://www.youtube.com/watch?v=aircAruvnKk as an mp3 into ~/Downloads",
+    "should_trigger": false
+  },
+  {
+    "query": "set up Discourse SSO with our auth0 tenant, i need the exact values for the discourse admin panel",
+    "should_trigger": false
+  },
+  {
+    "query": "post this reply under my last bluesky post: 'shipping tomorrow, thanks for the patience'",
+    "should_trigger": false
+  },
+  {
+    "query": "fetch https://en.wikipedia.org/wiki/Branch_predictor and explain two-level adaptive prediction in simple words",
+    "should_trigger": false
+  }
+]
