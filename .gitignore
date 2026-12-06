@@ -62,9 +62,6 @@
 !/.config/zed/settings.json
 !/.config/zed/tasks.json
 !/.config/shellcheckrc
-!/.copilot/
-/.copilot/*
-!/.copilot/copilot-instructions.md
 !/.github/
 !/.homebrew/
 /.homebrew/*
