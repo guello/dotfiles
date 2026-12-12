@@ -1,0 +1,9 @@
+{
+  "name": "shell",
+  "version": "0.0.1",
+  "description": "Run a shell command without passing the output to Claude",
+  "author": {
+    "name": "Gabriele Canepa"
+  },
+  "license": "MIT"
+}
