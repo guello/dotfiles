@@ -1,64 +1,61 @@
 [core]
-  ignorecase = false
-	pager = delta
+  pager = delta
 [init]
   defaultBranch = main
-[includeIf "gitdir:~/.git"]
-  path = config-dotfiles
 
 [branch]
-	sort = -committerdate
+  sort = -committerdate
 [branch "main"]
   mergeoptions = --no-edit
 
 [fetch]
-	prune = true
-	writeCommitGraph = true
+  prune = true
+  writeCommitGraph = true
 [transfer]
-	fsckObjects = true
+  fsckObjects = true
 [pull]
   rebase = true
 [push]
-	autoSetupRemote = true
-	followTags = true
+  autoSetupRemote = true
+  followTags = true
+[hook "lint-workflows"]
+  event = pre-push
+  command = ~/.config/git/hooks/lint-workflows
+  parallel = true
+[hook "pre-push"]
+  jobs = 3
 
 [commit]
   gpgsign = true
-	verbose = true
+  verbose = true
 [tag]
-	gpgsign = true
+  gpgsign = true
 [gpg]
   format = ssh
 [gpg "ssh"]
   allowedSignersFile = ~/.config/git/allowed_signers
 
 [merge]
-	conflictstyle = zdiff3
+  conflictstyle = zdiff3
 [rebase]
-	autosquash = true
-	autostash = true
-	updateRefs = true
+  autosquash = true
+  autostash = true
+  updateRefs = true
 [rerere]
-	enabled = true
+  autoUpdate = true
+  enabled = true
 
 [diff]
-	algorithm = histogram
-	colorMoved = dimmed-zebra
+  algorithm = histogram
+  colorMoved = dimmed-zebra
 [interactive]
   diffFilter = delta --color-only
 [delta]
   navigate = true
   line-numbers = true
 [column]
-	ui = auto
-[color]
-  branch = auto
-  diff = auto
-  interactive = auto
-  status = auto
-  ui = true
+  ui = auto
 [color "branch"]
-  current = green
   remote = yellow
 
 [advice]
@@ -66,18 +63,11 @@
 [help]
   autocorrect = 1
 
-[filter "lfs"]
-  clean = git-lfs clean -- %f
-  process = git-lfs filter-process
-  required = true
-  smudge = git-lfs smudge -- %f
-
 [alias]
   a = add
   acm = !git add -A && git commit -m
   aliases = !git config --get-regexp 'alias.*' | sed 's/alias.//'
   br = branch
-  bsu = !git branch --set-upstream-to=origin $(git branch --show-current)
   ci = commit --interactive
   cm = commit -m
   co = checkout
@@ -86,11 +76,10 @@
   f = fetch
   fa = fetch --all
   fo = fetch origin
-  fps = !git fetch --all && git pull --rebase && git sweep
-  get = !git pull --rebase && git submodule update --init --recursive
+  fps = !git pull --all && git sweep
+  get = !git pull && git submodule update --init --recursive
   lg = log -10 --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset'
   lgg = log --graph --all --decorate --oneline
-  log = log --color --graph
   p = push
   pf = push --force-with-lease
   psu = !git push --set-upstream origin $(git branch --show-current)
@@ -101,7 +90,7 @@
   rp = !git redo && git push
   rpf = !git redo && git push --force-with-lease
   redo = !git reset --soft HEAD^ && git add . && git commit -c ORIG_HEAD
-  reset-origin = !git remote remove origin &>/dev/null && git remote add origin
+  reset-origin = "!git remote remove origin >/dev/null 2>&1; git remote add origin"
   ro = reset-origin
   set-origin = !git branch --set-upstream-to=origin/$(git branch --show-current) $(git branch --show-current)
   so = set-origin
@@ -109,5 +98,5 @@
   sweep = !git fetch -p && git for-each-ref --format '%(refname:short) %(upstream:track)' | awk '$2 == \"[gone]\" {print $1}' | xargs -r git branch -D
   undo = reset --soft HEAD^
   unstage = reset HEAD --
-	untrack = rm --cached --
-  zip = !git archive HEAD -o $(basename $PWD).zip
+  untrack = rm --cached --
+  zip = !git archive HEAD -o \"$(basename \"$PWD\")\".zip

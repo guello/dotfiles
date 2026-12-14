@@ -1,15 +1,17 @@
 #!/bin/sh
+# shellcheck disable=SC2329
 
 set -euf
 
-SCRIPT_PATHSPEC="*.sh *.bash .profile .bashrc .bash_profile .config/git/hooks/* :(exclude).config/defaults/config.sh"
-BASH_CONFIG=".config/defaults/config.sh"
+SCRIPT_PATHSPEC="*.sh *.bash .profile .bashrc .bash_profile .config/git/hooks/*"
 ZSH_STARTUP_PATHSPEC=".zshenv .zprofile .zshrc"
-ZSH_PATHSPEC=".zshenv .zprofile .zshrc *.zsh *.zsh-theme .zsh/plugins/*/_*"
-PROSE_PATHSPEC="*.md *.mdx"
-WRITING_GUARD=".agents/hooks/guard-committed-writing.sh"
+ZSH_PATHSPEC=".zshenv .zprofile .zshrc *.zsh *.zsh-theme .zsh/plugins/*/_* .zsh/functions/*"
+WRITING_GUARD=".agents/hooks/check-writing.sh"
+AGENT_HOOKS=".agents/hooks"
 NPM_BINS="commitlint oxfmt"
-HOMEBREW_BINS="shellcheck shfmt"
+HOMEBREW_BINS="betterleaks shellcheck shfmt"
+USER_PATH='/Users/[A-Za-z0-9._-]+'
+HOME_PATH='(^|[^A-Za-z0-9_.~$/-])/home/[A-Za-z0-9._-]+'
 
 case ":$PATH:" in
   *:/opt/homebrew/bin:*) ;;
@@ -28,6 +30,18 @@ fail() {
   exit 1
 }
 
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/pre-push.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+jobs=""
+n=0
+
+spawn() {
+  n=$((n + 1))
+  "$@" </dev/null >"$tmp/job.$n" 2>&1 &
+  jobs="$jobs $!:$n"
+}
+
 scripts() {
   # shellcheck disable=SC2086
   git ls-files -z -- $SCRIPT_PATHSPEC
@@ -43,72 +57,126 @@ zsh_scripts() {
   git ls-files -z -- $ZSH_PATHSPEC
 }
 
-check_prose() {
-  oldest="$(git rev-list --reverse --topo-order "$1" --not --remotes | head -n 1)"
-  [ -n "$oldest" ] || return 0
-  base="$(git rev-parse -q --verify "$oldest^" || git hash-object -t tree /dev/null)"
-  tmp="$(mktemp -d "${TMPDIR:-/tmp}/pre-push-prose.XXXXXX")"
-  trap 'rm -rf "$tmp"' EXIT
+lint_scripts() {
+  scripts | xargs -0 -n 4 -P 8 shellcheck
+}
+
+format_scripts() {
+  scripts | xargs -0 shfmt -d
+  zsh_startup | xargs -0 shfmt -d
+}
+
+parse_zsh() {
+  zsh_scripts | xargs -0 -n 1 -P 8 zsh -n
+}
+
+format_files() {
+  oxfmt --check --no-error-on-unmatched-pattern
+}
+
+commits() {
+  git rev-list "$1" --not --remotes |
+    xargs -r -n 1 -P 8 sh -c 'git log -1 --format=%B "$1" | commitlint' _
+}
+
+portable() {
+  if git grep -nIoE -e "$USER_PATH" -e "$HOME_PATH" "$1" -- . | cut -d : -f 2- |
+    grep -vE '/(Users/Shared|home/linuxbrew)$'; then
+    fail "tracked files must be portable, replace absolute paths with \$HOME, ~, or relative ones"
+  fi
+}
+
+secrets() {
+  betterleaks git --no-banner --no-color --redact --log-level warn -v --log-opts="$1 --not --remotes" . ||
+    fail "a commit contains a secret, remove it from the history and rotate it"
+}
+
+check_text() {
+  dir="$tmp/text.$3"
+  mkdir "$dir"
   tab="$(printf '\t')"
+  em="$(printf '\342\200\224')"
+  en="$(printf '\342\200\223')"
   rc=0
   pids=""
-  n=0
-  # shellcheck disable=SC2086
-  git -c core.quotePath=false diff --name-status -M --diff-filter=AMR "$base" "$1" -- $PROSE_PATHSPEC >"$tmp/files"
+  i=0
+  git -c core.quotePath=false diff --name-status -M --diff-filter=AMR "$2" "$1" >"$dir/files"
   while IFS="$tab" read -r change path renamed; do
-    n=$((n + 1))
+    i=$((i + 1))
     old_path="$path"
     case "$change" in
       A) old_path="" ;;
       R*) path="$renamed" ;;
     esac
+    case "$path" in
+      *.md | *.mdx) ;;
+      *) git cat-file blob "$1:$path" | LC_ALL=C grep -qI -e "$em" -e "$en" || continue ;;
+    esac
     if [ -n "$old_path" ]; then
-      git cat-file blob "$base:$old_path" >"$tmp/old.$n"
+      git cat-file blob "$2:$old_path" >"$dir/old.$i"
     else
-      : >"$tmp/old.$n"
+      : >"$dir/old.$i"
     fi
-    git cat-file blob "$1:$path" >"$tmp/new.$n"
-    "$WRITING_GUARD" --diff "$tmp/old.$n" "$tmp/new.$n" "$path" </dev/null &
+    git cat-file blob "$1:$path" >"$dir/new.$i"
+    "$WRITING_GUARD" --diff "$dir/old.$i" "$dir/new.$i" "$path" </dev/null &
     pids="$pids $!"
-  done <"$tmp/files"
+  done <"$dir/files"
   for pid in $pids; do
     wait "$pid" || rc=1
   done
-  rm -rf "$tmp"
-  return "$rc"
+  [ "$rc" -eq 0 ] || fail "the text breaks the writing rules, rewrite the lines above"
 }
+
+hook_tests() {
+  python3 "$AGENT_HOOKS/tests/run.py" || fail "the agent hook tests fail, fix the hooks above"
+}
+
+cat >"$tmp/refs"
+awk '$2 ~ /[^0]/ { found = 1 } END { exit !found }' "$tmp/refs" || exit 0
 
 for bin in $NPM_BINS; do
   command -v "$bin" >/dev/null 2>&1 || fail "missing $bin binary, run 'npm install -g' to install it"
 done
 
 for bin in $HOMEBREW_BINS; do
-  command -v "$bin" >/dev/null 2>&1 || fail "missing $bin binary, run 'brew bundle install' to install it"
+  command -v "$bin" >/dev/null 2>&1 || fail "missing $bin binary, run 'brew install $bin' to install it"
 done
 
 if [ -z "$(scripts | tr -d '\0')" ]; then
   fail "no shell scripts match"
 fi
 
-if git ls-files -z | xargs -0 grep -nIoE -d skip '/Users/[A-Za-z0-9._-]+' | grep -v ':/Users/Shared$' >&2; then
-  fail "tracked files must be portable, replace absolute paths with \$HOME, ~, or relative ones"
-fi
+spawn lint_scripts
+spawn format_scripts
+spawn parse_zsh
+spawn format_files
 
+hooks=0
+ref=0
 while read -r _ oid _ _; do
   case "$oid" in
     *[!0]*) ;;
     *) continue ;;
   esac
-  # shellcheck disable=SC2016
-  git rev-list "$oid" --not --remotes |
-    xargs -r -n 1 -P 8 sh -c 'git log -1 --format=%B "$1" | commitlint' _
-  check_prose "$oid" || fail "the prose does not follow STE, rewrite the sentences above"
-done
+  ref=$((ref + 1))
+  spawn portable "$oid"
+  oldest="$(git rev-list --reverse --topo-order "$oid" --not --remotes | head -n 1)"
+  [ -n "$oldest" ] || continue
+  base="$(git rev-parse -q --verify "$oldest^" || git hash-object -t tree /dev/null)"
+  spawn commits "$oid"
+  spawn secrets "$oid"
+  spawn check_text "$oid" "$base" "$ref"
+  if [ -n "$(git rev-list -n 1 "$oid" --not --remotes -- "$AGENT_HOOKS")" ]; then
+    hooks=1
+  fi
+done <"$tmp/refs"
 
-scripts | xargs -0 shellcheck
-shellcheck -s bash "$BASH_CONFIG"
-scripts | xargs -0 shfmt -d
-shfmt -d -ln bash "$BASH_CONFIG"
-zsh_startup | xargs -0 shfmt -d
-zsh_scripts | xargs -0 -n 1 zsh -n
-oxfmt --check --no-error-on-unmatched-pattern
+[ "$hooks" -eq 0 ] || spawn hook_tests
+
+status=0
+for job in $jobs; do
+  wait "${job%%:*}" && continue
+  status=1
+  cat "$tmp/job.${job#*:}" >&2
+done
+exit "$status"

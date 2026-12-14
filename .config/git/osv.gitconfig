@@ -1,0 +1,4 @@
+[hook "audit-lockfile"]
+  event = pre-push
+  command = ~/.config/git/hooks/audit-lockfile
+  parallel = true

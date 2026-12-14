@@ -1,0 +1,111 @@
+#!/bin/sh
+
+set -eu
+
+case ":$PATH:" in
+  *:/opt/homebrew/bin:*) ;;
+  *) PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" ;;
+esac
+
+remote="$1"
+tree="$(mktemp -d "${TMPDIR:-/tmp}/audit-lockfile.XXXXXX")"
+trap 'rm -rf "$tree"' EXIT
+trap 'exit 1' HUP INT TERM
+
+compare='
+const fs = require("fs")
+const vulnerabilities = (file) =>
+  new Map(
+    (JSON.parse(fs.readFileSync(file, "utf8")).results ?? [])
+      .flatMap((result) => result.packages)
+      .flatMap(({ package: pkg, vulnerabilities }) =>
+        vulnerabilities.map(({ id }) => [pkg.name + " " + id, pkg.name + "@" + pkg.version + ": " + id]),
+      ),
+  )
+const [head, base] = process.argv.slice(1)
+const found = vulnerabilities(head)
+if (!base) {
+  console.error("audit-lockfile: pnpm-lock.yaml has " + found.size + " known vulnerabilities and no base version to compare, so the push continues.")
+  process.exit(0)
+}
+const existing = vulnerabilities(base)
+const added = [...found].filter(([key]) => !existing.has(key))
+if (found.size > added.length) {
+  console.error("audit-lockfile: pnpm-lock.yaml keeps " + (found.size - added.length) + " known vulnerabilities from its base version. They do not block the push.")
+}
+if (added.length > 0) {
+  console.error("audit-lockfile: the push adds " + added.length + " known vulnerabilities to pnpm-lock.yaml, so the push stops:")
+  for (const [, line] of added) console.error("  " + line)
+  process.exit(1)
+}
+'
+
+copy() {
+  mkdir -p "$tree/$2"
+  git show "$1:pnpm-lock.yaml" >"$tree/$2/pnpm-lock.yaml"
+}
+
+base_of() {
+  case "$2" in
+    *[!0]*) git rev-parse -q --verify "$2^{commit}" ;;
+    *) git merge-base "$1" "refs/remotes/$remote/HEAD" 2>/dev/null ;;
+  esac
+}
+
+osv_json() {
+  (cd "$tree/$1" && exec osv-scanner scan source --format=json --lockfile=pnpm-lock.yaml) \
+    >"$tree/$1.json" 2>"$tree/$1.log" </dev/null &
+  scanner=$!
+  (
+    sleep 90 &
+    sleeper=$!
+    trap 'kill "$sleeper"' TERM
+    wait "$sleeper" && kill "$scanner"
+  ) >/dev/null 2>&1 &
+  watchdog=$!
+  status=0
+  { wait "$scanner" || status=$?; } 2>/dev/null
+  { kill "$watchdog" && wait "$watchdog"; } 2>/dev/null || true
+  [ "$status" -le 1 ] || return "$status"
+}
+
+check_lockfile() {
+  copy "$1" head
+  osv_json head &
+  head_scan=$!
+  base_scan=""
+  base="$(base_of "$1" "$2" || true)"
+  if [ -n "$base" ] && git cat-file -e "$base:pnpm-lock.yaml" 2>/dev/null; then
+    copy "$base" base
+    osv_json base &
+    base_scan=$!
+  elif [ -n "$base" ]; then
+    echo '{"results":[]}' >"$tree/base.json"
+  fi
+  failed=0
+  wait "$head_scan" || failed=$?
+  [ -z "$base_scan" ] || wait "$base_scan" || failed=$?
+  if [ "$failed" -ne 0 ]; then
+    echo "audit-lockfile: osv-scanner failed with exit code $failed (no network, a bad lockfile or the 90 s limit), so the lockfile check is skipped." >&2
+    return 0
+  fi
+  node -e "$compare" "$tree/head.json" ${base:+"$tree/base.json"}
+}
+
+while read -r _ local_sha _ remote_sha; do
+  case "$local_sha" in
+    *[!0]*) ;;
+    *) continue ;;
+  esac
+  [ -n "$(git rev-list -n 1 "$local_sha" --not --remotes="$remote" -- pnpm-lock.yaml)" ] || continue
+  git cat-file -e "$local_sha:pnpm-lock.yaml" 2>/dev/null || continue
+  if ! command -v osv-scanner >/dev/null; then
+    echo "audit-lockfile: osv-scanner is not installed, so its check is skipped. Install it with: brew install osv-scanner" >&2
+    exit 0
+  fi
+  if ! command -v node >/dev/null; then
+    echo "audit-lockfile: node is not installed, so the lockfile check is skipped." >&2
+    exit 0
+  fi
+  check_lockfile "$local_sha" "$remote_sha"
+done

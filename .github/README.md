@@ -157,7 +157,14 @@ git -C ~ remote add origin git@github.com:guello/dotfiles.git
 git -C ~ fetch --depth 1 origin main && git -C ~ reset --hard FETCH_HEAD
 ```
 
-This repository wires its own checks with local [Git hooks](https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks) running Oxfmt, ShellCheck, commitlint and other code quality tools on commit and push. The tracked [`.config/git/config`](/.config/git/config) enables them for the home repository only, through an `includeIf` block scoped to `~/.git`.
+This repository wires its own checks with local [Git hooks](https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks) running Oxfmt, ShellCheck, commitlint and other code quality tools on commit and push. Enable them, and the filter that strips machine-specific keys from the Pi settings, in the repository config. Run this also after a `git clone`:
+
+```sh
+git -C ~ config core.hooksPath .config/git/hooks
+git -C ~ config include.path ../.pi/agent/.gitconfig
+```
+
+The tracked [`.config/git/config`](/.config/git/config) registers `pre-push` checks as [config hooks](https://git-scm.com/docs/git-hook), so they run next to the hooks of a repository. [`lint-workflows`](/.config/git/hooks/lint-workflows) runs zizmor and actionlint on the pushed GitHub workflows in every repository, with no network call. [`audit-lockfile`](/.config/git/hooks/audit-lockfile) stops a push that adds known osv-scanner vulnerabilities to `pnpm-lock.yaml`. It sends the package names of the lockfile to [osv.dev](https://osv.dev). For this reason, [`osv.gitconfig`](/.config/git/osv.gitconfig) registers it, and only the `includeIf` entry for the owner folder loads that file, together with [`ste.gitconfig`](/.config/git/ste.gitconfig). A check with a missing tool prints one line and lets the push continue. Use `git push --no-verify` to skip all `pre-push` hooks, or `git -c hook.lint-workflows.enabled=false push` to skip one check.
 
 ### Shell profile
 

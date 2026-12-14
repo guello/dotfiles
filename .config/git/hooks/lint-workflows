@@ -1,0 +1,79 @@
+#!/bin/sh
+
+set -eu
+
+case ":$PATH:" in
+  *:/opt/homebrew/bin:*) ;;
+  *) PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" ;;
+esac
+
+remote="$1"
+tree="$(mktemp -d "${TMPDIR:-/tmp}/lint-workflows.XXXXXX")"
+trap 'rm -rf "$tree"' EXIT
+trap 'exit 1' HUP INT TERM
+status=0
+n=0
+
+missing() {
+  echo "lint-workflows: $1 is not installed, so its check is skipped. Install it with: brew install $1" >&2
+}
+
+scan() {
+  if command -v "$1" >/dev/null; then
+    (cd "$dir" && "$@" </dev/null) || status=1
+  else
+    missing "$1"
+  fi
+}
+
+copy() {
+  target="$dir/$2"
+  mkdir -p "$(dirname "$target")"
+  git show "$1:$2" >"$target"
+}
+
+pushed_config() {
+  sha="$1"
+  shift
+  for file; do
+    if git cat-file -e "$sha:$file" 2>/dev/null; then
+      copy "$sha" "$file"
+      echo "$file"
+      return
+    fi
+  done
+}
+
+while read -r _ local_sha _ _; do
+  case "$local_sha" in
+    *[!0]*) ;;
+    *) continue ;;
+  esac
+
+  n=$((n + 1))
+  dir="$tree/$n"
+  mkdir "$dir"
+  git -c core.quotePath=false log --format= --name-only "$local_sha" --not --remotes="$remote" -- .github/workflows |
+    sort -u >"$dir.files"
+  set --
+  while IFS= read -r file; do
+    case "$file" in
+      .github/workflows/*.yml | .github/workflows/*.yaml) ;;
+      *) continue ;;
+    esac
+    git cat-file -e "$local_sha:$file" 2>/dev/null || continue
+    copy "$local_sha" "$file"
+    set -- "$@" "$file"
+  done <"$dir.files"
+  [ "$#" -gt 0 ] || continue
+
+  zizmor_config="$(pushed_config "$local_sha" .github/zizmor.yml .github/zizmor.yaml zizmor.yml zizmor.yaml)"
+  actionlint_config="$(pushed_config "$local_sha" .github/actionlint.yaml .github/actionlint.yml)"
+  scan zizmor --offline ${zizmor_config:+"--config=$zizmor_config"} "$@"
+  scan actionlint ${actionlint_config:+"-config-file=$actionlint_config"} "$@"
+done
+
+if [ "$status" -ne 0 ]; then
+  echo "lint-workflows: the pushed workflows have findings, so the push stops. Fix the lines above." >&2
+  exit 1
+fi
