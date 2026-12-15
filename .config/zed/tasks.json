@@ -1,7 +1,7 @@
 [
   {
     "label": "JSON: Sort keys",
-    "command": "jq --sort-keys . \"$ZED_FILE\" > \"$ZED_FILE\"",
+    "command": "tmp=$(mktemp) && jq --sort-keys . \"$ZED_FILE\" > \"$tmp\" && mv \"$tmp\" \"$ZED_FILE\"",
     "reveal": "never",
     "hide": "on_success",
     "use_new_terminal": false,
@@ -9,7 +9,7 @@
   },
   {
     "label": "JSON: Sort deeply",
-    "command": "jq --sort-keys 'walk(if type == \"array\" then sort else . end)' \"$ZED_FILE\" > \"$ZED_FILE\"",
+    "command": "tmp=$(mktemp) && jq --sort-keys 'walk(if type == \"array\" then sort else . end)' \"$ZED_FILE\" > \"$tmp\" && mv \"$tmp\" \"$ZED_FILE\"",
     "reveal": "never",
     "hide": "on_success",
     "use_new_terminal": false,

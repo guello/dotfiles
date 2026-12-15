@@ -47,7 +47,7 @@
       "cmd-k cmd-shift-j": [
         "task::Spawn",
         {
-          "task_name": "JSON: Sort keys and arrays (deep)"
+          "task_name": "JSON: Sort deeply"
         }
       ]
     }
