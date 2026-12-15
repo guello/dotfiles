@@ -6,6 +6,8 @@
   <string>ssh-add</string>
   <key>Disabled</key>
   <false/>
+  <key>RunAtLoad</key>
+  <true/>
   <key>ProgramArguments</key>
   <array>
     <string>/bin/sh</string>
@@ -16,7 +18,5 @@
       exec /usr/bin/ssh-add -q --apple-use-keychain "$HOME/.ssh/id_ed25519" >/dev/null 2>>"$HOME/Library/Logs/ssh-add.log"
     </string>
   </array>
-  <key>RunAtLoad</key>
-  <true/>
 </dict>
 </plist>

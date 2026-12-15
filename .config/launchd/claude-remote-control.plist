@@ -6,6 +6,12 @@
   <string>claude-remote-control</string>
   <key>Disabled</key>
   <false/>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>60</integer>
   <key>ProgramArguments</key>
   <array>
     <string>/bin/sh</string>
@@ -16,11 +22,5 @@
       exec claude remote-control >/dev/null 2>>"$HOME/Library/Logs/claude-remote-control.log"
     </string>
   </array>
-  <key>RunAtLoad</key>
-  <true/>
-  <key>KeepAlive</key>
-  <true/>
-  <key>ThrottleInterval</key>
-  <integer>60</integer>
 </dict>
 </plist>
