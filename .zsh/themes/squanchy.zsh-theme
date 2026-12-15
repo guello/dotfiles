@@ -1,14 +1,16 @@
+# Two-sided prompt with the Git status, runtime and package manager versions, and available updates.
+
 autoload -U colors && colors
 zmodload zsh/datetime
 zmodload -F zsh/stat b:zstat
 zmodload -F zsh/system p:sysparams
 autoload -U add-zsh-hook
 
-ZSH_THEME_GIT_PROMPT_AHEAD="%{$fg[magenta]%}↑"
-ZSH_THEME_GIT_PROMPT_BEHIND="%{$fg[magenta]%}↓"
-ZSH_THEME_GIT_PROMPT_DELETED="%{$fg[red]%}*"
-ZSH_THEME_GIT_PROMPT_MODIFIED="%{$fg[yellow]%}*"
-ZSH_THEME_GIT_PROMPT_UNTRACKED="%{$fg[green]%}*"
+ZSH_THEME_SQUANCHY_GIT_AHEAD="%{$fg[magenta]%}↑"
+ZSH_THEME_SQUANCHY_GIT_BEHIND="%{$fg[magenta]%}↓"
+ZSH_THEME_SQUANCHY_GIT_DELETED="%{$fg[red]%}*"
+ZSH_THEME_SQUANCHY_GIT_MODIFIED="%{$fg[yellow]%}*"
+ZSH_THEME_SQUANCHY_GIT_UNTRACKED="%{$fg[green]%}*"
 
 [[ -z $ZSH_THEME_SQUANCHY_RPROMPTS ]] && ZSH_THEME_SQUANCHY_RPROMPTS=(node python ruby php)
 ZSH_THEME_SQUANCHY_GAP=4
@@ -24,10 +26,10 @@ ZSH_THEME_SQUANCHY_ICON_RUBY='\ueb48'
 ZSH_THEME_SQUANCHY_ICON_UP=↑
 ZSH_THEME_SQUANCHY_ICON_PIN=⚑
 ZSH_THEME_SQUANCHY_ICON_PIN_ALT=⚐
-ZSH_THEME_GIT_ICON_BRANCH='\ue727'
-ZSH_THEME_GIT_ICON_COMMIT='\ue729'
-ZSH_THEME_GIT_ICON_GITHUB='\uf09b'
-ZSH_THEME_GIT_ICON_GITLAB='\uf296'
+ZSH_THEME_SQUANCHY_ICON_BRANCH='\ue727'
+ZSH_THEME_SQUANCHY_ICON_COMMIT='\ue729'
+ZSH_THEME_SQUANCHY_ICON_GITHUB='\uf09b'
+ZSH_THEME_SQUANCHY_ICON_GITLAB='\uf296'
 
 typeset -ga _THEME_HOOKS
 
@@ -46,10 +48,10 @@ _theme_hook() {
   _THEME_HOOKS+=$1:$2
 }
 
-typeset -g _GIT_BRANCH=${(g::)ZSH_THEME_GIT_ICON_BRANCH}
-typeset -g _GIT_COMMIT=${(g::)ZSH_THEME_GIT_ICON_COMMIT}
-typeset -g _GIT_GITHUB=${(g::)ZSH_THEME_GIT_ICON_GITHUB}
-typeset -g _GIT_GITLAB=${(g::)ZSH_THEME_GIT_ICON_GITLAB}
+typeset -g _GIT_BRANCH=${(g::)ZSH_THEME_SQUANCHY_ICON_BRANCH}
+typeset -g _GIT_COMMIT=${(g::)ZSH_THEME_SQUANCHY_ICON_COMMIT}
+typeset -g _GIT_GITHUB=${(g::)ZSH_THEME_SQUANCHY_ICON_GITHUB}
+typeset -g _GIT_GITLAB=${(g::)ZSH_THEME_SQUANCHY_ICON_GITLAB}
 typeset -g _GIT_SEGMENT=
 typeset -g _GIT_TOPLEVEL=
 typeset -g _GIT_IGNORED_PWD=
@@ -144,18 +146,18 @@ _git_segment() {
   for line in ${lines[2,-1]}; do
     x=${line[1]} y=${line[2]}
     if [[ $line == '??'* ]]; then
-      untracked=$ZSH_THEME_GIT_PROMPT_UNTRACKED
+      untracked=$ZSH_THEME_SQUANCHY_GIT_UNTRACKED
     elif [[ $x == D || $y == D ]]; then
-      deleted=$ZSH_THEME_GIT_PROMPT_DELETED
+      deleted=$ZSH_THEME_SQUANCHY_GIT_DELETED
     elif [[ $x$y == *[MTARCU]* ]]; then
-      modified=$ZSH_THEME_GIT_PROMPT_MODIFIED
+      modified=$ZSH_THEME_SQUANCHY_GIT_MODIFIED
     fi
     [[ -n $untracked && -n $modified && -n $deleted ]] && break
   done
 
   local flags=
-  [[ $header == *'[behind '* || $header == *', behind '* ]] && flags+=$ZSH_THEME_GIT_PROMPT_BEHIND
-  [[ $header == *'[ahead '* ]] && flags+=$ZSH_THEME_GIT_PROMPT_AHEAD
+  [[ $header == *'[behind '* || $header == *', behind '* ]] && flags+=$ZSH_THEME_SQUANCHY_GIT_BEHIND
+  [[ $header == *'[ahead '* ]] && flags+=$ZSH_THEME_SQUANCHY_GIT_AHEAD
   flags+=${deleted}${modified}${untracked}
   [[ -n $flags ]] && flags+="%{$reset_color%}"
 

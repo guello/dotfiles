@@ -1,3 +1,5 @@
+# Plain user@host prompt with exit status colors and the current directory.
+
 autoload -U colors && colors
 autoload -U add-zsh-hook
 

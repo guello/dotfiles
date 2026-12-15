@@ -1,3 +1,5 @@
+# Minimal prompt with the zsh version.
+
 autoload -U add-zsh-hook
 
 typeset -ga _THEME_HOOKS
