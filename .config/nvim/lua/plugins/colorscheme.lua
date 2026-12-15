@@ -3,7 +3,7 @@ local palette = require("config.palette")
 local function groups(p)
   local rainbow = {}
   for i, color in ipairs(p.brackets) do
-    rainbow["RainbowDelimiter" .. i] = { fg = color } -- editorBracketHighlight.foreground1-6
+    rainbow["RainbowDelimiter" .. i] = { fg = color }
   end
 
   return vim.tbl_extend("error", rainbow, {
