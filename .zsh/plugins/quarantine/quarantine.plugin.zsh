@@ -208,8 +208,8 @@ __quarantine_help() {
   print -r -- '  status [-v] <path>...          Print quarantine status.'
   print -r -- '  remove [-r] <path>...          Remove and save quarantine attributes.'
   print -r -- '  restore [-r] <path>...         Restore saved quarantine attributes.'
-  print -r -- '  set <raw-value> <path>          Set a quarantine attribute.'
-  print -r -- '  help                            Show this message.'
+  print -r -- '  set <raw-value> <path>        Set a quarantine attribute.'
+  print -r -- '  help                          Show this message.'
 }
 
 quarantine() {
@@ -268,7 +268,7 @@ quarantine() {
         return 1
       fi
       for target in "${paths[@]}"; do
-        __quarantine_for_each _quarantine_$cmd $recursive "$target" || rc=1
+        __quarantine_for_each __quarantine_$cmd $recursive "$target" || rc=1
       done
       return $rc
       ;;

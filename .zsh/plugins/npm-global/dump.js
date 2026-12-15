@@ -1,3 +1,4 @@
+// Print the dependencies of `npm list --global --json` as a sorted package.json.
 const fs = require("fs");
 
 const manifest = JSON.parse(fs.readFileSync(0, "utf8")) || {};

@@ -1,6 +1,6 @@
 # plugin utility
 
-Loads, reloads, and updates Zsh plugins.
+Loads and updates Zsh plugins.
 
 To use it, add `plugin` to the plugins array in your zshrc file:
 

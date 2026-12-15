@@ -22,6 +22,8 @@ plugins=(... brewfile)
 
 Any other `brew` subcommand is passed unchanged. After a successful writing command (`install`, `uninstall`, `upgrade`, `tap`, etc.) the Brewfile is dumped in a detached background job and the prompt returns immediately.
 
+The plugin also wraps `mas`: `mas install`, `mas uninstall`, and `mas upgrade` run with `sudo`, and a successful run dumps the Brewfile in the same way.
+
 ## Settings
 
 - `HOMEBREW_BUNDLE_FILE_GLOBAL`: path to a custom global Brewfile. If not set, Homebrew checks `${XDG_CONFIG_HOME}/homebrew/Brewfile`, `~/.homebrew/Brewfile`, and `~/.Brewfile`.

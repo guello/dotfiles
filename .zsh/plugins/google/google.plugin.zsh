@@ -11,8 +11,8 @@ google() {
       command open https://google.com
       ;;
     *)
-      local LC_ALL=C q='' char hex
-      for char in "${(@s::)*}"; do
+      local LC_ALL=C q='' char hex query=$*
+      for char in "${(@s::)query}"; do
         case $char in
           [a-zA-Z0-9.~_-]) q+=$char ;;
           ' ') q+='+' ;;

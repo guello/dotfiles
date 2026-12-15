@@ -1,6 +1,6 @@
 # lts plugin
 
-Finds, checks, and installs the latest release of Node.js, Python, or Ruby with long-term support (LTS).
+Finds, checks, and installs the latest long-term support (LTS) release of Node.js, or the latest stable release of Python or Ruby.
 
 ```zsh
 plugins=(... lts)

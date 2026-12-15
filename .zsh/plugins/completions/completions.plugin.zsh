@@ -1,7 +1,7 @@
 typeset -g _completions_dir=${XDG_CACHE_HOME:-~/.cache}/zsh/completions
 (( ${fpath[(Ie)$_completions_dir]} )) || fpath=($_completions_dir $fpath)
 
-_completions::load() {
+__completions_load() {
   emulate -L zsh
   local cli=$1 comp=$2
   local -a words
@@ -46,7 +46,7 @@ completions() {
       return 1
     fi
 
-    _completions::load "${clis[1]}" "$comp"
+    __completions_load "${clis[1]}" "$comp"
     return 0
   fi
 
@@ -73,7 +73,7 @@ completions() {
     file=$_completions_dir/_$cli
     if [[ -e $file && $comp == "$(<$file)" ]]; then
       command touch -- $file
-      _completions::load $cli $comp
+      __completions_load $cli $comp
       continue
     fi
 
@@ -83,7 +83,7 @@ completions() {
       continue
     fi
 
-    _completions::load $cli $comp
+    __completions_load $cli $comp
   done
 
   return $rc
@@ -97,7 +97,7 @@ completions() {
   for cli in ${completions:-}; do
     file=$_completions_dir/_$cli
     if [[ -e $file ]]; then
-      _completions::load $cli "$(<$file)"
+      __completions_load $cli "$(<$file)"
       (( ${+commands[$cli]} )) || continue
       zstat -A cache_time +mtime -- $file &&
         zstat -L -A link_time +mtime -- $commands[$cli] &&

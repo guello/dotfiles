@@ -104,7 +104,7 @@ plugin() {
       print -r -- 'Commands:'
       print -r -- '    load <name>...       Load one or more plugins by name.'
       print -r -- '    update [<name>...]   Update custom plugins with a remote, or all of them.'
-      print -r -- '    help               Show this message.'
+      print -r -- '    help                 Show this message.'
       return 0
       ;;
 

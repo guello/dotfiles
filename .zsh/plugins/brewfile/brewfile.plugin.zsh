@@ -37,7 +37,7 @@ brew() {
 
   local -a dump_commands=(
     install uninstall remove reinstall upgrade
-		cleanup link unlink pin unpin tap untap
+    cleanup link unlink pin unpin tap untap
   )
 
   local cmd=$1
@@ -101,7 +101,7 @@ mas() {
   return $exit
 }
 
-_brewfile_extend_completions() {
+__brewfile_extend_completions() {
   emulate -L zsh
   (( ${+_brewfile_completions_extended} )) && return 0
   (( $+functions[__brew_internal_commands] )) || return 0
@@ -128,7 +128,7 @@ _brewfile_extend_completions() {
 }
 
 _brewfile_completions() {
-  _brewfile_extend_completions
+  __brewfile_extend_completions
   _brew "$@"
 }
 
