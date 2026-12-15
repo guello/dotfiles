@@ -14,5 +14,3 @@ path=(
   ~/.local/bin
   $path
 )
-
-export PATH
