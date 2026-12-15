@@ -40,6 +40,7 @@
 !/.config/glab-cli/aliases.yml
 !/.config/launchd/
 !/.config/lazygit/
+!/.config/nodenv/
 !/.config/npm/
 !/.config/nvim/
 !/.config/opencode/
@@ -66,9 +67,6 @@
 !/.homebrew/
 /.homebrew/*
 !/.homebrew/Brewfile
-!/.nodenv/
-/.nodenv/*
-!/.nodenv/nodenv.d/
 !/.npm/
 /.npm/*
 !/.npm/package.json
