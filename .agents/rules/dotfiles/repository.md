@@ -14,6 +14,8 @@ These rules apply only when `$HOME` is the active repository. Treat every file u
 ## Tracking
 
 - `.gitignore` is an allowlist that starts with `/*`; add a matching `!` rule with every new tracked path.
+- For a path in `.claude`, `.codex`, or `.pi/agent`, add the rule to the `.gitignore` of that folder. A root rule has no effect there.
+- Keep the root `/*` line of each of these folders: it hides private files when the folder has no `.gitignore`.
 - Track a machine file with fixed content in place, never generated or linked: `.hushlogin` and `.CFUserTextEncoding`.
 - Plain-text files under `~/Library` follow the same rule: `KeyBindings/DefaultKeyBinding.dict` and the launch agents.
 - Keep VS Code user configuration in `.vscode/user`; `Library/Application Support/Code/User` is a relative symlink to it.

@@ -1,29 +1,15 @@
-# /*
-# !/extensions/
-# !/lib/
-# !/skills/
-# !/.gitattributes
-# !/.gitconfig
-# !/.gitignore
-# !/.oxfmtrc.json
-# !/.oxlintrc.json
-# !/AGENTS.md
-# !/APPEND_SYSTEM.md
-# !/keybindings.json
-# !/mcp.json
-# !/package.json
-# !/package-lock.json
-# !/models.json
-# !/settings.json
-/bin/
-/install/
-/npm/
-/sessions/
-/tmp/
-/auth.json
-/claude-bridge.json
-/mcp-auth.json
-/models-store.json
-/trust.json
-node_modules/
-.DS_Store
+/*
+!/agents/
+!/extensions/
+!/lib/
+!/.gitattributes
+!/.gitconfig
+!/.gitignore
+!/.oxlintrc.json
+!/AGENTS.md
+!/keybindings.json
+!/package.json
+!/pnpm-lock.yaml
+!/pnpm-workspace.yaml
+!/settings.json
+!/tsconfig.json
