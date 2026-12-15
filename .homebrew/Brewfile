@@ -1,5 +1,10 @@
-tap "anomalyco/tap"
 tap "getsentry/tools"
+# GNU multiple precision arithmetic library
+brew "gmp"
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
+# Static checker for GitHub Actions workflow files
+brew "actionlint"
 # Cryptography and SSL/TLS Toolkit
 brew "openssl@4"
 # Library for command-line editing
@@ -20,16 +25,18 @@ brew "pydantic"
 brew "aws-sam-cli"
 # Official Amazon AWS command-line interface
 brew "awscli"
+# Secrets scanner built for configurability and speed
+brew "betterleaks"
 # Resource monitor. C++ version and continuation of bashtop and bpytop
 brew "btop"
 # Incredibly fast JavaScript runtime, bundler, test runner, and package manager
 brew "bun"
 # Cloudflare Tunnel client (formerly Argo Tunnel)
 brew "cloudflared"
-# GNU multiple precision arithmetic library
-brew "gmp"
 # GNU File, Shell, and Text utilities
 brew "coreutils"
+# Play, record, convert, and stream select audio and video codecs
+brew "ffmpeg"
 # GNU internationalization (i18n) and localization (l10n) library
 brew "gettext"
 # GitHub command-line tool
@@ -64,6 +71,8 @@ brew "neovim"
 brew "nginx"
 # Node.js version manager
 brew "nodenv"
+# Vulnerability scanner which uses the OSV database
+brew "osv-scanner"
 # Object-relational database system
 brew "postgresql@16"
 # Python version management
@@ -74,22 +83,24 @@ brew "ruby-build"
 brew "rbenv"
 # Persistent key-value database, with built-in net interface
 brew "redis"
-# Static analysis and lint tool, for (ba)sh scripts
-brew "shellcheck"
+# Search tool like grep and The Silver Searcher
+brew "ripgrep"
 # Autoformat shell script source code
 brew "shfmt"
 # Official tldr client written in Rust
 brew "tlrc"
 # Feature-rich command-line audio/video downloader
 brew "yt-dlp"
-# OpenCode V2 - the AI coding agent for the terminal
-brew "anomalyco/tap/opencode-v2", trusted: true
+# Find security issues in GitHub Actions setups
+brew "zizmor"
 # Sentry command-line tool for error monitoring and debugging
 brew "getsentry/tools/sentry", trusted: true
 # Password manager that keeps all passwords secure behind one password
 cask "1password"
 # Command-line interface for 1Password
 cask "1password-cli"
+# Utility to add Dynamic Island like features to notch area
+cask "alcove"
 # JetBrains Mono patched with Nerd Fonts developer icons
 cask "font-jetbrains-mono-nerd-font"
 # Terminal emulator that uses platform-native UI and GPU acceleration
@@ -116,3 +127,4 @@ cask "visual-studio-code"
 cask "whatsapp"
 mas "iMovie", id: 408981434
 mas "Toggl Track", id: 1291898086
+mas "Xcode", id: 497799835
