@@ -7,6 +7,8 @@
   "biome.suggestInstallingGlobally": false,
   "chat.agent.thinking.collapsedTools": "withThinking",
   "chat.agent.thinkingStyle": "collapsed",
+  "chat.agentHost.remoteConnections": "githubEnvironment",
+  "chat.agentSessions.showExternal": "last30Days",
   "chat.checkpoints.showFileChanges": true,
   "chat.editing.confirmEditRequestRemoval": false,
   "chat.editing.confirmEditRequestRetry": false,
@@ -20,11 +22,9 @@
   "chat.permissions.default": "autoApprove",
   "chat.sessionSync.enabled": true,
   "chat.titleBar.openInAgentsWindow.enabled": false,
-  "chat.useAgentSkills": true,
   "chat.useClaudeHooks": true,
   "chat.useClaudeMdFile": false,
   "chat.useNestedAgentsMdFiles": true,
-  "chat.viewSessions.orientation": "stacked",
   "css.format.newlineBetweenRules": false,
   "css.format.newlineBetweenSelectors": false,
   "css.format.spaceAroundSelectorSeparator": true,
@@ -36,8 +36,6 @@
   "editor.codeActionsOnSave": {
     "source.fixAll.shellcheck": "explicit"
   },
-  "editor.colorDecorators": true,
-  "editor.definitionLinkOpensInPeek": false,
   "editor.fontSize": 12.8,
   "editor.formatOnSave": true,
   "editor.gotoLocation.alternativeDefinitionCommand": "",
@@ -45,9 +43,7 @@
   "editor.gotoLocation.multipleDefinitions": "goto",
   "editor.gotoLocation.multipleImplementations": "goto",
   "editor.gotoLocation.multipleTypeDefinitions": "goto",
-  "editor.guides.bracketPairsHorizontal": "active",
   "editor.guides.highlightActiveIndentation": "always",
-  "editor.inlineSuggest.enabled": true,
   "editor.lightbulb.enabled": "off",
   "editor.maxTokenizationLineLength": 200000,
   "editor.minimap.enabled": false,
@@ -55,7 +51,6 @@
     "comments": "on",
     "other": "on"
   },
-  "editor.suggestSelection": "first",
   "editor.tabSize": 2,
   "editor.tokenColorCustomizations": {
     "[*Dark*]": {
@@ -154,7 +149,6 @@
     "TODO": "markdown"
   },
   "files.autoSave": "afterDelay",
-  "files.autoSaveDelay": 1000,
   "files.exclude": {
     "**/.git": false
   },
@@ -181,7 +175,6 @@
     "**/Library/**": true,
     "**/node_modules/**": true
   },
-  "git.addAICoAuthor": "off",
   "git.allowForcePush": true,
   "git.autofetch": true,
   "git.autofetchPeriod": 60,
@@ -209,34 +202,19 @@
     ".vscode-server",
     "node_modules"
   ],
-  "git.scanRepositories": [],
   "git.useEditorAsCommitInput": false,
   "github.copilot.chat.agent.autoFix": true,
   "github.copilot.chat.anthropic.tools.websearch.enabled": true,
   "github.copilot.chat.codesearch.enabled": true,
-  "github.copilot.chat.commitMessageGeneration.instructions": [
-    {
-      "text": "Return only one commit message on one line, without Markdown or quotation marks. Use `<type>(<scope>): <subject>`, or `<type>: <subject>` when no scope applies. Describe the staged changes, not unrelated changes. Obey the applicable repository commitlint rules, also those from inherited configurations. These rules take precedence over the defaults below. Use a scope only when it accurately identifies the affected component. Write the subject in Simplified Technical English (ASD-STE100). Start the subject with an imperative verb. Use short, direct words and keep necessary articles. Use lowercase prose, but keep the exact case of technical names and identifiers. Do not end the subject with a period. Use `!` before the colon for a breaking change. Do not add a body, footer, attribution, or trailer, such as `Co-authored-by`."
-    }
-  ],
   "github.copilot.chat.githubMcpServer.enabled": true,
   "github.copilot.chat.languageContext.fix.typescript.enabled": true,
   "github.copilot.chat.languageContext.inline.typescript.enabled": true,
-  "github.copilot.chat.languageContext.typescript.enabled": true,
-  "github.copilot.chat.newWorkspace.useContext7": true,
   "github.copilot.chat.responsesApiContextManagement.enabled": true,
   "github.copilot.chat.switchAgent.enabled": true,
   "github.copilot.chat.updated53CodexPrompt.enabled": false,
-  "github.copilot.enable": {
-    "*": true,
-    "markdown": true,
-    "plaintext": false,
-    "scminput": false
-  },
   "github.copilot.nextEditSuggestions.eagerness": "low",
   "github.copilot.nextEditSuggestions.enabled": false,
   "githubPullRequests.pullBranch": "never",
-  "html.autoCreateQuotes": true,
   "html.format.indentInnerHtml": true,
   "html.format.templating": true,
   "html.format.unformatted": "html,style",
@@ -246,14 +224,12 @@
   "js/ts.preferences.importModuleSpecifierEnding": "minimal",
   "js/ts.preferences.includePackageJsonAutoImports": "on",
   "js/ts.updateImportsOnFileMove.enabled": "always",
-  "json.schemaDownload.enable": true,
   "json.schemaDownload.trustedDomains": {
     "*": true
   },
   "knip.requireConfig": true,
   "less.lint.duplicateProperties": "warning",
   "markdown.extension.toc.levels": "2..6",
-  "markdown.preview.doubleClickToSwitchToEditor": false,
   "merge-conflict.autoNavigateNextConflict.enabled": true,
   "merge-conflict.codeLens.enabled": false,
   "oxc.fixKind": "safe_fix_or_suggestion",
@@ -269,7 +245,6 @@
     "**/node_modules": true
   },
   "search.useGlobalIgnoreFiles": true,
-  "search.useIgnoreFiles": true,
   "security.promptForLocalFileProtocolHandling": false,
   "security.workspace.trust.untrustedFiles": "open",
   "shfmt.executableArgs": ["-i", "2", "-ci"],
@@ -287,7 +262,6 @@
   "terminal.integrated.enableVisualBell": true,
   "terminal.integrated.fontFamily": "JetBrainsMono Nerd Font",
   "terminal.integrated.fontSize": 12.5,
-  "terminal.integrated.gpuAcceleration": "auto",
   "terminal.integrated.ignoreProcessNames": ["bash", "zsh"],
   "terminal.integrated.initialHint": false,
   "terminal.integrated.mouseWheelScrollSensitivity": 3,
@@ -301,12 +275,10 @@
   "window.autoDetectColorScheme": true,
   "window.commandCenter": false,
   "window.density.layout": "compact",
-  "window.dialogStyle": "native",
   "window.newWindowDimensions": "maximized",
   "window.newWindowProfile": "Default",
   "window.zoomLevel": 1,
   "workbench.activityBar.location": "bottom",
-  "workbench.browser.enableChatTools": true,
   "workbench.browser.showInTitleBar": false,
   "workbench.colorCustomizations": {
     "[GitHub Dark Default]": {

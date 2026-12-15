@@ -1,8 +1,10 @@
 {
   "chat.useAgentsMdFile": false,
-  "chat.useClaudeMdFile": false,
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,
+  "files.associations": {
+    "**/.zsh/functions/*": "shellscript"
+  },
   "files.exclude": {
     ".CFUserTextEncoding": true,
     ".vscode-*": true,
@@ -11,33 +13,28 @@
     "**/.localized": true
   },
   "files.watcherExclude": {
+    "**/.claude/jobs/**": true,
     "Developer/**": true
   },
-  "github.copilot.chat.commitMessageGeneration.instructions": [
-    {
-      "text": "Describe the staged changes, not unrelated changes. Follow the applicable repository commitlint rules. Write one Conventional Commit header. Choose the type from the effect on users, and use `feat` and `fix` only for changes that users can see. Use a scope only when one noun names the affected area. Never invent a scope or use a file path as a scope. Write the description in Simplified Technical English (ASD-STE100) with only necessary articles. Keep the exact case of identifiers, and do not repeat the type as the verb. Name the effect, not the implementation. Keep the header at 72 characters or fewer, with no `(#123)` suffix. Mark a breaking change with `!` before the colon. Do not add a body, footer, attribution, or trailer, such as `Co-authored-by`, because the diff cannot show the reason for a change."
-    }
-  ],
   "markdown.extension.toc.levels": "3..6",
   "oxc.enable.oxfmt": true,
   "search.exclude": {
     "**/.claude/skills": true,
     "**/.codex/AGENTS.md": true,
-    "**/.config/opencode/AGENTS.md": true,
     "**/.pi/agent/AGENTS.md": true
   },
   "shellcheck.ignorePatterns": {
-    ".config/defaults/config.sh": true,
-    ".zsh/aliases.zsh": true,
+    ".zsh/*.zsh": true,
+    ".zsh/functions/*": true,
     ".zsh/plugins/*/_*": true,
     ".zsh/themes/*": true
   },
   "tailwindCSS.files.exclude": [
+    ".claude/jobs/**",
     "**/.git/**",
     "**/.hg/**",
     "**/.svn/**",
     "**/node_modules/**",
-    ".claude/jobs/**",
     "Developer/**"
   ]
 }

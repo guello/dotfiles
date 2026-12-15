@@ -7,7 +7,6 @@
     "github.github-vscode-theme",
     "oxc.oxc-vscode",
     "timonwong.shellcheck",
-    "mkhl.shfmt",
-    "antfu.x18n"
+    "mkhl.shfmt"
   ]
 }

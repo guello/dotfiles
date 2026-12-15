@@ -116,6 +116,7 @@
 
 /* Claude */
 .show-file-icons .\.claude-name-folder-icon::before,
+.show-file-icons .\.claude-plugin-name-folder-icon::before,
 .show-file-icons .claude\.md-name-file-icon::before,
 .show-file-icons .\.claude\.json-name-file-icon::before {
   font-family: devicons !important;
