@@ -1,0 +1,5 @@
+emulate -L zsh
+local folder
+for folder in "$@"; do
+  command find . -type d -name "$folder" -prune -exec rm -rf {} +
+done

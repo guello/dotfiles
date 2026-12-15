@@ -6,6 +6,7 @@ ZSH_CUSTOM=~/.zsh
 ZSH_THEME=squanchy
 ZSH_COMPDUMP=${XDG_CACHE_HOME:-~/.cache}/zsh/zcompdump-$ZSH_VERSION
 [[ -d ${ZSH_COMPDUMP:h} ]] || mkdir -p ${ZSH_COMPDUMP:h}
+autoload -Uz $ZSH_CUSTOM/functions/*(N.:t)
 
 HIST_STAMPS=yyyy-mm-dd
 zle_highlight+=(paste:none)
@@ -25,15 +26,10 @@ plugins=(
   brewfile
   code-workspace
   completions
-  defaults
-  filesystem
   git-shortcuts
   google
-  keychain-env
   launchd
   lts
-  node-modules-bin
-  node-version
   npm-global
   plugin
   quarantine
@@ -53,10 +49,6 @@ completions=(
   pnpm
   rex
   tailscale
-)
-
-env=(
-  CONTEXT7_API_KEY
 )
 
 source $ZSH/oh-my-zsh.sh

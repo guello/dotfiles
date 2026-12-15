@@ -1,0 +1,9 @@
+emulate -L zsh
+setopt pipefail
+local -a du_cmd
+if (($+commands[gdu])); then
+  du_cmd=(command gdu -L --si -d 1)
+else
+  du_cmd=(command du -L -h -d 1)
+fi
+"${du_cmd[@]}" "$@" 2>/dev/null | command sort -hr
