@@ -14,63 +14,55 @@
       "default": "default",
       "options": ["default", "mono"]
     },
-    "show_git": {
+    "git": {
       "type": "boolean",
       "title": "Show git",
       "description": "Show the repository, branch and changed files on the first row.",
       "default": true
     },
-    "show_effort": {
+    "effort": {
       "type": "boolean",
       "title": "Show effort",
       "description": "Show the effort level next to the model.",
       "default": true
     },
-    "show_context": {
+    "context": {
       "type": "boolean",
       "title": "Show context",
       "description": "Show the context window usage.",
       "default": true
     },
-    "show_usage": {
+    "usage": {
       "type": "boolean",
       "title": "Show usage",
       "description": "Show the 5-hour and weekly rate-limit rows.",
       "default": true
     },
-    "show_burn_rate": {
+    "burn_rate": {
       "type": "boolean",
       "title": "Show burn rate",
       "description": "Show the pace of each rate-limit window after its row. 1.00x uses the window up at its reset.",
       "default": true
     },
-    "burn_rate_min_elapsed": {
-      "type": "number",
-      "title": "Burn rate start",
-      "description": "Share of each window, in percent, that must elapse before its burn rate shows. 0 shows it from the reset.",
-      "default": 0,
-      "min": 0,
-      "max": 100
+    "burn_rate_fire": {
+      "type": "boolean",
+      "title": "Burn rate fire",
+      "description": "Show 🔥 after a burn rate over 1.00x.",
+      "default": true
     },
     "bar_style": {
       "type": "string",
       "title": "Bar style",
-      "description": "Fill of the usage and context bars.",
+      "description": "Fill of the usage and context bars. pacman-trail leaves dots behind the pacman head.",
       "default": "solid",
-      "options": ["solid", "dots", "braille", "gradient", "pacman"]
-    },
-    "pacman_trail": {
-      "type": "boolean",
-      "title": "Pacman trail",
-      "description": "Leave dots behind the pacman head. Applies to the pacman bar style only.",
-      "default": false
+      "options": ["solid", "dots", "braille", "gradient", "pacman", "pacman-trail"]
     },
     "effort_style": {
       "type": "string",
       "title": "Effort style",
-      "description": "colored and plain show the level as a word. symbol shows the model picker glyph.",
-      "default": "colored",
-      "options": ["colored", "plain", "symbol"]
+      "description": "default shows the level as a word. symbol shows the model picker glyph.",
+      "default": "default",
+      "options": ["default", "symbol"]
     },
     "context_style": {
       "type": "string",
@@ -79,12 +71,25 @@
       "default": "inline",
       "options": ["inline", "bar"]
     },
-    "context_warning": {
+    "context_warning_style": {
       "type": "string",
-      "title": "Context warning",
-      "description": "As the context window fills, tint the token count, add a warning icon, or both.",
-      "default": "none",
-      "options": ["none", "color", "icon", "both"]
+      "title": "Context warning style",
+      "description": "How the context warning shows. default colors the token count, but not in the mono theme. color colors it in every theme. icon adds ⚠️. symbol adds a colored ⚠ in every theme.",
+      "default": "default",
+      "options": ["default", "color", "icon", "symbol"]
+    },
+    "context_warning_threshold": {
+      "type": "string",
+      "title": "Context warning threshold",
+      "description": "Share of the context window, in percent from 0 to 100, at which the context warning starts. auto starts at 75 percent or 150k tokens, whichever comes first.",
+      "default": "auto"
+    },
+    "usage_warning": {
+      "type": "string",
+      "title": "Usage warning",
+      "description": "What follows the row of a used-up rate-limit window. icon shows ⚠️. symbol shows a yellow ⚠ in every theme. message adds \"usage limit reached\" to the symbol.",
+      "default": "icon",
+      "options": ["none", "icon", "symbol", "message"]
     },
     "repo_label": {
       "type": "string",
@@ -98,48 +103,6 @@
       "title": "Git links",
       "description": "Link the repository to its remote page and the branch to its compare page.",
       "default": true
-    },
-    "logo_color": {
-      "type": "string",
-      "title": "Logo color",
-      "description": "Color of the remote host logo. Empty keeps the theme color. Takes #rrggbb, an ANSI name such as red or bright-blue, or a 256-color index.",
-      "default": ""
-    },
-    "repo_color": {
-      "type": "string",
-      "title": "Repository color",
-      "description": "Color of the repository label. Empty keeps the theme color. Takes #rrggbb, an ANSI name such as red or bright-blue, or a 256-color index.",
-      "default": ""
-    },
-    "branch_color": {
-      "type": "string",
-      "title": "Branch color",
-      "description": "Color of the branch name. Empty keeps the theme color. Takes #rrggbb, an ANSI name such as red or bright-blue, or a 256-color index.",
-      "default": ""
-    },
-    "model_color": {
-      "type": "string",
-      "title": "Model color",
-      "description": "Color of the model name, which stays bold. Empty keeps the theme color. Takes #rrggbb, an ANSI name such as red or bright-blue, or a 256-color index.",
-      "default": ""
-    },
-    "effort_color": {
-      "type": "string",
-      "title": "Effort color",
-      "description": "Color of the effort level, for every level. Empty keeps the theme color. Takes #rrggbb, an ANSI name such as red or bright-blue, or a 256-color index.",
-      "default": ""
-    },
-    "context_color": {
-      "type": "string",
-      "title": "Context color",
-      "description": "Color of the token count while no context warning tints it. Empty keeps the theme color. Takes #rrggbb, an ANSI name such as red or bright-blue, or a 256-color index.",
-      "default": ""
-    },
-    "bar_color": {
-      "type": "string",
-      "title": "Bar color",
-      "description": "Fill color of the usage and context bars. The gradient style keeps its own colors. Empty keeps the theme color. Takes #rrggbb, an ANSI name such as red or bright-blue, or a 256-color index.",
-      "default": ""
     }
   }
 }

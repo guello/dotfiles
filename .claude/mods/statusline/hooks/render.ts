@@ -1,21 +1,19 @@
-// Pure rendering of the status line: a snapshot of the session and the options in, the ANSI
-// text the engine draws out. Nothing here touches `$`, so tests call it directly.
+type Theme = 'default' | 'mono'
+type BarStyle = 'solid' | 'dots' | 'braille' | 'gradient' | 'pacman' | 'pacman-trail'
+type EffortStyle = 'default' | 'symbol'
+type ContextStyle = 'inline' | 'bar'
+type ContextWarningStyle = 'default' | 'color' | 'icon' | 'symbol'
+type UsageWarning = 'none' | 'icon' | 'symbol' | 'message'
+type RepoLabel = 'auto' | 'name' | 'path' | 'folder'
 
-export type Theme = 'default' | 'mono'
-export type BarStyle = 'solid' | 'dots' | 'braille' | 'gradient' | 'pacman'
-export type EffortStyle = 'colored' | 'plain' | 'symbol'
-export type ContextStyle = 'inline' | 'bar'
-export type ContextWarning = 'none' | 'color' | 'icon' | 'both'
-export type RepoLabel = 'auto' | 'name' | 'path' | 'folder'
-
-/** The normalized `userConfig` values, plus the rows they lay out. */
 export interface Options {
   theme: Theme
   barStyle: BarStyle
-  pacmanTrail: boolean
   effortStyle: EffortStyle
   contextStyle: ContextStyle
-  contextWarning: ContextWarning
+  contextWarningStyle: ContextWarningStyle
+  contextWarningThreshold?: number
+  usageWarning: UsageWarning
   repoLabel: RepoLabel
   gitLinks: boolean
   showGit: boolean
@@ -23,11 +21,8 @@ export interface Options {
   showContext: boolean
   showUsage: boolean
   showBurnRate: boolean
-  /** Share of a window, in percent, that must elapse before its burn rate shows. */
-  burnMinElapsed: number
-  /** The theme's colors with the `*_color` settings applied. */
+  burnRateFire: boolean
   colors: Palette
-  /** Segments in order, `/` between rows; derived from the `show_*` values. */
   layout: Segment[]
 }
 
@@ -38,9 +33,7 @@ export interface Repo {
 }
 
 export interface Window {
-  /** Used percentage, 0 to 100. */
   pct: number
-  /** Reset time, epoch seconds. */
   resetsAt: number
 }
 
@@ -58,7 +51,7 @@ export interface Snapshot {
   sevenDay?: Window
 }
 
-export type Segment =
+type Segment =
   | 'logo'
   | 'repo'
   | 'branch'
@@ -70,16 +63,18 @@ export type Segment =
   | 'seven-day'
   | 'five-hour-burn'
   | 'seven-day-burn'
+  | 'five-hour-warning'
+  | 'seven-day-warning'
   | '/'
 
-// Escapes
 const ESC = '\x1b['
 const RESET = '0'
 const DIM = '2'
+const LIMIT_COLOR = '38;2;255;193;7'
+const LIMIT_TEXT = 'usage limit reached'
 const sgr = (code: string) => (code ? `${ESC}${code}m` : '')
 const paint = (code: string, text: string) => (code ? `${sgr(code)}${text}${sgr(RESET)}` : text)
 
-// Glyphs
 const GLYPH = {
   fillShade: '▓',
   emptyShade: '░',
@@ -88,6 +83,7 @@ const GLYPH = {
   middleDot: '·',
   pacman: 'ᗧ',
   warn: '⚠︎',
+  warnEmoji: '⚠️',
   github: '',
   gitlab: '',
   bitbucket: '',
@@ -102,19 +98,12 @@ const EFFORT_GLYPH: Record<string, string> = {
   max: '◈',
 }
 
-// Colors
-export interface Palette {
+interface Palette {
   accent: string
   pacman: string
-  /** Set from `logo_color`: replaces every host's brand color. */
-  logo?: string
   repo: string
   branch: string
   context: string
-  /** Set from `bar_color`: the fill of every bar style but gradient. */
-  bar?: string
-  /** Set from `effort_color`: replaces the per-level colors, also in mono. */
-  effortOverride?: string
   model: string
   added: string
   modified: string
@@ -123,9 +112,6 @@ export interface Palette {
   github: string
   gitlab: string
   bitbucket: string
-  contextWarn: string
-  contextHigh: string
-  contextCrit: string
   effort: Record<string, string>
 }
 
@@ -143,9 +129,6 @@ const COLORS: Palette = {
   github: '38;2;24;23;23',
   gitlab: '38;2;252;109;38',
   bitbucket: '38;2;0;82;204',
-  contextWarn: '33',
-  contextHigh: '38;5;208',
-  contextCrit: '31',
   effort: { low: '33', medium: '32', high: '34', xhigh: '38;5;135' },
 }
 
@@ -161,38 +144,38 @@ const MONO: Palette = {
   github: '',
   gitlab: '',
   bitbucket: '',
-  contextWarn: '',
-  contextHigh: '',
-  contextCrit: '',
 }
 
 const GRADIENT_FROM: Rgb = [255, 194, 0]
 const GRADIENT_TO: Rgb = [246, 28, 27]
 type Rgb = [number, number, number]
 
-// Context thresholds: a token count, or a share of the window when that is smaller.
-const CONTEXT_LEVELS = [
-  { level: 'crit', tokens: 190_000, pct: 95 },
-  { level: 'high', tokens: 175_000, pct: 85 },
-  { level: 'warn', tokens: 150_000, pct: 75 },
-] as const
+const CONTEXT_LEVELS = {
+  warn: { tokens: 150_000, pct: 75, color: '33' },
+  high: { tokens: 175_000, pct: 85, color: '38;5;208' },
+  crit: { tokens: 190_000, pct: 95, color: '31' },
+}
 
-// Burn index: used percentage over elapsed percentage of the window, in hundredths.
+const BURN_MIN_ELAPSED = 0
 const BURN_COOL = 70
 const BURN_HOT = 110
 const BURN_CRIT = 150
-export const FIVE_HOUR_SECONDS = 18_000
-export const SEVEN_DAY_SECONDS = 604_800
+const FIVE_HOUR_SECONDS = 18_000
+const SEVEN_DAY_SECONDS = 604_800
 
 const BAR_WIDTH = 10
 
-// Options
 const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
   allowed.includes(value as T) ? (value as T) : fallback
 
 const flag = (value: unknown, fallback: boolean) => (typeof value === 'boolean' ? value : fallback)
 
-/** Fixed row order; the `show_*` values drop segments, and a row left empty is dropped. */
+function percentage(value: unknown) {
+  const text = String(value ?? '').trim()
+  const pct = text ? Number(text) : NaN
+  return pct >= 0 && pct <= 100 ? pct : undefined
+}
+
 function layoutOf(options: Omit<Options, 'layout' | 'colors'>): Segment[] {
   const { showGit, showEffort, showContext, showUsage, showBurnRate } = options
   const inlineContext = showContext && options.contextStyle === 'inline'
@@ -200,8 +183,16 @@ function layoutOf(options: Omit<Options, 'layout' | 'colors'>): Segment[] {
     [showGit && 'logo', showGit && 'repo', showGit && 'branch', showGit && 'status'],
     ['model', showEffort && 'effort', inlineContext && 'context'],
     [showContext && !inlineContext && 'context'],
-    [showUsage && 'five-hour', showUsage && showBurnRate && 'five-hour-burn'],
-    [showUsage && 'seven-day', showUsage && showBurnRate && 'seven-day-burn'],
+    [
+      showUsage && 'five-hour',
+      showUsage && showBurnRate && 'five-hour-burn',
+      showUsage && 'five-hour-warning',
+    ],
+    [
+      showUsage && 'seven-day',
+      showUsage && showBurnRate && 'seven-day-burn',
+      showUsage && 'seven-day-warning',
+    ],
   ]
   return rows.flatMap((row, i) => [
     ...(i ? (['/'] as const) : []),
@@ -209,67 +200,33 @@ function layoutOf(options: Omit<Options, 'layout' | 'colors'>): Segment[] {
   ])
 }
 
-/**
- * Normalizes the `userConfig` values, keyed as the manifest declares them. A value that is
- * missing or of the wrong type falls back to its default.
- */
 export function readOptions(raw: Record<string, unknown> = {}): Options {
   const options = {
     theme: pick(raw.theme, ['default', 'mono'], 'default'),
-    barStyle: pick(raw.bar_style, ['solid', 'dots', 'braille', 'gradient', 'pacman'], 'solid'),
-    pacmanTrail: flag(raw.pacman_trail, false),
-    effortStyle: pick(raw.effort_style, ['colored', 'plain', 'symbol'], 'colored'),
+    barStyle: pick(
+      raw.bar_style,
+      ['solid', 'dots', 'braille', 'gradient', 'pacman', 'pacman-trail'],
+      'solid'
+    ),
+    effortStyle: pick(raw.effort_style, ['default', 'symbol'], 'default'),
     contextStyle: pick(raw.context_style, ['inline', 'bar'], 'inline'),
-    contextWarning: pick(raw.context_warning, ['none', 'color', 'icon', 'both'], 'none'),
+    contextWarningStyle: pick(
+      raw.context_warning_style,
+      ['default', 'color', 'icon', 'symbol'],
+      'default'
+    ),
+    contextWarningThreshold: percentage(raw.context_warning_threshold),
+    usageWarning: pick(raw.usage_warning, ['none', 'icon', 'symbol', 'message'], 'icon'),
     repoLabel: pick(raw.repo_label, ['auto', 'name', 'path', 'folder'], 'auto'),
     gitLinks: flag(raw.git_links, true),
-    showGit: flag(raw.show_git, true),
-    showEffort: flag(raw.show_effort, true),
-    showContext: flag(raw.show_context, true),
-    showUsage: flag(raw.show_usage, true),
-    showBurnRate: flag(raw.show_burn_rate, true),
-    burnMinElapsed:
-      typeof raw.burn_rate_min_elapsed === 'number' && Number.isFinite(raw.burn_rate_min_elapsed)
-        ? Math.min(Math.max(raw.burn_rate_min_elapsed, 0), 100)
-        : 0,
+    showGit: flag(raw.git, true),
+    showEffort: flag(raw.effort, true),
+    showContext: flag(raw.context, true),
+    showUsage: flag(raw.usage, true),
+    showBurnRate: flag(raw.burn_rate, true),
+    burnRateFire: flag(raw.burn_rate_fire, true),
   } satisfies Omit<Options, 'layout' | 'colors'>
-  return { ...options, colors: paletteOf(options.theme, raw), layout: layoutOf(options) }
-}
-
-const ANSI_NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white']
-
-/**
- * A color setting as an SGR foreground code: `#rgb` or `#rrggbb`, an ANSI name (`red`,
- * `bright-blue`, `gray`), or a 256-color index (`208`). Empty or invalid reads undefined.
- */
-export function parseColor(value: unknown): string | undefined {
-  if (typeof value !== 'string') return undefined
-  const color = value.trim().toLowerCase()
-  const hex = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/)?.[1]
-  if (hex) {
-    const full = hex.length === 3 ? [...hex].map(c => c + c).join('') : hex
-    return `38;2;${[0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16)).join(';')}`
-  }
-  if (/^\d{1,3}$/.test(color) && Number(color) <= 255) return `38;5;${Number(color)}`
-  if (color === 'gray' || color === 'grey') return '90'
-  const bright = color.startsWith('bright-')
-  const index = ANSI_NAMES.indexOf(bright ? color.slice('bright-'.length) : color)
-  return index < 0 ? undefined : String((bright ? 90 : 30) + index)
-}
-
-function paletteOf(theme: Theme, raw: Record<string, unknown>): Palette {
-  const base = theme === 'mono' ? MONO : COLORS
-  const model = parseColor(raw.model_color)
-  return {
-    ...base,
-    logo: parseColor(raw.logo_color),
-    repo: parseColor(raw.repo_color) ?? base.repo,
-    branch: parseColor(raw.branch_color) ?? base.branch,
-    model: model ? `1;${model}` : base.model,
-    effortOverride: parseColor(raw.effort_color),
-    context: parseColor(raw.context_color) ?? base.context,
-    bar: parseColor(raw.bar_color),
-  }
+  return { ...options, colors: options.theme === 'mono' ? MONO : COLORS, layout: layoutOf(options) }
 }
 
 type HostKind = 'github' | 'gitlab' | 'bitbucket' | ''
@@ -286,12 +243,7 @@ function hostKind(host: string | undefined): HostKind {
 const hyperlink = (url: string, text: string) =>
   url ? `\x1b]8;;${url}\x07${text}\x1b]8;;\x07` : text
 
-// Formatting
-/**
- * The model's display name as the status line command input has it: `claude-opus-5-5[1m]`
- * reads `Opus 5.5`, as does `Opus 5.5 (1M context)`. An ID of another shape is kept as is.
- */
-export function modelName(model: string) {
+function modelName(model: string) {
   const id = model
     .replace(/ \(.*\)$/, '')
     .replace(/\[.*\]$/, '')
@@ -308,11 +260,11 @@ export function modelName(model: string) {
   return id
 }
 
-export function formatPct(pct: number) {
+function formatPct(pct: number) {
   return `${pct.toFixed(1).replace(/\.0$/, '')}%`
 }
 
-export function formatTokens(n: number) {
+function formatTokens(n: number) {
   const scale = n >= 1_000_000 ? [1_000_000, 'M'] : n >= 1_000 ? [1_000, 'k'] : undefined
   if (!scale) return String(n)
   const [unit, suffix] = scale as [number, string]
@@ -321,7 +273,7 @@ export function formatTokens(n: number) {
   return frac ? `${whole}.${frac}${suffix}` : `${whole}${suffix}`
 }
 
-export function formatRemaining(resetsAt: number, now: number) {
+function formatRemaining(resetsAt: number, now: number) {
   const rem = Math.floor(resetsAt - now)
   if (rem <= 0) return 'now'
   const d = Math.floor(rem / 86_400)
@@ -330,18 +282,23 @@ export function formatRemaining(resetsAt: number, now: number) {
   return `${d ? `${d}d` : ''}${d || h ? `${h}h` : ''}${m}m`
 }
 
-/**
- * The window's pace in hundredths: 100 uses it up exactly at the reset. Undefined while too
- * little of the window has elapsed, except with nothing used, which is exactly 0 at any time.
- */
-export function burnIndex(window: Window, seconds: number, now: number, minElapsed = 0) {
+function burnIndex(window: Window, seconds: number, now: number) {
   if (window.pct === 0) return 0
   const elapsed = seconds - Math.max(window.resetsAt - now, 0)
-  if (elapsed <= 0 || elapsed * 100 < seconds * minElapsed) return undefined
+  if (elapsed <= 0 || elapsed * 100 < seconds * BURN_MIN_ELAPSED) return undefined
   return Math.floor((window.pct * seconds) / elapsed + 0.5)
 }
 
-// Bars
+function isUsedUp(window: Window) {
+  return window.pct >= 100
+}
+
+function renderUsageWarning(window: Window | undefined, style: UsageWarning) {
+  if (style === 'none' || !window || !isUsedUp(window)) return ''
+  if (style === 'icon') return ` ${GLYPH.warnEmoji}`
+  return ` ${paint(LIMIT_COLOR, style === 'message' ? `${GLYPH.warn} ${LIMIT_TEXT}` : GLYPH.warn)}`
+}
+
 function ramp(i: number, steps: number, from: Rgb, to: Rgb) {
   const d = steps > 1 ? steps - 1 : 1
   return from.map((c, k) => c + Math.trunc((((to[k] ?? c) - c) * i) / d)).join(';')
@@ -364,11 +321,11 @@ function rampText(text: string, from: Rgb, mid: Rgb, to: Rgb) {
 function renderBar(pct: number, options: Options, colors: Palette) {
   const filled = Math.min(Math.floor((Math.trunc(pct) * BAR_WIDTH + 50) / 100), BAR_WIDTH)
   const cells: string[] = []
-  if (options.barStyle === 'pacman') {
-    const trail = options.pacmanTrail ? sgr(RESET) + paint(DIM, GLYPH.middleDot) : ' '
+  if (options.barStyle === 'pacman' || options.barStyle === 'pacman-trail') {
+    const trail =
+      options.barStyle === 'pacman-trail' ? sgr(RESET) + paint(DIM, GLYPH.middleDot) : ' '
     for (let i = 0; i < BAR_WIDTH; i++) {
-      if (filled > 0 && i === filled - 1)
-        cells.push(paint(colors.bar ?? colors.pacman, GLYPH.pacman))
+      if (filled > 0 && i === filled - 1) cells.push(paint(colors.pacman, GLYPH.pacman))
       else if (i < filled) cells.push(trail)
       else cells.push(sgr(RESET) + paint(DIM, GLYPH.dot))
     }
@@ -382,8 +339,8 @@ function renderBar(pct: number, options: Options, colors: Palette) {
     if (i < filled) {
       if (options.barStyle === 'gradient' && options.theme !== 'mono')
         cells.push(`${ESC}38;2;${ramp(i, BAR_WIDTH, GRADIENT_FROM, GRADIENT_TO)}m${fill}`)
-      else if (dotted) cells.push(sgr(colors.bar ?? colors.accent) + fill)
-      else cells.push(sgr(colors.bar ?? '') + fill)
+      else if (dotted) cells.push(sgr(colors.accent) + fill)
+      else cells.push(fill)
     } else {
       cells.push(sgr(RESET) + (dotted ? sgr(DIM) : '') + empty)
     }
@@ -402,17 +359,24 @@ function usageLine(
   return `${label.padEnd(7)} ${renderBar(pct, options, colors)} ${formatPct(pct)} ${paint(color, detail)}`
 }
 
-// Context
-function contextLevel(tokens: number, size: number) {
-  for (const { level, tokens: limit, pct } of CONTEXT_LEVELS) {
+function contextLevel(tokens: number, size: number, threshold: number | undefined) {
+  if (threshold !== undefined) {
+    const pct = size > 0 ? (tokens * 100) / size : 0
+    if (pct < threshold) return undefined
+    const { warn, high, crit } = CONTEXT_LEVELS
+    const scaled = (level: number) =>
+      threshold + ((100 - threshold) * (level - warn.pct)) / (100 - warn.pct)
+    if (pct >= scaled(crit.pct)) return 'crit'
+    return pct >= scaled(high.pct) ? 'high' : 'warn'
+  }
+  for (const level of ['crit', 'high', 'warn'] as const) {
+    const { tokens: limit, pct } = CONTEXT_LEVELS[level]
     const scaled = Math.floor((size * pct) / 100)
-    const threshold = size > 0 && scaled < limit ? scaled : limit
-    if (tokens >= threshold) return level
+    if (tokens >= (size > 0 && scaled < limit ? scaled : limit)) return level
   }
   return undefined
 }
 
-// Segments
 interface Context {
   snapshot: Snapshot
   options: Options
@@ -428,7 +392,7 @@ type Render = (context: Context) => string
 const SEGMENT_RENDERERS: Record<Exclude<Segment, '/'>, Render> = {
   logo({ kind, colors }) {
     if (!kind) return ''
-    return ` ${paint(colors.logo ?? colors[kind], GLYPH[kind])}`
+    return ` ${paint(colors[kind], GLYPH[kind])}`
   },
 
   repo({ snapshot, options, colors, repoUrl }) {
@@ -472,11 +436,8 @@ const SEGMENT_RENDERERS: Record<Exclude<Segment, '/'>, Render> = {
     if (!effort) return ''
     if (options.effortStyle === 'symbol') {
       const glyph = EFFORT_GLYPH[effort] ?? '\u25cf'
-      if (colors.effortOverride) return ` ${paint(colors.effortOverride, glyph)}`
       return ` ${options.theme === 'mono' ? glyph : paint(colors.claude, glyph)}`
     }
-    if (options.effortStyle === 'plain') return ` ${effort}`
-    if (colors.effortOverride) return ` ${paint(colors.effortOverride, effort)}`
     if (options.theme === 'mono') return ` ${effort}`
     if (effort === 'max')
       return ` ${rampText(effort, [150, 90, 255], [230, 90, 200], [255, 110, 120])}`
@@ -489,22 +450,20 @@ const SEGMENT_RENDERERS: Record<Exclude<Segment, '/'>, Render> = {
     const size = snapshot.context.window
     let detail = formatTokens(tokens)
     if (size > 0) detail += `/${formatTokens(size)}`
-    const level = options.contextWarning !== 'none' ? contextLevel(tokens, size) : undefined
-    const levelColor = level
-      ? { crit: colors.contextCrit, high: colors.contextHigh, warn: colors.contextWarn }[level]
-      : ''
-    const icon =
-      level && (options.contextWarning === 'icon' || options.contextWarning === 'both')
-        ? ` ${sgr(levelColor || RESET)}${GLYPH.warn}${sgr(RESET)}`
-        : ''
-    const tinted = options.contextWarning === 'color' || options.contextWarning === 'both'
-    const color = (tinted && levelColor) || colors.context
+    const style = options.contextWarningStyle
+    const level = contextLevel(tokens, size, options.contextWarningThreshold)
+    const levelColor = level && CONTEXT_LEVELS[level].color
+    const isTinted = style === 'color' || (style === 'default' && options.theme !== 'mono')
+    const color = (isTinted && levelColor) || colors.context
+    let warning = ''
+    if (levelColor && style === 'icon') warning = ` ${GLYPH.warnEmoji}`
+    else if (levelColor && style === 'symbol') warning = ` ${paint(levelColor, GLYPH.warn)}`
     const pct = snapshot.context.percent ?? 0
     const body =
       options.contextStyle === 'bar'
         ? usageLine('context', pct, detail, options, colors, color)
         : ` ${paint(color, detail)}`
-    return body + icon
+    return body + warning
   },
 
   'five-hour': ({ snapshot, options, colors, now }) =>
@@ -529,24 +488,24 @@ const SEGMENT_RENDERERS: Record<Exclude<Segment, '/'>, Render> = {
         )
       : '',
 
+  'five-hour-warning': ({ snapshot, options }) =>
+    renderUsageWarning(snapshot.fiveHour, options.usageWarning),
+
+  'seven-day-warning': ({ snapshot, options }) =>
+    renderUsageWarning(snapshot.sevenDay, options.usageWarning),
+
   'five-hour-burn': ({ snapshot, options, now }) =>
-    snapshot.fiveHour
-      ? renderBurn(
-          burnIndex(snapshot.fiveHour, FIVE_HOUR_SECONDS, now, options.burnMinElapsed),
-          options
-        )
+    snapshot.fiveHour && !isUsedUp(snapshot.fiveHour)
+      ? renderBurn(burnIndex(snapshot.fiveHour, FIVE_HOUR_SECONDS, now), options)
       : '',
 
   'seven-day-burn': ({ snapshot, options, now }) =>
-    snapshot.sevenDay
-      ? renderBurn(
-          burnIndex(snapshot.sevenDay, SEVEN_DAY_SECONDS, now, options.burnMinElapsed),
-          options
-        )
+    snapshot.sevenDay && !isUsedUp(snapshot.sevenDay)
+      ? renderBurn(burnIndex(snapshot.sevenDay, SEVEN_DAY_SECONDS, now), options)
       : '',
 }
 
-export function renderBurn(burn: number | undefined, options: Options) {
+function renderBurn(burn: number | undefined, options: Options) {
   if (burn === undefined) return ''
   let color = ''
   if (options.theme === 'mono') color = DIM
@@ -554,7 +513,7 @@ export function renderBurn(burn: number | undefined, options: Options) {
   else if (burn > BURN_CRIT) color = '31'
   else if (burn >= BURN_HOT) color = '33'
   let value = `${Math.floor(burn / 100)}.${String(burn % 100).padStart(2, '0')}x`
-  if (burn > 100) value += GLYPH.flame
+  if (burn > 100 && options.burnRateFire) value += GLYPH.flame
   return ` ${paint(color, value)}`
 }
 
@@ -576,10 +535,6 @@ function remoteUrls(snapshot: Snapshot, options: Options, kind: HostKind) {
   return { repoUrl, branchUrl }
 }
 
-/**
- * Renders the whole status line. `now` is epoch seconds. Segments carry their own left
- * separator, which the first one on a line drops; empty lines are dropped.
- */
 export function renderStatusline(snapshot: Snapshot, options: Options, now: number) {
   const { colors } = options
   const kind = hostKind(snapshot.repo?.host)

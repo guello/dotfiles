@@ -12,48 +12,60 @@ import {
 import { type Options, readOptions, renderStatusline, type Snapshot, type Window } from './render'
 
 const POLL_MS = 5_000
-// The remote and the default branch rarely change: read them again at most this often.
 const LOCATE_MS = 60_000
 const GIT_TIMEOUT_MS = 2_000
 const EFFORT_LEVELS = new Set(['low', 'medium', 'high', 'xhigh', 'max'])
+const USED_UP = 100
+const LIMIT_NEAR = 90
+const RESET_DRIFT = 60
+const LIMIT_NAMES = { fiveHour: /session|5-hour/i, sevenDay: /week/i }
+
+type LimitKey = keyof typeof LIMIT_NAMES
 
 interface Usage {
   context: Snapshot['context']
   rateLimits: readonly SessionRateLimit[]
 }
 
-// Session state. The render hook reads `rendered` alone; every other hook updates the
-// snapshot and calls `redraw`, which renders once and invalidates only on a change.
+interface EffortSettings {
+  effortLevel?: unknown
+  modelSettings?: Record<string, { effortLevel?: unknown }>
+}
+
 let options: Options = readOptions()
 let snapshot: Snapshot = emptySnapshot()
 let rendered = ''
 let timer: Timer | undefined
 let isRefreshing = false
-// Git facts that change rarely, read again when the directory changes or LOCATE_MS passes.
 let gitCwd: string | undefined
 let gitRoot: string | undefined
 let locatedAt = 0
-// The last effort level read from the environment and settings, to tell a settings change
-// from the level a turn reported.
 let settingEffort: string | undefined
+let limitedUntil: Partial<Record<LimitKey, number>> = {}
 
 function emptySnapshot(): Snapshot {
   return { cwd: '', changes: { added: 0, modified: 0, deleted: 0 }, context: { window: 0 } }
 }
 
-function toWindow(limits: readonly SessionRateLimit[], kind: string): Window | undefined {
+function toWindow(
+  limits: readonly SessionRateLimit[],
+  kind: string,
+  limited?: number
+): Window | undefined {
   const limit = limits.find(entry => entry.kind === kind)
   if (!limit?.resetsAt) return undefined
   const resetsAt = Date.parse(limit.resetsAt) / 1000
-  return Number.isFinite(resetsAt) ? { pct: limit.percentUsed, resetsAt } : undefined
+  if (!Number.isFinite(resetsAt)) return undefined
+  const isLimited = limited !== undefined && resetsAt <= limited + RESET_DRIFT
+  return { pct: isLimited ? USED_UP : limit.percentUsed, resetsAt }
 }
 
 function applyUsage({ context, rateLimits }: Usage) {
   snapshot = {
     ...snapshot,
     context: { tokens: context.tokens, window: context.window, percent: context.percent },
-    fiveHour: toWindow(rateLimits, 'five_hour'),
-    sevenDay: toWindow(rateLimits, 'seven_day'),
+    fiveHour: toWindow(rateLimits, 'five_hour', limitedUntil.fiveHour),
+    sevenDay: toWindow(rateLimits, 'seven_day', limitedUntil.sevenDay),
   }
 }
 
@@ -64,7 +76,6 @@ async function git($: EngineInterface, argv: string[], cwd: string) {
   return result?.exitCode === 0 ? result.stdout : undefined
 }
 
-/** Reads the root, the remote and the default branch. */
 async function locate($: EngineInterface, cwd: string, now: number) {
   gitCwd = cwd
   locatedAt = now
@@ -91,11 +102,15 @@ async function refreshGit($: EngineInterface, cwd: string, now: number) {
   snapshot = { ...snapshot, branch, changes }
 }
 
-async function readEffort($: EngineInterface) {
+async function readEffort($: EngineInterface, model: string | undefined) {
   const env = await $.env.get('CLAUDE_CODE_EFFORT_LEVEL')
   if (env && EFFORT_LEVELS.has(env)) return env
-  const setting = await $.settings.read({ key: 'effortLevel' })
-  return typeof setting === 'string' && EFFORT_LEVELS.has(setting) ? setting : undefined
+  const settings: EffortSettings = await $.settings.read()
+  const saved = model
+    ? settings.modelSettings?.[model.replace(/\[[^\]]*\]$/, '')]?.effortLevel
+    : undefined
+  const level = saved ?? settings.effortLevel
+  return typeof level === 'string' && EFFORT_LEVELS.has(level) ? level : undefined
 }
 
 async function redraw($: EngineInterface) {
@@ -105,11 +120,6 @@ async function redraw($: EngineInterface) {
   $.ui.invalidate('ui.render')
 }
 
-/**
- * Re-reads the directory, the model, the usage figures and the working copy. A poll that
- * overlaps one is skipped. The usage call keeps the rate-limit decimals current, as
- * `session.measure` fires only when a window moves a whole point.
- */
 async function refresh($: EngineInterface) {
   if (isRefreshing) return
   isRefreshing = true
@@ -122,7 +132,7 @@ async function refresh($: EngineInterface) {
     ])
     applyUsage(usage)
     snapshot = { ...snapshot, cwd, model }
-    await refreshGit($, cwd, now)
+    if (options.showGit) await refreshGit($, cwd, now)
     await redraw($)
   } catch (error) {
     $.ui.log(`statusline refresh failed: ${String(error)}`, { to: 'debug' })
@@ -142,7 +152,8 @@ async function start($: EngineInterface) {
   gitCwd = undefined
   gitRoot = undefined
   locatedAt = 0
-  const [home, effort] = await Promise.all([$.env.get('HOME'), readEffort($)])
+  const [home, model] = await Promise.all([$.env.get('HOME'), $.session.model()])
+  const effort = await readEffort($, model)
   settingEffort = effort
   snapshot = { ...snapshot, home, effort }
   await refresh($)
@@ -160,12 +171,29 @@ async function updateEffort($: EngineInterface, level: string | undefined) {
   await redraw($)
 }
 
-/** A changed effort setting, from `/effort` or an edit, wins over the last turn's level. */
 async function settingsChanged($: EngineInterface) {
-  const effort = await readEffort($)
+  const effort = await readEffort($, snapshot.model)
   if (effort === settingEffort) return
   settingEffort = effort
   await updateEffort($, effort)
+}
+
+function limitedWindow(message: string | undefined): LimitKey | undefined {
+  const keys: LimitKey[] = ['fiveHour', 'sevenDay']
+  const named = keys.find(key => message !== undefined && LIMIT_NAMES[key].test(message))
+  if (named) return named
+  const fullest =
+    (snapshot.sevenDay?.pct ?? 0) > (snapshot.fiveHour?.pct ?? 0) ? 'sevenDay' : 'fiveHour'
+  return (snapshot[fullest]?.pct ?? 0) >= LIMIT_NEAR ? fullest : undefined
+}
+
+async function limitReached($: EngineInterface, message: string | undefined) {
+  const key = limitedWindow(message)
+  const window = key && snapshot[key]
+  if (!key || !window) return
+  limitedUntil = { ...limitedUntil, [key]: window.resetsAt }
+  snapshot = { ...snapshot, [key]: { ...window, pct: USED_UP } }
+  await redraw($)
 }
 
 async function modelSwitched($: EngineInterface, model: string) {
@@ -189,9 +217,13 @@ export const register: Register = (on, raw) => {
     return next(e)
   })
 
-  // The level a turn ran at, after any downgrade for the model; once per turn.
   on('classic.Stop', async ($, e, next) => {
     await updateEffort($, e.effort?.level)
+    return next(e)
+  })
+
+  on('classic.StopFailure', async ($, e, next) => {
+    if (e.error === 'rate_limit') await limitReached($, e.last_assistant_message)
     return next(e)
   })
 
@@ -205,14 +237,12 @@ export const register: Register = (on, raw) => {
     return next(e)
   })
 
-  // A new directory may be another repository: read git again before the next poll.
   on('classic.CwdChanged', async ($, e, next) => {
     gitCwd = undefined
     await refresh($)
     return next(e)
   })
 
-  // A statusLine command in settings wins: its output passes through unchanged.
   on('ui.render', { component: 'StatusLine' }, ($, e, next) => {
     if (e.props.text !== null || e.props.isManaged || !rendered) return next(e)
     return next({ ...e, props: { ...e.props, text: rendered } })
