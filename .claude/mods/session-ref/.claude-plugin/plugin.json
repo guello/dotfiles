@@ -1,0 +1,9 @@
+{
+  "name": "session-ref",
+  "version": "0.0.1",
+  "description": "Refer to other sessions in a prompt with #name or #id",
+  "author": {
+    "name": "Gabriele Canepa"
+  },
+  "license": "MIT"
+}
