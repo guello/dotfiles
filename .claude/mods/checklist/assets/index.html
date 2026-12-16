@@ -1,0 +1,2829 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Checklist</title>
+    <meta
+      name="claude:search"
+      content="Checklist of manual steps to tick off, in sections. Add, edit, drag, and delete items and sections, and edit descriptions in place; changes sync to every open tab and to Claude. An options menu by the title sets the theme, Claude or GitHub, and the color mode. Also called a to-do list or task tracker."
+    />
+    <meta name="claude:viewport-fit-sides" content="cover" />
+    <script>
+      try {
+        if (localStorage.getItem("checklist-palette") === "github")
+          document.documentElement.dataset.palette = "github";
+        const m = localStorage.getItem("checklist-mode");
+        if (m === "light" || m === "dark") document.documentElement.dataset.mode = m;
+      } catch {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --surface: #f7f7f7;
+        --fg: #000000e6;
+        --muted: #00000099;
+        --line: #0000001f;
+        --accent: #257de0;
+        --link: #1757ac;
+        --code-bg: #0000000d;
+        --bar: #0b0b0b;
+        --bar-done: #10a122;
+        --warn: #895902;
+        --warn-soft: #fbb3151f;
+        --btn-bg: transparent;
+        --btn-bg-hover: #0000000d;
+        --btn-bg-active: #0000001a;
+        --btn-fg: #000000e6;
+        --btn-shadow: none;
+        --primary: #d97757;
+        --primary-hover: #c6613f;
+        --primary-active: #b4502c;
+        --primary-border: transparent;
+        --primary-disabled: #0000001a;
+        --primary-disabled-fg: #00000066;
+        --on-emphasis: #ffffff;
+        --danger: #a42528;
+        --danger-soft: #dc3c3d1f;
+        --hover: #0000000d;
+        --pressed: #0000001a;
+        --input-bg: #ffffff;
+        --overlay: #ffffff;
+        --shadow-floating: 0 0 0 1px #00000014, 0 8px 24px #0000001f, 0 2px 6px #00000014;
+        --font-body:
+          "anthropic-sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-claude:
+          "anthropic-sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --tip-bg: #0b0b0b;
+        --tip-fg: #ffffff;
+        --tip-shadow: 0 1px 2px 0 #0b0b0b0f, 0 2px 8px 0 #0b0b0b14;
+        --pm-bg: #ffffff;
+        --pm-shadow: 0 0 0 1px #00000014, 0 8px 24px #0000001f, 0 2px 6px #00000014;
+        --pm-hl: #0000001a;
+        --pm-open: #0000000d;
+        --pm-sep: #0000001a;
+        --pm-weight: 435;
+        --font-title: "anthropic-serif", Georgia, "Times New Roman", serif;
+        --font-mono: "anthropic-mono", ui-monospace, "SF Mono", Menlo, monospace;
+        --title-weight: 500;
+        --title-spacing: normal;
+      }
+      :root[data-palette="github"] {
+        --bg: #f6f8fa;
+        --surface: #ffffff;
+        --fg: #1f2328;
+        --muted: #59636e;
+        --line: #d1d9e0;
+        --accent: #0969da;
+        --link: #0969da;
+        --code-bg: #ddf4ff;
+        --bar: #0969da;
+        --bar-done: #1f883d;
+        --warn: #9a6700;
+        --warn-soft: #fff8c5;
+        --btn-bg: #f6f8fa;
+        --btn-bg-hover: #eff2f5;
+        --btn-bg-active: #e6eaef;
+        --btn-fg: #25292e;
+        --btn-shadow: 0 1px 0 0 #1f23280a;
+        --primary: #1f883d;
+        --primary-hover: #1c8139;
+        --primary-active: #197935;
+        --primary-border: #1f232826;
+        --primary-disabled: #95d8a6;
+        --primary-disabled-fg: #ffffffcc;
+        --on-emphasis: #ffffff;
+        --danger: #d1242f;
+        --danger-soft: #ffebe9;
+        --hover: #818b981a;
+        --pressed: #818b9826;
+        --input-bg: #ffffff;
+        --overlay: #ffffff;
+        --shadow-floating: 0 0 0 1px #d1d9e040, 0 6px 12px -3px #25292e0a, 0 6px 18px 0 #25292e1f;
+        --pm-bg: #ffffff;
+        --pm-shadow: 0 0 0 1px #d1d9e040, 0 6px 12px -3px #25292e0a, 0 6px 18px 0 #25292e1f;
+        --pm-hl: #818b981a;
+        --pm-open: #818b980f;
+        --pm-sep: #d1d9e0b3;
+        --pm-weight: 400;
+        --font-body: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-title: var(--font-body);
+        --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+        --title-weight: 600;
+        --title-spacing: -0.01em;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]):not([data-mode="light"]) {
+          color-scheme: dark;
+          --tip-bg: #303030;
+          --tip-fg: #ffffffed;
+          --tip-shadow: inset 0 0 0 1px #ffffff0a, 0 1px 2px 0 #0b0b0b0f, 0 2px 8px 0 #0000003d;
+          --pm-bg: #303030;
+          --pm-shadow: inset 0 0 0 1px #ffffff0a, 0 8px 24px #00000052, 0 2px 6px #00000033;
+          --pm-hl: #ffffff26;
+          --pm-open: #ffffff13;
+          --pm-sep: #ffffff1a;
+          --bg: #191919;
+          --surface: #1f1f1f;
+          --fg: #ffffffed;
+          --muted: #ffffff91;
+          --line: #ffffff1f;
+          --accent: #338ced;
+          --link: #6aabf1;
+          --code-bg: #ffffff13;
+          --bar: #efefef;
+          --bar-done: #10a122;
+          --warn: #e49c06;
+          --warn-soft: #fbb31514;
+          --btn-bg: transparent;
+          --btn-bg-hover: #ffffff13;
+          --btn-bg-active: #ffffff26;
+          --btn-fg: #ffffffed;
+          --btn-shadow: none;
+          --primary: #d97757;
+          --primary-hover: #c6613f;
+          --primary-active: #b4502c;
+          --primary-border: transparent;
+          --primary-disabled: #ffffff26;
+          --primary-disabled-fg: #ffffff66;
+          --on-emphasis: #ffffff;
+          --danger: #f49090;
+          --danger-soft: #dc3c3d1f;
+          --hover: #ffffff13;
+          --pressed: #ffffff26;
+          --input-bg: #191919;
+          --overlay: #303030;
+          --shadow-floating: 0 0 0 1px #ffffff14, 0 8px 24px #00000052, 0 2px 6px #00000033;
+        }
+        :root[data-palette="github"]:not([data-theme="light"]):not([data-mode="light"]) {
+          --bg: #0d1117;
+          --surface: #151b23;
+          --fg: #f0f6fc;
+          --muted: #9198a1;
+          --line: #3d444d;
+          --accent: #4493f8;
+          --link: #4493f8;
+          --code-bg: #121d2f;
+          --bar: #4493f8;
+          --bar-done: #238636;
+          --warn: #d29922;
+          --warn-soft: #272115;
+          --btn-bg: #212830;
+          --btn-bg-hover: #262c36;
+          --btn-bg-active: #2a313c;
+          --btn-fg: #f0f6fc;
+          --btn-shadow: 0 0 0 0 #00000000;
+          --primary: #238636;
+          --primary-hover: #29903b;
+          --primary-active: #2e9a40;
+          --primary-border: #ffffff26;
+          --primary-disabled: #105823;
+          --primary-disabled-fg: #ffffff66;
+          --on-emphasis: #ffffff;
+          --danger: #f85149;
+          --danger-soft: #f851491a;
+          --hover: #656c7633;
+          --pressed: #656c7640;
+          --input-bg: #0d1117;
+          --overlay: #010409;
+          --shadow-floating: 0 0 0 1px #3d444d, 0 6px 12px -3px #01040966, 0 6px 18px 0 #01040966;
+          --pm-bg: #010409;
+          --pm-shadow: 0 0 0 1px #3d444d, 0 6px 12px -3px #01040966, 0 6px 18px 0 #01040966;
+          --pm-hl: #656c7633;
+          --pm-open: #656c761a;
+          --pm-sep: #3d444db3;
+        }
+      }
+      :root[data-theme="dark"]:not([data-mode="light"]),
+      :root[data-mode="dark"] {
+        color-scheme: dark;
+        --tip-bg: #303030;
+        --tip-fg: #ffffffed;
+        --tip-shadow: inset 0 0 0 1px #ffffff0a, 0 1px 2px 0 #0b0b0b0f, 0 2px 8px 0 #0000003d;
+        --pm-bg: #303030;
+        --pm-shadow: inset 0 0 0 1px #ffffff0a, 0 8px 24px #00000052, 0 2px 6px #00000033;
+        --pm-hl: #ffffff26;
+        --pm-open: #ffffff13;
+        --pm-sep: #ffffff1a;
+        --bg: #191919;
+        --surface: #1f1f1f;
+        --fg: #ffffffed;
+        --muted: #ffffff91;
+        --line: #ffffff1f;
+        --accent: #338ced;
+        --link: #6aabf1;
+        --code-bg: #ffffff13;
+        --bar: #efefef;
+        --bar-done: #10a122;
+        --warn: #e49c06;
+        --warn-soft: #fbb31514;
+        --btn-bg: transparent;
+        --btn-bg-hover: #ffffff13;
+        --btn-bg-active: #ffffff26;
+        --btn-fg: #ffffffed;
+        --btn-shadow: none;
+        --primary: #d97757;
+        --primary-hover: #c6613f;
+        --primary-active: #b4502c;
+        --primary-border: transparent;
+        --primary-disabled: #ffffff26;
+        --primary-disabled-fg: #ffffff66;
+        --on-emphasis: #ffffff;
+        --danger: #f49090;
+        --danger-soft: #dc3c3d1f;
+        --hover: #ffffff13;
+        --pressed: #ffffff26;
+        --input-bg: #191919;
+        --overlay: #303030;
+        --shadow-floating: 0 0 0 1px #ffffff14, 0 8px 24px #00000052, 0 2px 6px #00000033;
+      }
+      :root[data-palette="github"][data-theme="dark"]:not([data-mode="light"]),
+      :root[data-palette="github"][data-mode="dark"] {
+        --bg: #0d1117;
+        --surface: #151b23;
+        --fg: #f0f6fc;
+        --muted: #9198a1;
+        --line: #3d444d;
+        --accent: #4493f8;
+        --link: #4493f8;
+        --code-bg: #121d2f;
+        --bar: #4493f8;
+        --bar-done: #238636;
+        --warn: #d29922;
+        --warn-soft: #272115;
+        --btn-bg: #212830;
+        --btn-bg-hover: #262c36;
+        --btn-bg-active: #2a313c;
+        --btn-fg: #f0f6fc;
+        --btn-shadow: 0 0 0 0 #00000000;
+        --primary: #238636;
+        --primary-hover: #29903b;
+        --primary-active: #2e9a40;
+        --primary-border: #ffffff26;
+        --primary-disabled: #105823;
+        --primary-disabled-fg: #ffffff66;
+        --on-emphasis: #ffffff;
+        --danger: #f85149;
+        --danger-soft: #f851491a;
+        --hover: #656c7633;
+        --pressed: #656c7640;
+        --input-bg: #0d1117;
+        --overlay: #010409;
+        --shadow-floating: 0 0 0 1px #3d444d, 0 6px 12px -3px #01040966, 0 6px 18px 0 #01040966;
+        --pm-bg: #010409;
+        --pm-shadow: 0 0 0 1px #3d444d, 0 6px 12px -3px #01040966, 0 6px 18px 0 #01040966;
+        --pm-hl: #656c7633;
+        --pm-open: #656c761a;
+        --pm-sep: #3d444db3;
+      }
+      :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 720px;
+        margin: 0 auto;
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px));
+        padding-block: 32px 64px;
+        display: grid;
+        gap: 28px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px 16px;
+      }
+      .titles {
+        display: grid;
+        gap: 6px;
+        flex: 1 1 320px;
+        min-width: 0;
+      }
+      h1 {
+        font-family: var(--font-title);
+        font-size: 28px;
+        font-weight: var(--title-weight);
+        margin: 0;
+        letter-spacing: var(--title-spacing);
+        text-wrap: balance;
+      }
+      h1 code {
+        font-family: var(--font-mono);
+        font-weight: 500;
+        font-size: 0.9em;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0;
+      }
+      .title-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+      .title-more {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        color: var(--fg);
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        opacity: 0;
+      }
+      .title-row:hover .title-more,
+      .title-more:focus-visible,
+      .title-more[aria-expanded="true"] {
+        opacity: 1;
+      }
+      @media (hover: none) {
+        .title-more {
+          opacity: 1;
+        }
+      }
+      .title-more:hover {
+        background: var(--pm-open);
+      }
+      .title-more[aria-expanded="true"] {
+        background: var(--pm-hl);
+      }
+      .title-more:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+      .title-more svg {
+        width: 16px;
+        height: 16px;
+      }
+      .pm {
+        position: fixed;
+        z-index: 25;
+        top: 0;
+        left: 0;
+        box-sizing: border-box;
+        min-width: 208px;
+        max-width: 320px;
+        padding: 6px;
+        font: 400 14px/20px var(--font-body);
+        color: var(--fg);
+        background: var(--pm-bg);
+        border-radius: 14px;
+        box-shadow: var(--pm-shadow);
+      }
+      .pm.pm-sub {
+        min-width: 112px;
+      }
+      .pm.pm-ctx {
+        min-width: 144px;
+        outline: none;
+      }
+      .pm[hidden] {
+        display: none;
+      }
+      .pm hr {
+        height: 1px;
+        margin: 4px 10px;
+        border: 0;
+        background: var(--pm-sep);
+      }
+      .pmi.danger,
+      .pmi.danger .value {
+        color: var(--danger);
+      }
+      .pmi {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-sizing: border-box;
+        min-height: 28px;
+        padding: 4px 10px;
+        font-weight: var(--pm-weight);
+        white-space: nowrap;
+        border-radius: 8px;
+        cursor: default;
+        outline: none;
+        user-select: none;
+      }
+      .pmi > svg,
+      .pmi .dot {
+        flex: none;
+        width: 16px;
+        height: 16px;
+      }
+      .pmi .label {
+        flex: 1;
+        min-width: 0;
+      }
+      .pmi .value {
+        margin-inline-start: 8px;
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .pmi .chev {
+        color: var(--muted);
+      }
+      .pmi[data-open] {
+        background: var(--pm-open);
+      }
+      .pmi[data-hl] {
+        background: var(--pm-hl);
+      }
+      .pmi.danger[data-hl] {
+        background: var(--danger-soft);
+      }
+      .dot {
+        display: grid;
+        place-items: center;
+      }
+      .dot::after {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        visibility: hidden;
+      }
+      .pmi[aria-checked="true"] .dot::after {
+        visibility: visible;
+      }
+      :root[data-palette="github"] .pm {
+        padding: 8px;
+        border-radius: 12px;
+      }
+      :root[data-palette="github"] .pm.pm-sub {
+        min-width: 128px;
+      }
+      :root[data-palette="github"] .pmi {
+        min-height: 32px;
+        padding: 6px 8px;
+        border-radius: 6px;
+      }
+      @media (forced-colors: active) {
+        .pm {
+          border: 1px solid CanvasText;
+        }
+        .pmi[data-hl] {
+          outline: 2px solid Highlight;
+        }
+      }
+      .progress {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 5;
+        background: var(--bg);
+        padding-block: 10px;
+        display: grid;
+        gap: 6px;
+        border-bottom: 1px solid transparent;
+      }
+      .progress.stuck {
+        border-bottom-color: var(--line);
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: env(safe-area-inset-top, 0px);
+        z-index: 10;
+        background: var(--bg);
+      }
+      .progress-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .progress-row strong {
+        color: var(--fg);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .bar {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .bar span {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--bar);
+        transition: width 0.25s ease;
+      }
+      .bar span.done {
+        background: var(--bar-done);
+      }
+      .sync {
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+      a {
+        color: var(--link);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-radius: 2px;
+      }
+      #groups {
+        display: grid;
+        gap: 28px;
+      }
+      #groups:empty {
+        display: none;
+      }
+      .state {
+        color: var(--muted);
+        text-align: center;
+        padding: 32px 0;
+      }
+      .state strong {
+        display: block;
+        color: var(--fg);
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .gwrap {
+        position: relative;
+      }
+      details.group > summary {
+        list-style: none;
+        cursor: pointer;
+        border-radius: 4px;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      details.group > summary::-webkit-details-marker {
+        display: none;
+      }
+      details.group > summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+      }
+      details.group > summary:hover h2 {
+        color: var(--fg);
+      }
+      details.group[open] > summary {
+        margin-bottom: 10px;
+      }
+      .editable details.group > summary {
+        padding-right: 32px;
+      }
+      h2 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin: 0;
+        font-weight: 600;
+        display: flex;
+        justify-content: space-between;
+        line-height: 24px;
+      }
+      h2 .count {
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0;
+      }
+      h2 .name {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      h2 .name::before {
+        content: "";
+        flex: none;
+        width: 5px;
+        height: 5px;
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        transform: rotate(-45deg);
+      }
+      details.group[open] h2 .name::before {
+        transform: translateY(-2px) rotate(45deg);
+      }
+      .gmenu {
+        position: absolute;
+        top: 0;
+        right: 0;
+      }
+      .rename {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .rename .input {
+        flex: 1 1 200px;
+      }
+      .box {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        list-style: none;
+      }
+      li + li {
+        border-top: 1px solid var(--line);
+      }
+      ul:empty {
+        min-height: 46px;
+      }
+      ul:empty::before {
+        content: "No items yet";
+        display: block;
+        padding: 12px 14px;
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr);
+        gap: 12px;
+        padding: 12px 14px;
+        align-items: start;
+      }
+      .editable .row {
+        grid-template-columns: 16px 20px minmax(0, 1fr) 28px;
+        column-gap: 8px;
+        padding: 12px 8px 12px 4px;
+      }
+      .editable .row > div {
+        margin-left: 4px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      img {
+        max-width: 100%;
+      }
+      input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin: 2px 0 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      input[type="checkbox"]:disabled {
+        cursor: default;
+      }
+      input[type="checkbox"]:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .t {
+        display: block;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .d {
+        color: var(--muted);
+        font-size: 13.5px;
+        margin-top: 2px;
+      }
+      .inline {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        border-radius: 2px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .inline:empty::before {
+        content: attr(data-placeholder);
+      }
+      [data-inline] {
+        cursor: text;
+      }
+      [data-inline]:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+      }
+      @media (hover: hover) {
+        [data-inline]:hover {
+          background: var(--hover);
+          box-shadow: 0 0 0 4px var(--hover);
+        }
+      }
+      textarea.inline {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        outline: none;
+        resize: none;
+        overflow: hidden;
+        field-sizing: content;
+        font: inherit;
+        letter-spacing: inherit;
+        color: var(--fg);
+        caret-color: var(--accent);
+        background: var(--hover);
+        box-shadow: 0 0 0 4px var(--hover);
+      }
+      textarea.inline::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
+      .d code,
+      .t code {
+        font-family: var(--font-mono);
+        font-size: 0.88em;
+        background: var(--code-bg);
+        padding: 1px 5px;
+        border-radius: 4px;
+        overflow-wrap: anywhere;
+      }
+      .flag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--warn);
+        background: var(--warn-soft);
+        border-radius: 4px;
+        padding: 1px 6px;
+        margin-left: 6px;
+        vertical-align: 1px;
+      }
+      li.done .t {
+        text-decoration: line-through;
+        text-decoration-color: var(--muted);
+        color: var(--muted);
+      }
+      .working {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        margin-left: 6px;
+        vertical-align: -2px;
+        color: #d97757;
+      }
+      .working svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        fill: currentColor;
+      }
+      .working:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .working svg {
+          animation: claude-breathe 2s ease-in-out infinite;
+        }
+      }
+      @keyframes claude-breathe {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.6;
+        }
+      }
+      .tooltip {
+        position: fixed;
+        z-index: 40;
+        top: 0;
+        left: 0;
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        max-width: 240px;
+        padding: 3px 8px;
+        font-family: var(--font-claude);
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 400;
+        text-wrap: balance;
+        color: var(--tip-fg);
+        background: var(--tip-bg);
+        border-radius: 6px;
+        box-shadow: var(--tip-shadow);
+        pointer-events: none;
+        transform-origin: var(--tip-origin, 50% 100%);
+        transition:
+          opacity 0.12s cubic-bezier(0.1, 1.18, 0, 1),
+          scale 0.12s cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .tooltip[hidden] {
+        display: none;
+      }
+      .tooltip[data-starting],
+      .tooltip[data-ending] {
+        opacity: 0;
+        scale: 0.98;
+      }
+      .tooltip[data-instant] {
+        transition-duration: 0s;
+      }
+      svg.octicon {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        fill: currentColor;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 32px;
+        padding: 0 12px;
+        font: 500 14px/20px var(--font-body);
+        color: var(--btn-fg);
+        background: var(--btn-bg);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        box-shadow: var(--btn-shadow);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 80ms cubic-bezier(0.33, 1, 0.68, 1);
+      }
+      .btn svg.octicon {
+        color: var(--muted);
+      }
+      .btn:hover {
+        background: var(--btn-bg-hover);
+      }
+      .btn:active {
+        background: var(--btn-bg-active);
+      }
+      .btn:focus-visible,
+      .btn-icon:focus-visible,
+      .grab:focus-visible,
+      .mi:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+      .btn-sm {
+        height: 28px;
+        padding: 0 8px;
+        gap: 4px;
+        font-size: 12px;
+      }
+      .btn-primary {
+        color: var(--on-emphasis);
+        background: var(--primary);
+        border-color: var(--primary-border);
+        box-shadow: none;
+      }
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+      .btn-primary:active {
+        background: var(--primary-active);
+      }
+      .btn-primary:focus-visible {
+        outline-offset: 2px;
+      }
+      .btn-primary:disabled {
+        color: var(--primary-disabled-fg);
+        background: var(--primary-disabled);
+        border-color: var(--primary-disabled);
+        cursor: not-allowed;
+      }
+      .btn-invisible {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+      }
+      .btn-invisible:hover {
+        background: var(--hover);
+      }
+      .btn-invisible:active {
+        background: var(--pressed);
+      }
+      .btn-link {
+        color: var(--link);
+      }
+      .btn-icon {
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        color: var(--muted);
+        background: transparent;
+        border: 0;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .btn-icon:hover,
+      .btn-icon[aria-expanded="true"] {
+        background: var(--hover);
+        color: var(--fg);
+      }
+      .btn-icon:active {
+        background: var(--pressed);
+      }
+      .gmenu.btn-icon {
+        width: 24px;
+        height: 24px;
+      }
+      .imenu {
+        margin-top: -4px;
+      }
+
+      .grab {
+        display: grid;
+        place-items: center;
+        width: 16px;
+        height: 22px;
+        padding: 0;
+        margin-left: 0;
+        color: var(--muted);
+        background: transparent;
+        border: 0;
+        border-radius: 4px;
+        cursor: grab;
+        touch-action: none;
+      }
+      @media (hover: hover) {
+        .editable li .grab,
+        .editable li .imenu {
+          opacity: 0;
+        }
+        .editable li:hover .grab,
+        .editable li:hover .imenu,
+        .editable li:focus-within .grab,
+        .editable li:focus-within .imenu,
+        .editable li .imenu[aria-expanded="true"] {
+          opacity: 1;
+        }
+      }
+      li.ghost,
+      li.ctx {
+        background: var(--hover);
+      }
+      li.ctx:first-child {
+        border-top-left-radius: 7px;
+        border-top-right-radius: 7px;
+      }
+      li.ctx:last-child {
+        border-bottom-left-radius: 7px;
+        border-bottom-right-radius: 7px;
+      }
+      li.ghost > * {
+        visibility: hidden;
+      }
+      li.dragging {
+        opacity: 1 !important;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        box-shadow: var(--shadow-floating);
+        cursor: grabbing;
+      }
+      li.dragging .grab,
+      li.dragging .imenu {
+        opacity: 1;
+      }
+      body.is-dragging,
+      body.is-dragging * {
+        cursor: grabbing !important;
+      }
+
+      .input {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        height: 32px;
+        padding: 0 12px;
+        font: 400 14px/20px var(--font-body);
+        color: var(--fg);
+        background: var(--input-bg);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+      }
+      textarea.input {
+        height: auto;
+        min-height: 60px;
+        padding: 6px 12px;
+        resize: vertical;
+      }
+      .input::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
+      .input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      .edit {
+        display: grid;
+        gap: 8px;
+        padding: 12px 14px;
+      }
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .foot {
+        border-top: 1px solid var(--line);
+      }
+      .add-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 14px;
+      }
+      .add-form .input {
+        flex: 1 1 220px;
+        scroll-margin-block: 80px 64px;
+      }
+      .new-section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .new-section .input {
+        flex: 1 1 220px;
+      }
+
+      .menu {
+        position: absolute;
+        z-index: 20;
+        min-width: 144px;
+        padding: 8px 0;
+        background: var(--overlay);
+        border-radius: 12px;
+        box-shadow: var(--shadow-floating);
+        display: grid;
+      }
+      .mi {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 8px;
+        padding: 6px 8px;
+        font: 400 14px/20px var(--font-body);
+        color: var(--fg);
+        background: transparent;
+        border: 0;
+        border-radius: 6px;
+        cursor: pointer;
+        text-align: left;
+      }
+      .mi svg.octicon {
+        color: var(--muted);
+      }
+      .mi:hover,
+      .mi:focus-visible {
+        background: var(--hover);
+      }
+      .mi.danger,
+      .mi.danger svg.octicon {
+        color: var(--danger);
+      }
+      .mi.danger:hover,
+      .mi.danger:focus-visible {
+        background: var(--danger-soft);
+      }
+      .mi:focus:not(:focus-visible) {
+        outline: none;
+      }
+
+      .toast {
+        position: fixed;
+        z-index: 30;
+        left: 50%;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: calc(100vw - 32px);
+        box-sizing: border-box;
+        padding: 8px 8px 8px 16px;
+        font-size: 14px;
+        background: var(--overlay);
+        border-radius: 12px;
+        box-shadow: var(--shadow-floating);
+      }
+      .toast:not(:has(button)) {
+        padding: 12px 16px;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bar span,
+        .btn,
+        .tooltip {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="titles">
+          <div class="title-row">
+            <h1 id="title">Checklist</h1>
+            <button
+              type="button"
+              class="title-more"
+              id="title-more"
+              aria-label="Checklist options"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="pm"
+            >
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <circle cx="3.5" cy="8" r="1.25" />
+                <circle cx="8" cy="8" r="1.25" />
+                <circle cx="12.5" cy="8" r="1.25" />
+              </svg>
+            </button>
+          </div>
+          <div class="sub" id="subtitle" hidden></div>
+        </div>
+      </header>
+
+      <div class="progress" aria-live="polite">
+        <div class="progress-row">
+          <span><strong id="done-count">0</strong> of <strong id="total-count">0</strong> done</span
+          ><span class="sync" id="sync">connecting</span>
+        </div>
+        <div class="bar"><span id="bar"></span></div>
+      </div>
+
+      <div id="state" class="state">Loading</div>
+      <div id="groups"></div>
+    </div>
+    <div id="menu" class="menu" role="menu" hidden></div>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <p id="move-hint" class="sr">Press the up or down arrow key to move the item.</p>
+    <div id="live" class="sr" aria-live="polite"></div>
+    <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+    <div id="pm" class="pm" role="menu" aria-label="Checklist options" hidden></div>
+    <div id="pm-sub" class="pm pm-sub" role="menu" hidden></div>
+    <div
+      id="ctx"
+      class="pm pm-ctx"
+      role="menu"
+      aria-label="Item actions"
+      tabindex="-1"
+      hidden
+    ></div>
+
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js"
+      integrity="sha512-csIng5zcB+XpulRUa+ev1zKo7zRNGpEaVfNB9On1no9KYTEY/rLGAEEpvgdw6nim1WdTuihZY1eqZ31K7/fZjw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <script>
+      (() => {
+        const FOLD = "checklist-folds";
+        const PALETTE = "checklist-palette";
+        const root = document.getElementById("groups");
+        const subEl = document.getElementById("subtitle");
+        const stateEl = document.getElementById("state");
+        const menu = document.getElementById("menu");
+        const toastEl = document.getElementById("toast");
+        const syncEl = document.getElementById("sync");
+        const liveEl = document.getElementById("live");
+        const MODE = "checklist-mode";
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        const tipEl = document.getElementById("tooltip");
+        let tipFor = null,
+          tipTimer = 0,
+          tipClosedAt = 0;
+        const placeTip = () => {
+          const r = tipFor.getBoundingClientRect(),
+            w = tipEl.offsetWidth,
+            h = tipEl.offsetHeight;
+          const above = r.top - 4 - h >= 5;
+          tipEl.style.setProperty("--tip-origin", above ? "50% 100%" : "50% 0");
+          tipEl.style.left =
+            Math.max(5, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 5)) + "px";
+          tipEl.style.top = (above ? r.top - 4 - h : r.bottom + 4) + "px";
+        };
+        const showTip = (el) => {
+          clearTimeout(tipTimer);
+          tipFor = el;
+          tipEl.textContent = el.dataset.tip;
+          tipEl.toggleAttribute("data-instant", Date.now() - tipClosedAt < 400);
+          tipEl.removeAttribute("data-ending");
+          tipEl.setAttribute("data-starting", "");
+          tipEl.hidden = false;
+          placeTip();
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => tipEl.removeAttribute("data-starting")),
+          );
+        };
+        function hideTip(now) {
+          clearTimeout(tipTimer);
+          if (!tipFor) return;
+          tipFor = null;
+          tipClosedAt = Date.now();
+          if (now === true || reduce) {
+            tipEl.hidden = true;
+            return;
+          }
+          tipEl.removeAttribute("data-instant");
+          tipEl.setAttribute("data-ending", "");
+          tipTimer = setTimeout(() => {
+            tipEl.hidden = true;
+            tipEl.removeAttribute("data-ending");
+          }, 120);
+        }
+        const queueTip = (el) => {
+          if (tipFor === el) return;
+          clearTimeout(tipTimer);
+          if (Date.now() - tipClosedAt < 400 || tipFor) showTip(el);
+          else tipTimer = setTimeout(() => showTip(el), 400);
+        };
+        document.addEventListener("pointerover", (e) => {
+          const el = e.target.closest?.("[data-tip]");
+          if (el && e.pointerType !== "touch") queueTip(el);
+        });
+        document.addEventListener("pointerout", (e) => {
+          const el = e.target.closest?.("[data-tip]");
+          if (el && !el.contains(e.relatedTarget)) {
+            if (tipFor === el) hideTip();
+            else clearTimeout(tipTimer);
+          }
+        });
+        document.addEventListener("focusin", (e) => {
+          if (e.target.matches?.("[data-tip]:focus-visible")) showTip(e.target);
+        });
+        document.addEventListener("focusout", (e) => {
+          if (e.target === tipFor) hideTip();
+        });
+        document.addEventListener(
+          "keydown",
+          (e) => {
+            if (e.key === "Escape" && tipFor) hideTip();
+          },
+          true,
+        );
+        addEventListener("scroll", () => hideTip(true), { passive: true, capture: true });
+        addEventListener("resize", () => hideTip(true));
+
+        const ICON = {
+          grabber:
+            '<svg class="octicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 13a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm0-4a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm-4 4a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm5-9a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM7 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM6 5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>',
+          kebab:
+            '<svg class="octicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM1.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm13 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>',
+          plus: '<svg class="octicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"/></svg>',
+          pencil:
+            '<svg class="octicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61Zm.176 4.823L9.75 4.81l-6.286 6.287a.253.253 0 0 0-.064.108l-.558 1.953 1.953-.558a.253.253 0 0 0 .108-.064Zm1.238-3.763a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354Z"/></svg>',
+          trash:
+            '<svg class="octicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 1.75V3h2.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H5V1.75C5 .784 5.784 0 6.75 0h2.5C10.216 0 11 .784 11 1.75ZM4.496 6.675l.66 6.6a.25.25 0 0 0 .249.225h5.19a.25.25 0 0 0 .249-.225l.66-6.6a.75.75 0 0 1 1.492.149l-.66 6.6A1.748 1.748 0 0 1 10.595 15h-5.19a1.75 1.75 0 0 1-1.741-1.575l-.66-6.6a.75.75 0 1 1 1.492-.15ZM6.5 1.75V3h3V1.75a.25.25 0 0 0-.25-.25h-2.5a.25.25 0 0 0-.25.25Z"/></svg>',
+        };
+
+        const SPARK =
+          '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="m19.6 66.5 19.7-11 .3-1-.3-.5h-1l-3.3-.2-11.2-.3L14 53l-9.5-.5-2.4-.5L0 49l.2-1.5 2-1.3 2.9.2 6.3.5 9.5.6 6.9.4L38 49.1h1.6l.2-.7-.5-.4-.4-.4L29 41l-10.6-7-5.6-4.1-3-2-1.5-2-.6-4.2 2.7-3 3.7.3.9.2 3.7 2.9 8 6.1L37 36l1.5 1.2.6-.4.1-.3-.7-1.1L33 25l-6-10.4-2.7-4.3-.7-2.6c-.3-1-.4-2-.4-3l3-4.2L28 0l4.2.6L33.8 2l2.6 6 4.1 9.3L47 29.9l2 3.8 1 3.4.3 1h.7v-.5l.5-7.2 1-8.7 1-11.2.3-3.2 1.6-3.8 3-2L61 2.6l2 2.9-.3 1.8-1.1 7.7L59 27.1l-1.5 8.2h.9l1-1.1 4.1-5.4 6.9-8.6 3-3.5L77 13l2.3-1.8h4.3l3.1 4.7-1.4 4.9-4.4 5.6-3.7 4.7-5.3 7.1-3.2 5.7.3.4h.7l12-2.6 6.4-1.1 7.6-1.3 3.5 1.6.4 1.6-1.4 3.4-8.2 2-9.6 2-14.3 3.3-.2.1.2.3 6.4.6 2.8.2h6.8l12.6 1 3.3 2 1.9 2.7-.3 2-5.1 2.6-6.8-1.6-16-3.8-5.4-1.3h-.8v.4l4.6 4.5 8.3 7.5L89 80.1l.5 2.4-1.3 2-1.4-.2-9.2-7-3.6-3-8-6.8h-.5v.7l1.8 2.7 9.8 14.7.5 4.5-.7 1.4-2.6 1-2.7-.6-5.8-8-6-9-4.7-8.2-.5.4-2.9 30.2-1.3 1.5-3 1.2-2.5-2-1.4-3 1.4-6.2 1.6-8 1.3-6.4 1.2-7.9.7-2.6v-.2H49L43 72l-9 12.3-7.2 7.6-1.7.7-3-1.5.3-2.8L24 86l10-12.8 6-7.9 4-4.6-.1-.5h-.3L17.2 77.4l-4.7.6-2-2 .2-3 1-1 8-5.5Z"/></svg>';
+        const WORKING_MS = 2 * 60 * 60 * 1000;
+        const WORKING_TIP = "Claude is working on this";
+        const INLINE = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;
+        const esc = (s) =>
+          String(s).replace(
+            /[&<>"']/g,
+            (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+          );
+        function inline(s) {
+          let out = "",
+            last = 0;
+          for (const m of s.matchAll(INLINE)) {
+            out += esc(s.slice(last, m.index));
+            out +=
+              m[1] !== undefined
+                ? `<code>${esc(m[1])}</code>`
+                : `<a href="${esc(m[3])}" target="_blank" rel="noopener">${esc(m[2])}</a>`;
+            last = m.index + m[0].length;
+          }
+          return out + esc(s.slice(last));
+        }
+        const plain = (s) => s.replace(INLINE, (m, c, t) => c ?? t);
+        function sourceOffset(s, shown) {
+          let at = 0,
+            seen = 0;
+          for (const m of s.matchAll(INLINE)) {
+            const text = m[1] ?? m[2];
+            const start = seen + m.index - at;
+            if (shown <= start) break;
+            if (shown <= start + text.length) return m.index + 1 + shown - start;
+            seen = start + text.length;
+            at = m.index + m[0].length;
+          }
+          return at + shown - seen;
+        }
+        const slug = (s) =>
+          s
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+        function newId(text, fallback, taken) {
+          const base = slug(text).slice(0, 32).replace(/-+$/, "") || fallback;
+          let id;
+          do {
+            id = base + "-" + Math.random().toString(36).slice(2, 6);
+          } while (taken.has(id));
+          return id;
+        }
+
+        const html = document.documentElement;
+        const readPalette = (v) => (v === "github" ? "github" : "claude");
+        const readMode = (v) => (v === "light" || v === "dark" ? v : "auto");
+        const showPalette = (name) => {
+          if (name === "github") html.dataset.palette = "github";
+          else delete html.dataset.palette;
+        };
+        const showMode = (name) => {
+          if (name === "auto") delete html.dataset.mode;
+          else html.dataset.mode = name;
+        };
+        let palette = "claude",
+          mode = "auto";
+        try {
+          palette = readPalette(localStorage.getItem(PALETTE));
+          mode = readMode(localStorage.getItem(MODE));
+        } catch {}
+        showPalette(palette);
+        showMode(mode);
+
+        const titleEl = document.getElementById("title");
+        const SELF = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\./;
+        let selfId = (location.hostname.match(SELF) || [])[1] || "";
+        let artifactNs = null;
+        titleEl.textContent = document.title.trim() || "Checklist";
+        async function refreshTitle() {
+          if (!artifactNs || !selfId || !("metadata" in artifactNs)) return;
+          try {
+            const title = str((await artifactNs.metadata([selfId]))[selfId]?.title, 200).trim();
+            if (title && titleEl.textContent !== title) titleEl.textContent = title;
+          } catch {}
+        }
+        (async () => {
+          try {
+            artifactNs = window.claude ? await window.claude.use("artifact") : null;
+          } catch {
+            artifactNs = null;
+          }
+          if (!artifactNs) return;
+          refreshTitle();
+          setInterval(refreshTitle, 30000);
+          document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) refreshTitle();
+          });
+          addEventListener("focus", refreshTitle);
+        })();
+
+        const PM_ICON = {
+          theme:
+            '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.1a5.9 5.9 0 0 0 0 11.8c.75 0 1.25-.55 1.25-1.2 0-.35-.15-.65-.35-.9-.2-.25-.35-.55-.35-.9 0-.7.55-1.25 1.25-1.25h1.1a3 3 0 0 0 3-3C13.9 4.3 11.25 2.1 8 2.1Z"/><circle cx="5" cy="7.2" r=".7" fill="currentColor" stroke="none"/><circle cx="7.1" cy="4.9" r=".7" fill="currentColor" stroke="none"/><circle cx="10.2" cy="5.3" r=".7" fill="currentColor" stroke="none"/></svg>',
+          mode: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="8" cy="8" r="5.9"/><path d="M8 2.1v11.8a5.9 5.9 0 0 0 0-11.8Z" fill="currentColor" stroke="none"/></svg>',
+          chev: '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6.25 4 4 4-4 4"/></svg>',
+        };
+        const PM_OPTIONS = {
+          theme: {
+            label: "Theme",
+            choices: [
+              ["claude", "Claude"],
+              ["github", "GitHub"],
+            ],
+          },
+          mode: {
+            label: "Color mode",
+            choices: [
+              ["auto", "Auto"],
+              ["light", "Light"],
+              ["dark", "Dark"],
+            ],
+          },
+        };
+        const pmBtn = document.getElementById("title-more");
+        const pm = document.getElementById("pm");
+        const pmSub = document.getElementById("pm-sub");
+        let pmKey = null;
+        const pmCurrent = (key) => (key === "theme" ? palette : mode);
+        const pmLabel = (key) => PM_OPTIONS[key].choices.find(([v]) => v === pmCurrent(key))[1];
+        const pmItems = (el) => [...el.querySelectorAll(".pmi")];
+        const pmHighlight = (el, item) => {
+          for (const i of pmItems(el)) i.toggleAttribute("data-hl", i === item);
+        };
+        const pmFocus = (el, item) => {
+          pmHighlight(el, item);
+          item.focus({ preventScroll: true });
+        };
+        const pmMainHTML = () =>
+          Object.entries(PM_OPTIONS)
+            .map(
+              ([k, o]) =>
+                `<div class="pmi" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false" aria-controls="pm-sub" data-key="${k}">${PM_ICON[k]}<span class="label">${o.label}</span><span class="value">${pmLabel(k)}</span>${PM_ICON.chev}</div>`,
+            )
+            .join("");
+        const pmSubHTML = (k) =>
+          PM_OPTIONS[k].choices
+            .map(
+              ([v, l]) =>
+                `<div class="pmi" role="menuitemradio" tabindex="-1" aria-checked="${pmCurrent(k) === v}" data-value="${v}"><span class="dot" aria-hidden="true"></span><span class="label">${l}</span></div>`,
+            )
+            .join("");
+        const clampX = (x, w) => Math.max(8, Math.min(x, innerWidth - w - 8));
+        const clampY = (y, h) => Math.max(8, Math.min(y, innerHeight - h - 8));
+        function openPm(keyboard) {
+          closeMenu();
+          hideTip(true);
+          pm.innerHTML = pmMainHTML();
+          pm.hidden = false;
+          pmBtn.setAttribute("aria-expanded", "true");
+          const r = pmBtn.getBoundingClientRect(),
+            w = pm.offsetWidth,
+            h = pm.offsetHeight;
+          const below = r.bottom + 4 + h <= innerHeight - 8 || r.top - 4 - h < 8;
+          pm.style.left = clampX(r.left, w) + "px";
+          pm.style.top = (below ? r.bottom + 4 : r.top - 4 - h) + "px";
+          const first = pm.querySelector(".pmi");
+          if (keyboard) pmFocus(pm, first);
+          else first.focus({ preventScroll: true });
+        }
+        function closePmSub() {
+          if (pmSub.hidden) return;
+          pmSub.hidden = true;
+          pmKey = null;
+          for (const t of pm.querySelectorAll(".pmi[data-open]")) {
+            t.removeAttribute("data-open");
+            t.setAttribute("aria-expanded", "false");
+          }
+        }
+        function closePm(restore) {
+          if (pm.hidden) return;
+          closePmSub();
+          pm.hidden = true;
+          pmBtn.setAttribute("aria-expanded", "false");
+          if (restore) pmBtn.focus();
+        }
+        function openPmSub(trigger, keyboard) {
+          const k = trigger.dataset.key;
+          if (pmKey !== k) {
+            closePmSub();
+            pmKey = k;
+            pmSub.setAttribute("aria-label", PM_OPTIONS[k].label);
+            pmSub.innerHTML = pmSubHTML(k);
+            pmSub.hidden = false;
+            trigger.setAttribute("data-open", "");
+            trigger.setAttribute("aria-expanded", "true");
+            const m = pm.getBoundingClientRect(),
+              t = trigger.getBoundingClientRect(),
+              w = pmSub.offsetWidth,
+              h = pmSub.offsetHeight;
+            pmSub.style.left =
+              (m.right + 2 + w <= innerWidth - 8 ? m.right + 2 : clampX(m.left - 2 - w, w)) + "px";
+            pmSub.style.top = clampY(t.top, h) + "px";
+          }
+          if (keyboard)
+            pmFocus(
+              pmSub,
+              pmSub.querySelector('[aria-checked="true"]') || pmSub.querySelector(".pmi"),
+            );
+        }
+        function pmChoose(value) {
+          if (pmKey === "theme") {
+            palette = readPalette(value);
+            showPalette(palette);
+            try {
+              localStorage.setItem(PALETTE, palette);
+            } catch {}
+          } else if (pmKey === "mode") {
+            mode = readMode(value);
+            showMode(mode);
+            try {
+              localStorage.setItem(MODE, mode);
+            } catch {}
+          } else return;
+          for (const i of pmItems(pmSub))
+            i.setAttribute("aria-checked", String(i.dataset.value === pmCurrent(pmKey)));
+          const trigger = pm.querySelector(`.pmi[data-key="${pmKey}"] .value`);
+          if (trigger) trigger.textContent = pmLabel(pmKey);
+        }
+        function pmSyncOpen() {
+          if (pm.hidden) return;
+          for (const [k] of Object.entries(PM_OPTIONS)) {
+            const v = pm.querySelector(`.pmi[data-key="${k}"] .value`);
+            if (v) v.textContent = pmLabel(k);
+          }
+          if (pmKey)
+            for (const i of pmItems(pmSub))
+              i.setAttribute("aria-checked", String(i.dataset.value === pmCurrent(pmKey)));
+        }
+        const pmMove = (el, e) => {
+          const list = pmItems(el),
+            at = list.indexOf(document.activeElement);
+          const next =
+            e.key === "Home"
+              ? 0
+              : e.key === "End"
+                ? list.length - 1
+                : (at + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length;
+          pmFocus(el, list[at < 0 && e.key === "ArrowUp" ? list.length - 1 : next]);
+        };
+        pmBtn.addEventListener("click", (e) => {
+          if (pm.hidden) openPm(e.detail === 0);
+          else closePm();
+        });
+        pmBtn.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            if (pm.hidden) openPm(true);
+          }
+        });
+        pm.addEventListener("pointermove", (e) => {
+          const item = e.target.closest(".pmi");
+          if (!item || item.hasAttribute("data-hl")) return;
+          pmFocus(pm, item);
+          openPmSub(item, false);
+        });
+        pm.addEventListener("pointerleave", () => pmHighlight(pm, null));
+        pm.addEventListener("click", (e) => {
+          const item = e.target.closest(".pmi");
+          if (item) openPmSub(item, e.detail === 0);
+        });
+        pm.addEventListener("keydown", (e) => {
+          const item = e.target.closest(".pmi");
+          if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
+            e.preventDefault();
+            pmMove(pm, e);
+          } else if ((e.key === "ArrowRight" || e.key === "Enter" || e.key === " ") && item) {
+            e.preventDefault();
+            openPmSub(item, true);
+          } else if (e.key === "Escape" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            closePm(true);
+          } else if (e.key === "Tab") closePm(false);
+        });
+        pmSub.addEventListener("pointermove", (e) => {
+          const item = e.target.closest(".pmi");
+          if (!item || item.hasAttribute("data-hl")) return;
+          pmHighlight(pm, null);
+          pmFocus(pmSub, item);
+        });
+        pmSub.addEventListener("pointerleave", () => pmHighlight(pmSub, null));
+        pmSub.addEventListener("click", (e) => {
+          const item = e.target.closest(".pmi");
+          if (item) pmChoose(item.dataset.value);
+        });
+        pmSub.addEventListener("keydown", (e) => {
+          const item = e.target.closest(".pmi");
+          if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
+            e.preventDefault();
+            pmMove(pmSub, e);
+          } else if ((e.key === "Enter" || e.key === " ") && item) {
+            e.preventDefault();
+            pmChoose(item.dataset.value);
+          } else if (e.key === "ArrowLeft" || e.key === "Escape") {
+            e.preventDefault();
+            const trigger = pm.querySelector(".pmi[data-open]");
+            closePmSub();
+            if (trigger) pmFocus(pm, trigger);
+          } else if (e.key === "Tab") closePm(false);
+        });
+        document.addEventListener("pointerdown", (e) => {
+          if (
+            !pm.hidden &&
+            !pm.contains(e.target) &&
+            !pmSub.contains(e.target) &&
+            !pmBtn.contains(e.target)
+          )
+            closePm();
+        });
+        addEventListener("resize", () => closePm());
+        addEventListener("scroll", () => closePm(), { passive: true });
+
+        const progressEl = document.querySelector(".progress");
+        const markStuck = () => {
+          const { top } = getComputedStyle(progressEl);
+          progressEl.classList.toggle(
+            "stuck",
+            scrollY > 0 && progressEl.getBoundingClientRect().top <= parseFloat(top) + 0.5,
+          );
+        };
+        addEventListener("scroll", markStuck, { passive: true });
+        addEventListener("resize", markStuck);
+
+        let groups = new Map();
+        let items = new Map();
+        let db = null;
+        let ready = false;
+        let offline = false;
+        let readOnly = false;
+        let dragging = false;
+        let sortables = [];
+        let snapG = null,
+          snapI = null;
+        let meta = null;
+        let pressed = false;
+        let ctxId = null;
+        const ui = { form: null, target: null, title: "", desc: "", first: "", menu: null };
+
+        const num = (v) => (typeof v === "number" && isFinite(v) ? v : 0);
+        const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
+        const toGroup = (id, v) => ({
+          id,
+          name: str(v.name, 80) || "Untitled",
+          order: num(v.order),
+          deleted: v.deleted === true,
+        });
+        const toItem = (id, v) => ({
+          id,
+          group: str(v.group, 100),
+          order: num(v.order),
+          title: str(v.title, 200) || "Untitled",
+          description: str(v.description, 2000),
+          flag: str(v.flag, 20),
+          done: v.done === true,
+          working: v.working === true,
+          workingAt: str(v.workingAt, 40),
+          thread: str(v.thread, 100),
+          deleted: v.deleted === true,
+        });
+        const isWorking = (it) =>
+          it.working && !it.done && Date.now() - Date.parse(it.workingAt) < WORKING_MS;
+
+        const byOrder = (a, b) => a.order - b.order || (a.id < b.id ? -1 : 1);
+        const liveGroups = () => [...groups.values()].filter((g) => !g.deleted).sort(byOrder);
+        const groupItems = (gid) =>
+          [...items.values()].filter((i) => i.group === gid && !i.deleted).sort(byOrder);
+        const editable = () => ready && !readOnly && !!db;
+
+        let folds = {};
+        const openMap = new Map();
+        function readFolds(raw) {
+          try {
+            const v = JSON.parse(raw || "{}");
+            return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+          } catch {
+            return {};
+          }
+        }
+        function finished(gid) {
+          const its = groupItems(gid);
+          return its.length > 0 && its.every((i) => i.done);
+        }
+        function isOpen(gid) {
+          if (!openMap.has(gid)) {
+            const choice = folds[gid];
+            openMap.set(gid, typeof choice === "boolean" ? choice : !finished(gid));
+          }
+          return openMap.get(gid);
+        }
+        try {
+          folds = readFolds(localStorage.getItem(FOLD));
+        } catch {}
+
+        const status = (t) => {
+          syncEl.textContent = t;
+        };
+        const say = (t) => {
+          liveEl.textContent = "";
+          requestAnimationFrame(() => {
+            liveEl.textContent = t;
+          });
+        };
+
+        const pending = new Map();
+        let active = 0;
+        const waiters = [];
+        async function slot() {
+          if (active >= 4) await new Promise((r) => waiters.push(r));
+          active++;
+        }
+        function release() {
+          active--;
+          const next = waiters.shift();
+          if (next) next();
+        }
+        function fail(e) {
+          const code = e && e.code;
+          if (code === "not_granted" || code === "invalid_argument" || code === "revoked") {
+            readOnly = true;
+            status("read only");
+            render();
+          } else {
+            status(code === "quota_exceeded" ? "storage full" : "not saved");
+          }
+        }
+        async function put(col, id, data) {
+          const key = col + "/" + id;
+          if (pending.has(key)) {
+            pending.get(key).next = data;
+            return;
+          }
+          pending.set(key, {});
+          status("saving");
+          let ok = true;
+          await slot();
+          try {
+            await db.collection(col).doc(id).set(data);
+          } catch (e) {
+            ok = false;
+            fail(e);
+          }
+          release();
+          const p = pending.get(key);
+          pending.delete(key);
+          if (p.next) put(col, id, p.next);
+          else if (!pending.size) {
+            if (ok && !readOnly) status("saved");
+            applyDb();
+          }
+        }
+        const docOf = (col, o) =>
+          col === "groups"
+            ? {
+                name: o.name,
+                order: o.order,
+                deleted: o.deleted,
+                updatedAt: new Date().toISOString(),
+              }
+            : {
+                group: o.group,
+                order: o.order,
+                title: o.title,
+                description: o.description,
+                flag: o.flag,
+                done: o.done,
+                working: o.working,
+                workingAt: o.workingAt,
+                thread: o.thread,
+                deleted: o.deleted,
+                updatedAt: new Date().toISOString(),
+              };
+        function persist(changed) {
+          if (!db || readOnly) return;
+          for (const [col, o] of changed) put(col, o.id, docOf(col, o));
+        }
+
+        function between(prev, next) {
+          if (prev && next) return (prev.order + next.order) / 2;
+          if (prev) return prev.order + 1;
+          if (next) return next.order - 1;
+          return 1;
+        }
+        function placeAt(it, gid, index) {
+          const others = groupItems(gid).filter((x) => x.id !== it.id);
+          const prev = others[index - 1],
+            next = others[index];
+          it.group = gid;
+          if (prev && next && next.order - prev.order < 1e-6) {
+            others.splice(index, 0, it);
+            others.forEach((x, i) => {
+              x.order = i + 1;
+            });
+            return others.map((x) => ["items", x]);
+          }
+          it.order = between(prev, next);
+          return [["items", it]];
+        }
+        function announcePlace(it) {
+          const list = groupItems(it.group);
+          say(
+            `Moved to ${groups.get(it.group).name}, position ${list.findIndex((x) => x.id === it.id) + 1} of ${list.length}`,
+          );
+        }
+        function moveBy(id, dir) {
+          const it = items.get(id);
+          const gs = liveGroups();
+          const gi = gs.findIndex((g) => g.id === it.group);
+          const list = groupItems(it.group);
+          const target = list.findIndex((x) => x.id === id) + dir;
+          let changed;
+          if (target >= 0 && target < list.length) changed = placeAt(it, it.group, target);
+          else {
+            const ng = gs[gi + dir];
+            if (!ng) return;
+            openMap.set(ng.id, true);
+            changed = placeAt(it, ng.id, dir < 0 ? groupItems(ng.id).length : 0);
+          }
+          persist(changed);
+          render();
+          focus("h-" + id);
+          announcePlace(it);
+        }
+
+        function inlineHTML(key, text, max) {
+          if (ui.form === "inline" && ui.target === key)
+            return `<textarea id="inline" class="inline" rows="1" aria-label="Description" placeholder="Add a description" maxlength="${max}">\n${esc(ui.desc)}</textarea>`;
+          const attrs = editable() ? ` data-inline="${esc(key)}"` : "";
+          const stop =
+            attrs && !key
+              ? ' id="edit-subtitle" tabindex="0" role="group" aria-label="Description, press Enter to edit"'
+              : "";
+          return `<div class="inline" data-placeholder="Add a description"${attrs}${stop}>${inline(text)}</div>`;
+        }
+
+        function itemHTML(it) {
+          const id = esc(it.id);
+          if (ui.form === "edit" && ui.target === it.id) {
+            return (
+              `<li data-id="${id}" class="editing"><form class="edit" data-form="edit">` +
+              `<input id="e-title" class="input" aria-label="Title" maxlength="200" autocomplete="off" value="${esc(ui.title)}">` +
+              `<textarea id="e-desc" class="input" aria-label="Description" placeholder="Add a description" maxlength="2000" rows="2">${esc(ui.desc)}</textarea>` +
+              `<div class="actions"><button type="button" class="btn btn-sm" data-act="cancel">Cancel</button><button type="submit" class="btn btn-sm btn-primary"${ui.title.trim() ? "" : " disabled"}>Save</button></div>` +
+              `</form></li>`
+            );
+          }
+          const flag = it.flag ? ` <span class="flag">${esc(it.flag)}</span>` : "";
+          const mark = isWorking(it)
+            ? `<span class="working" role="img" tabindex="0" aria-label="${WORKING_TIP}" data-tip="${WORKING_TIP}">${SPARK}</span>`
+            : "";
+          const desc =
+            it.description || (ui.form === "inline" && ui.target === it.id)
+              ? `<div class="d">${inlineHTML(it.id, it.description, 2000)}</div>`
+              : "";
+          const label = esc(plain(it.title));
+          const grab = editable()
+            ? `<button type="button" class="grab" id="h-${id}" aria-label="Move ${label}" aria-describedby="move-hint">${ICON.grabber}</button>`
+            : "";
+          const kebab = editable()
+            ? `<button type="button" class="btn-icon imenu" id="m-${id}" data-menu-for="item" data-target="${id}" aria-label="Actions for ${label}" aria-haspopup="menu" aria-expanded="${ui.menu && ui.menu.id === it.id ? "true" : "false"}">${ICON.kebab}</button>`
+            : "";
+          return `<li data-id="${id}" class="${it.done ? "done" : ""}${ctxId === it.id ? " ctx" : ""}"><div class="row">${grab}<input type="checkbox" id="c-${id}"${it.done ? " checked" : ""}${editable() ? "" : " disabled"}><div><label class="t" for="c-${id}">${inline(it.title)}${mark}${flag}</label>${desc}</div>${kebab}</div></li>`;
+        }
+
+        function footHTML(g) {
+          if (!editable()) return "";
+          const gid = esc(g.id);
+          if (ui.form === "add" && ui.target === g.id) {
+            return (
+              `<div class="foot"><form class="add-form" data-form="add" data-group="${gid}">` +
+              `<input id="n-title" class="input" aria-label="New item title" placeholder="Item title" maxlength="200" autocomplete="off" value="${esc(ui.title)}">` +
+              `<div class="actions"><button type="button" class="btn btn-sm" data-act="cancel">Cancel</button><button type="submit" class="btn btn-sm btn-primary"${ui.title.trim() ? "" : " disabled"}>Add item</button></div>` +
+              `</form></div>`
+            );
+          }
+          return "";
+        }
+
+        function groupHTML(g) {
+          const all = groupItems(g.id);
+          const cut = ui.form === "split" ? all.findIndex((i) => i.id === ui.target) + 1 : 0;
+          const its = cut ? all.slice(0, cut) : all;
+          const done = its.filter((i) => i.done).length;
+          const gid = esc(g.id);
+          const box = `<div class="box"><ul data-group="${gid}">${its.map(itemHTML).join("")}</ul>${footHTML(g)}</div>`;
+          if (ui.form === "rename" && ui.target === g.id) {
+            return (
+              `<section class="gwrap" data-group="${gid}"><form class="rename" data-form="rename">` +
+              `<input id="r-name" class="input" aria-label="Section name" maxlength="80" autocomplete="off" value="${esc(ui.title)}">` +
+              `<button type="button" class="btn" data-act="cancel">Cancel</button><button type="submit" class="btn btn-primary"${ui.title.trim() ? "" : " disabled"}>Save</button>` +
+              `</form>${box}</section>`
+            );
+          }
+          const kebab = editable()
+            ? `<button type="button" class="btn-icon gmenu" id="g-${gid}" data-menu-for="group" data-target="${gid}" aria-label="Actions for ${esc(g.name)}" aria-haspopup="menu" aria-expanded="${ui.menu && ui.menu.id === g.id ? "true" : "false"}">${ICON.kebab}</button>`
+            : "";
+          return (
+            `<section class="gwrap" data-group="${gid}"><details class="group"${isOpen(g.id) ? " open" : ""}>` +
+            `<summary><h2><span class="name">${esc(g.name)}</span> <span class="count">${done}/${its.length}</span></h2></summary>${box}</details>${kebab}</section>` +
+            (cut
+              ? `<section class="gwrap"><form class="rename" data-form="split">` +
+                `<input id="r-name" class="input" aria-label="Section name" placeholder="Section name" maxlength="80" autocomplete="off" value="${esc(ui.title)}">` +
+                `<button type="button" class="btn" data-act="cancel">Cancel</button><button type="submit" class="btn btn-primary"${ui.title.trim() ? "" : " disabled"}>Add section</button>` +
+                `</form><div class="box"><ul>${all.slice(cut).map(itemHTML).join("")}</ul></div></section>`
+              : "")
+          );
+        }
+
+        function newSectionHTML() {
+          if (!editable()) return "";
+          if (ui.form === "section") {
+            return (
+              `<form class="new-section" data-form="section">` +
+              `<input id="s-name" class="input" aria-label="Section name" placeholder="Section name" maxlength="80" autocomplete="off" value="${esc(ui.title)}">` +
+              `<button type="button" class="btn" data-act="cancel">Cancel</button><button type="submit" class="btn btn-primary"${ui.title.trim() ? "" : " disabled"}>Add section</button>` +
+              `</form>`
+            );
+          }
+          return `<div class="new-section"><button type="button" class="btn" id="add-section" data-act="section">${ICON.plus}<span>Add section</span></button></div>`;
+        }
+
+        function stateHTML() {
+          if (!db && ready)
+            return "<strong>Not connected</strong>Open this page on claude.ai to load the checklist.";
+          if (!ready)
+            return offline
+              ? "<strong>Can't reach the checklist</strong>It loads when the connection comes back."
+              : "Loading";
+          if (!liveGroups().length)
+            return "<strong>No items yet</strong>" + (editable() ? "Add a section to start." : "");
+          return "";
+        }
+
+        function focus(id, select) {
+          const el = id && document.getElementById(id);
+          if (!el) return;
+          el.focus({ preventScroll: true });
+          if (select && "value" in el) el.setSelectionRange(el.value.length, el.value.length);
+        }
+
+        function fitInline() {
+          const el = document.getElementById("inline");
+          if (!el || CSS.supports("field-sizing", "content")) return;
+          el.style.height = "auto";
+          el.style.height = el.scrollHeight + "px";
+        }
+
+        function renderSubtitle() {
+          const text = str(meta?.subtitle, 300);
+          const shown = meta && (text || editable());
+          subEl.hidden = !shown;
+          subEl.innerHTML = shown ? inlineHTML("", text, 300) : "";
+        }
+
+        function render() {
+          if (dragging) return;
+          const a = document.activeElement;
+          const focusId = a && (root.contains(a) || subEl.contains(a)) ? a.id : null;
+          const sel =
+            a && focusId && typeof a.selectionStart === "number"
+              ? [a.selectionStart, a.selectionEnd]
+              : null;
+          for (const s of sortables) s.destroy();
+          sortables = [];
+          document.body.classList.toggle("editable", editable());
+          hideTip(true);
+          root.innerHTML =
+            ready && db ? liveGroups().map(groupHTML).join("") + newSectionHTML() : "";
+          renderSubtitle();
+          fitInline();
+          const st = stateHTML();
+          stateEl.innerHTML = st;
+          stateEl.hidden = !st;
+          if (focusId) {
+            const el = document.getElementById(focusId);
+            if (el) {
+              el.focus({ preventScroll: true });
+              if (sel)
+                try {
+                  el.setSelectionRange(sel[0], sel[1]);
+                } catch {}
+            }
+          }
+          if (editable() && window.Sortable) {
+            for (const ul of root.querySelectorAll("ul[data-group]")) {
+              sortables.push(
+                new Sortable(ul, {
+                  group: "items",
+                  handle: ".grab",
+                  draggable: "li[data-id]:not(.editing)",
+                  animation: reduce ? 0 : 150,
+                  forceFallback: true,
+                  fallbackOnBody: true,
+                  fallbackTolerance: 3,
+                  emptyInsertThreshold: 24,
+                  ghostClass: "ghost",
+                  dragClass: "dragging",
+                  onStart: () => {
+                    dragging = true;
+                    closeMenu();
+                    document.body.classList.add("is-dragging");
+                  },
+                  onEnd: (e) => {
+                    dragging = false;
+                    document.body.classList.remove("is-dragging");
+                    const it = items.get(e.item.dataset.id);
+                    const gid = e.to.dataset.group;
+                    if (
+                      it &&
+                      groups.has(gid) &&
+                      (e.from !== e.to || e.oldDraggableIndex !== e.newDraggableIndex)
+                    ) {
+                      persist(placeAt(it, gid, e.newDraggableIndex));
+                      announcePlace(it);
+                    }
+                    render();
+                  },
+                }),
+              );
+            }
+          }
+          const all = liveGroups().flatMap((g) => groupItems(g.id));
+          const done = all.filter((i) => i.done).length;
+          document.getElementById("done-count").textContent = done;
+          document.getElementById("total-count").textContent = all.length;
+          const bar = document.getElementById("bar");
+          bar.style.width = (all.length ? (done / all.length) * 100 : 0) + "%";
+          bar.classList.toggle("done", all.length > 0 && done === all.length);
+        }
+
+        function saveInline() {
+          const key = ui.target;
+          const text = key ? ui.desc.trim() : ui.desc.replace(/\s+/g, " ").trim();
+          if (text === ui.first) return;
+          ui.first = text;
+          if (key) {
+            const it = items.get(key);
+            if (!it) return;
+            it.description = text;
+            persist([["items", it]]);
+          } else {
+            meta = { ...meta, subtitle: text, updatedAt: new Date().toISOString() };
+            put("meta", "page", meta);
+          }
+          say("Description saved");
+        }
+        function openInline(key, at) {
+          const text = key ? items.get(key).description : str(meta.subtitle, 300);
+          openForm("inline", key, "", text);
+          ui.first = text;
+          const el = document.getElementById("inline");
+          el.focus({ preventScroll: true });
+          const caret = at ?? text.length;
+          el.setSelectionRange(caret, caret);
+        }
+        function closeInline(focusEl) {
+          const key = ui.target;
+          saveInline();
+          closeForm(focusEl ? (key ? "c-" + key : "edit-subtitle") : null);
+        }
+        function openAdd(gid) {
+          openMap.set(gid, true);
+          openForm("add", gid);
+          focusAdd();
+        }
+        function focusAdd() {
+          focus("n-title");
+          document.getElementById("n-title")?.scrollIntoView({ block: "nearest" });
+        }
+
+        function openForm(form, target, title, desc) {
+          if (ui.form === "inline") saveInline();
+          closeMenu();
+          Object.assign(ui, { form, target, title: title || "", desc: desc || "" });
+          render();
+        }
+        function closeForm(focusId) {
+          ui.form = null;
+          ui.target = null;
+          render();
+          focus(focusId);
+        }
+        function cancelForm() {
+          const { form, target } = ui;
+          closeForm(
+            form === "edit"
+              ? "m-" + target
+              : form === "split"
+                ? "c-" + target
+                : form === "add" || form === "rename"
+                  ? "g-" + target
+                  : "add-section",
+          );
+        }
+
+        let toastTimer = 0;
+        let undoFn = null;
+        function toast(text, undo) {
+          clearTimeout(toastTimer);
+          undoFn = undo;
+          toastEl.innerHTML = `<span>${esc(text)}</span>${undo ? '<button type="button" class="btn btn-sm btn-invisible btn-link" id="undo">Undo</button>' : ""}`;
+          toastEl.hidden = false;
+          toastTimer = setTimeout(hideToast, undo ? 8000 : 4000);
+        }
+        function hideToast() {
+          clearTimeout(toastTimer);
+          toastEl.hidden = true;
+          undoFn = null;
+        }
+        toastEl.addEventListener("click", (e) => {
+          if (!e.target.closest("#undo") || !undoFn) return;
+          const fn = undoFn;
+          hideToast();
+          fn();
+        });
+
+        function nextFocus(gid, index) {
+          const list = groupItems(gid);
+          const it = list[Math.min(index, list.length - 1)];
+          return it ? "c-" + it.id : "g-" + gid;
+        }
+        function deleteItem(id) {
+          const it = items.get(id);
+          const index = groupItems(it.group).findIndex((x) => x.id === id);
+          it.deleted = true;
+          persist([["items", it]]);
+          render();
+          focus(nextFocus(it.group, index));
+          toast("Item deleted", () => {
+            it.deleted = false;
+            persist([["items", it]]);
+            render();
+            focus("c-" + it.id);
+            say("Item restored");
+          });
+        }
+        function setDone(it, done) {
+          it.done = done;
+          if (done) it.working = false;
+          persist([["items", it]]);
+          render();
+        }
+        function duplicateItem(it) {
+          const copy = {
+            ...it,
+            id: newId(plain(it.title), "item", items),
+            working: false,
+            workingAt: "",
+            thread: "",
+          };
+          const index = groupItems(it.group).indexOf(it) + 1;
+          items.set(copy.id, copy);
+          persist(placeAt(copy, it.group, index));
+          render();
+          focus("c-" + copy.id);
+          say("Item duplicated");
+        }
+        function deleteGroup(gid) {
+          const g = groups.get(gid);
+          g.deleted = true;
+          persist([["groups", g]]);
+          render();
+          focus("add-section");
+          toast("Section deleted", () => {
+            g.deleted = false;
+            persist([["groups", g]]);
+            render();
+            focus("g-" + gid);
+            say("Section restored");
+          });
+        }
+
+        function openMenu(btn) {
+          const kind = btn.dataset.menuFor;
+          const id = btn.dataset.target;
+          if (ui.menu && ui.menu.id === id) {
+            closeMenu(true);
+            return;
+          }
+          closeMenu();
+          closePm();
+          const entries =
+            kind === "item"
+              ? [
+                  ["edit", "Edit", ICON.pencil],
+                  ...(items.get(id).description
+                    ? []
+                    : [["describe", "Add description", ICON.plus]]),
+                  ["delete", "Delete", ICON.trash, true],
+                ]
+              : [
+                  ["add", "Add item", ICON.plus],
+                  ["rename", "Rename", ICON.pencil],
+                  ["delete-section", "Delete section", ICON.trash, true],
+                ];
+          menu.innerHTML = entries
+            .map(
+              ([act, label, icon, danger]) =>
+                `<button type="button" role="menuitem" tabindex="-1" class="mi${danger ? " danger" : ""}" data-menu="${act}">${icon}<span>${label}</span></button>`,
+            )
+            .join("");
+          menu.setAttribute("aria-label", btn.getAttribute("aria-label"));
+          menu.hidden = false;
+          ui.menu = { kind, id, btn: btn.id };
+          btn.setAttribute("aria-expanded", "true");
+          const r = btn.getBoundingClientRect();
+          const h = menu.offsetHeight,
+            w = menu.offsetWidth;
+          const below = r.bottom + 4 + h <= innerHeight - 8 || r.top - 4 - h < 8;
+          menu.style.top = (below ? r.bottom + 4 : r.top - 4 - h) + scrollY + "px";
+          menu.style.left =
+            Math.max(16, Math.min(r.right - w, innerWidth - w - 16)) + scrollX + "px";
+          menu.querySelector(".mi").focus();
+        }
+        function closeMenu(restore) {
+          closeCtx(restore);
+          if (!ui.menu) return;
+          const btn = document.getElementById(ui.menu.btn);
+          if (btn) btn.setAttribute("aria-expanded", "false");
+          menu.hidden = true;
+          ui.menu = null;
+          if (restore && btn) btn.focus();
+        }
+        menu.addEventListener("click", (e) => {
+          const mi = e.target.closest("[data-menu]");
+          if (!mi || !ui.menu) return;
+          const { id } = ui.menu;
+          const act = mi.dataset.menu;
+          closeMenu();
+          if (act === "edit" && items.has(id)) {
+            const it = items.get(id);
+            openForm("edit", id, it.title, it.description);
+            focus("e-title", true);
+          } else if (act === "describe" && items.has(id)) openInline(id);
+          else if (act === "delete" && items.has(id)) deleteItem(id);
+          else if (act === "add" && groups.has(id)) openAdd(id);
+          else if (act === "rename" && groups.has(id)) {
+            openForm("rename", id, groups.get(id).name);
+            focus("r-name", true);
+          } else if (act === "delete-section" && groups.has(id)) deleteGroup(id);
+        });
+        menu.addEventListener("keydown", (e) => {
+          const list = [...menu.querySelectorAll(".mi")];
+          const i = list.indexOf(document.activeElement);
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            list[(i + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length].focus();
+          } else if (e.key === "Home" || e.key === "End") {
+            e.preventDefault();
+            list[e.key === "Home" ? 0 : list.length - 1].focus();
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            closeMenu(true);
+          } else if (e.key === "Tab") closeMenu(true);
+        });
+        document.addEventListener("pointerdown", (e) => {
+          if (ui.menu && !menu.contains(e.target) && !e.target.closest("[data-menu-for]"))
+            closeMenu();
+        });
+        addEventListener("resize", () => closeMenu());
+
+        const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+        function reference(it) {
+          let link = location.href.split("#")[0];
+          if (selfId) {
+            let n = BigInt("0x" + selfId.replace(/-/g, "")),
+              out = "";
+            while (n) {
+              out = B58[Number(n % 58n)] + out;
+              n /= 58n;
+            }
+            link = "https://claude.ai/artifact/" + out;
+          }
+          return link + "#" + it.id;
+        }
+        let followed = false;
+        function followLink() {
+          const it = items.get(location.hash.slice(1));
+          if (!it || it.deleted || !groups.has(it.group) || groups.get(it.group).deleted) return;
+          openMap.set(it.group, true);
+          render();
+          const li = rowOf(it.id);
+          const flash = getComputedStyle(li).getPropertyValue("--pm-hl");
+          li.scrollIntoView({ block: "center" });
+          li.animate(
+            [
+              { backgroundColor: flash },
+              { backgroundColor: flash, offset: 0.55 },
+              { backgroundColor: "transparent" },
+            ],
+            { duration: 1400, easing: "ease-out" },
+          );
+        }
+        addEventListener("hashchange", followLink);
+
+        async function copyText(text, note) {
+          let ok = true;
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            const held = document.activeElement;
+            const box = document.createElement("textarea");
+            box.value = text;
+            box.style.cssText = "position:fixed;opacity:0;font-size:16px";
+            document.body.append(box);
+            box.select();
+            try {
+              ok = document.execCommand("copy");
+            } catch {
+              ok = false;
+            }
+            box.remove();
+            held?.focus({ preventScroll: true });
+          }
+          toast(ok ? note : "The browser blocked the copy");
+        }
+
+        const SEND_ERRORS = {
+          consent_required: "Not sent. Allow comments to send items to Claude.",
+          claude_unavailable: "Not sent. No Claude session can take it now.",
+          rate_limited: "Not sent. Wait a moment and try again.",
+          thread_limit: "Not sent. This page has too many comments.",
+        };
+        let comments = null;
+        let canSend = "off";
+        async function checkSend() {
+          try {
+            canSend = comments ? await comments.canSendToClaude() : "off";
+          } catch {
+            canSend = "off";
+          }
+        }
+        (async () => {
+          try {
+            comments = window.claude ? await window.claude.use("comments") : null;
+          } catch {}
+          checkSend();
+        })();
+        function brief(it) {
+          const head = `Work on this checklist item: ${reference(it)}\n\n${it.title}`;
+          const full = it.description ? head + "\n" + it.description : head;
+          return new TextEncoder().encode(full).length < 4000 ? full : head;
+        }
+        async function sendItem(it) {
+          const text = brief(it);
+          if (canSend !== "available") {
+            copyText(text, "Copied. Paste it in a Claude chat.");
+            return;
+          }
+          try {
+            const anchor = await comments.anchorFor(rowOf(it.id));
+            let sent;
+            try {
+              sent = await comments.sendToClaude(
+                it.thread ? { threadId: it.thread, text } : { anchor, text },
+              );
+            } catch (e) {
+              if (!it.thread || !["not_found", "reply_limit"].includes(e?.code)) throw e;
+              sent = await comments.sendToClaude({ anchor, text });
+            }
+            const now = items.get(it.id);
+            if (now && now.thread !== sent.threadId) {
+              now.thread = sent.threadId;
+              persist([["items", now]]);
+            }
+            toast("Sent to Claude");
+          } catch (e) {
+            toast(SEND_ERRORS[e?.code] ?? "Not sent. Try again.");
+            checkSend();
+          }
+        }
+
+        const APPLE = /Mac|iPhone|iPad/.test(navigator.platform);
+        const CMD = APPLE ? "⌘" : "Ctrl+";
+        const ctx = document.getElementById("ctx");
+        function openCtx(id, x, y) {
+          closeMenu();
+          closePm();
+          hideTip(true);
+          checkSend();
+          const it = items.get(id);
+          const entry = ([act, label, key]) =>
+            `<div class="pmi${act === "delete" ? " danger" : ""}" role="menuitem" tabindex="-1" data-ctx="${act}"><span class="label">${label}</span>${key ? `<span class="value" aria-hidden="true">${key}</span>` : ""}</div>`;
+          ctx.innerHTML = [
+            [
+              it.done
+                ? ["reopen", "Mark as not done", CMD + "K"]
+                : ["complete", "Complete", CMD + "K"],
+              ["duplicate", "Duplicate", CMD + "D"],
+              ["split", "New section"],
+            ],
+            [
+              ["send", canSend === "available" ? "Send to Claude" : "Copy for Claude"],
+              ["reference", "Copy reference", CMD + "."],
+            ],
+            [["delete", "Delete", "⌫"]],
+          ]
+            .map((part) => part.map(entry).join(""))
+            .join("<hr>");
+          ctx.hidden = false;
+          ctxId = id;
+          rowOf(id)?.classList.add("ctx");
+          const w = ctx.offsetWidth,
+            h = ctx.offsetHeight;
+          ctx.style.left = clampX(x + w > innerWidth - 8 ? x - w : x, w) + "px";
+          ctx.style.top = clampY(y + h > innerHeight - 8 ? y - h : y, h) + "px";
+          ctx.focus({ preventScroll: true });
+        }
+        function closeCtx(restore) {
+          if (!ctxId) return;
+          const id = ctxId;
+          ctxId = null;
+          ctx.hidden = true;
+          rowOf(id)?.classList.remove("ctx");
+          if (restore) focus("c-" + id);
+        }
+        const rowOf = (id) => document.getElementById("c-" + id)?.closest("li");
+        function runItem(act, id) {
+          closeMenu(true);
+          const it = items.get(id);
+          if (!it || it.deleted || !editable()) return;
+          if (act === "complete" || act === "reopen") setDone(it, act === "complete");
+          else if (act === "duplicate") duplicateItem(it);
+          else if (act === "split") {
+            openForm("split", id);
+            focus("r-name");
+            document.getElementById("r-name")?.scrollIntoView({ block: "nearest" });
+          } else if (act === "send") sendItem(it);
+          else if (act === "reference") copyText(reference(it), "Reference copied");
+          else if (act === "delete") deleteItem(id);
+        }
+        root.addEventListener("contextmenu", (e) => {
+          const li = e.target.closest("li[data-id]:not(.editing)");
+          if (!li || !editable() || e.pointerType === "touch" || e.target.closest("a, textarea"))
+            return;
+          e.preventDefault();
+          const r = li.getBoundingClientRect();
+          openCtx(li.dataset.id, e.clientX || r.left + 24, e.clientY || r.bottom);
+        });
+        ctx.addEventListener("contextmenu", (e) => e.preventDefault());
+        ctx.addEventListener("pointermove", (e) => {
+          const item = e.target.closest(".pmi");
+          if (item && !item.hasAttribute("data-hl")) pmFocus(ctx, item);
+        });
+        ctx.addEventListener("pointerleave", () => {
+          pmHighlight(ctx, null);
+          if (ctxId) ctx.focus({ preventScroll: true });
+        });
+        ctx.addEventListener("click", (e) => {
+          const item = e.target.closest(".pmi");
+          if (item) runItem(item.dataset.ctx, ctxId);
+        });
+        ctx.addEventListener("keydown", (e) => {
+          const item = e.target.closest(".pmi");
+          if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) pmMove(ctx, e);
+          else if ((e.key === "Enter" || e.key === " ") && item) runItem(item.dataset.ctx, ctxId);
+          else if (e.key === "Escape" || e.key === "Tab") closeCtx(true);
+          else return;
+          e.preventDefault();
+        });
+        document.addEventListener("pointerdown", (e) => {
+          if (ctxId && !ctx.contains(e.target)) closeCtx();
+        });
+        addEventListener("scroll", () => closeCtx(), { passive: true });
+        document.addEventListener("keydown", (e) => {
+          if (e.defaultPrevented || e.isComposing || e.repeat || e.shiftKey || e.altKey) return;
+          const id =
+            ctxId ||
+            (!e.target.matches('textarea, input:not([type="checkbox"])') &&
+              e.target.closest("li[data-id]")?.dataset.id);
+          if (!id || !editable()) return;
+          const key = e.key.toLowerCase();
+          const act = (APPLE ? e.metaKey : e.ctrlKey)
+            ? { k: items.get(id)?.done ? "reopen" : "complete", d: "duplicate", ".": "reference" }[
+                key
+              ]
+            : !e.metaKey && !e.ctrlKey && (key === "backspace" || key === "delete") && "delete";
+          if (!act) return;
+          e.preventDefault();
+          runItem(act, id);
+        });
+
+        document.addEventListener("click", (e) => {
+          const el = e.target.closest?.("[data-inline]");
+          if (!el || e.target.closest("a") || !editable()) return;
+          const s = getSelection();
+          if (!s.isCollapsed) return;
+          const key = el.dataset.inline;
+          const text = key ? items.get(key).description : str(meta.subtitle, 300);
+          let at;
+          if (s.anchorNode && el.contains(s.anchorNode)) {
+            const r = document.createRange();
+            r.selectNodeContents(el);
+            r.setEnd(s.anchorNode, s.anchorOffset);
+            at = sourceOffset(text, r.toString().length);
+          }
+          openInline(key, at);
+        });
+        document.addEventListener("input", (e) => {
+          if (e.target.id !== "inline") return;
+          ui.desc = e.target.value;
+          fitInline();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.isComposing) return;
+          if (e.key === "Enter" && e.target.matches?.("[data-inline]")) {
+            e.preventDefault();
+            openInline(e.target.dataset.inline);
+          } else if (e.target.id === "inline") {
+            const enter = e.key === "Enter" && (e.metaKey || e.ctrlKey || !ui.target);
+            if (e.key !== "Escape" && !enter) return;
+            e.preventDefault();
+            closeInline(true);
+          }
+        });
+        const leaveInline = () =>
+          setTimeout(() => {
+            if (ui.form !== "inline" || pressed || document.activeElement?.id === "inline") return;
+            closeInline();
+          });
+        document.addEventListener("focusout", (e) => {
+          if (e.target.id === "inline") leaveInline();
+        });
+        document.addEventListener("pointerdown", () => (pressed = true), true);
+        for (const type of ["pointerup", "pointercancel"])
+          document.addEventListener(
+            type,
+            () => {
+              pressed = false;
+              leaveInline();
+            },
+            true,
+          );
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && ui.form === "inline") saveInline();
+        });
+        addEventListener("resize", fitInline);
+
+        root.addEventListener("click", (e) => {
+          const t = e.target;
+          const mb = t.closest("[data-menu-for]");
+          if (mb) {
+            openMenu(mb);
+            return;
+          }
+          const act = t.closest("[data-act]");
+          if (act) {
+            const a = act.dataset.act;
+            if (a === "cancel") cancelForm();
+            else if (a === "section") {
+              openForm("section", null);
+              focus("s-name");
+            }
+            return;
+          }
+          const summary = t.closest("summary");
+          if (summary) {
+            const gid = summary.closest("[data-group]").dataset.group;
+            const open = !summary.parentElement.open;
+            openMap.set(gid, open);
+            if (open === !finished(gid)) delete folds[gid];
+            else folds[gid] = open;
+            try {
+              localStorage.setItem(FOLD, JSON.stringify(folds));
+            } catch {}
+          }
+        });
+
+        root.addEventListener("change", (e) => {
+          const box = e.target;
+          if (box.type !== "checkbox") return;
+          const it = items.get(box.closest("li[data-id]").dataset.id);
+          if (it && editable()) setDone(it, box.checked);
+        });
+
+        root.addEventListener("input", (e) => {
+          const el = e.target;
+          if (!el.closest("[data-form]")) return;
+          if (el.id === "e-desc") ui.desc = el.value;
+          else ui.title = el.value;
+          const submit = el.closest("form").querySelector('[type="submit"]');
+          if (submit && el.id !== "e-desc") submit.disabled = !el.value.trim();
+        });
+
+        root.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const title = ui.title.trim();
+          if (!title) return;
+          if (ui.form === "edit") {
+            const it = items.get(ui.target);
+            if (!it) return;
+            it.title = title;
+            it.description = ui.desc.trim();
+            persist([["items", it]]);
+            closeForm("c-" + it.id);
+            say("Item saved");
+          } else if (ui.form === "add") {
+            const gid = ui.target;
+            const list = groupItems(gid);
+            const it = {
+              id: newId(title, "item", items),
+              group: gid,
+              order: list.length ? list[list.length - 1].order + 1 : 1,
+              title,
+              description: "",
+              flag: "",
+              done: false,
+              working: false,
+              workingAt: "",
+              thread: "",
+              deleted: false,
+            };
+            items.set(it.id, it);
+            persist([["items", it]]);
+            ui.title = "";
+            render();
+            focusAdd();
+            say("Item added");
+          } else if (ui.form === "rename") {
+            const g = groups.get(ui.target);
+            if (!g) return;
+            g.name = title;
+            persist([["groups", g]]);
+            closeForm("g-" + g.id);
+            say("Section renamed");
+          } else if (ui.form === "split") {
+            const last = items.get(ui.target);
+            const list = groupItems(last.group);
+            const gs = liveGroups();
+            const at = gs.findIndex((g) => g.id === last.group);
+            const g = {
+              id: newId(title, "section", groups),
+              name: title,
+              order: between(gs[at], gs[at + 1]),
+              deleted: false,
+            };
+            const moved = list.slice(list.indexOf(last) + 1);
+            moved.forEach((it, i) => Object.assign(it, { group: g.id, order: i + 1 }));
+            groups.set(g.id, g);
+            openMap.set(g.id, true);
+            persist([["groups", g], ...moved.map((it) => ["items", it])]);
+            closeForm("g-" + g.id);
+            say("Section added");
+          } else if (ui.form === "section") {
+            const gs = liveGroups();
+            const g = {
+              id: newId(title, "section", groups),
+              name: title,
+              order: gs.length ? gs[gs.length - 1].order + 1 : 1,
+              deleted: false,
+            };
+            groups.set(g.id, g);
+            persist([["groups", g]]);
+            openAdd(g.id);
+            say("Section added");
+          }
+        });
+
+        root.addEventListener("keydown", (e) => {
+          const t = e.target;
+          if (e.key === "Escape" && t.closest("[data-form]")) {
+            e.preventDefault();
+            cancelForm();
+            return;
+          }
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && t.id === "e-desc") {
+            e.preventDefault();
+            t.form.requestSubmit();
+            return;
+          }
+          if ((e.key === "ArrowUp" || e.key === "ArrowDown") && t.classList.contains("grab")) {
+            e.preventDefault();
+            moveBy(t.closest("li[data-id]").dataset.id, e.key === "ArrowUp" ? -1 : 1);
+          }
+        });
+
+        addEventListener("storage", (e) => {
+          if (e.key === PALETTE || e.key === MODE) {
+            if (e.key === PALETTE) {
+              palette = readPalette(e.newValue);
+              showPalette(palette);
+            } else {
+              mode = readMode(e.newValue);
+              showMode(mode);
+            }
+            pmSyncOpen();
+            return;
+          }
+          if (e.key !== FOLD) return;
+          const before = folds;
+          folds = readFolds(e.newValue);
+          for (const gid of groups.keys()) if (before[gid] !== folds[gid]) openMap.delete(gid);
+          render();
+        });
+
+        function applyMeta(snap) {
+          const v = (snap.exists && snap.data()) || {};
+          if (snap.exists || !snap.metadata.fromCache) meta = v;
+          if (!selfId && /^[0-9a-f-]{36}$/.test(str(v.slug, 36))) {
+            selfId = v.slug;
+            refreshTitle();
+          }
+          render();
+        }
+
+        function applyDb() {
+          if (!snapG || !snapI || pending.size) return;
+          groups = new Map(snapG.docs.map((d) => [d.id, toGroup(d.id, d.data() || {})]));
+          items = new Map(snapI.docs.map((d) => [d.id, toItem(d.id, d.data() || {})]));
+          if (
+            (ui.form === "edit" || ui.form === "split" || (ui.form === "inline" && ui.target)) &&
+            !(items.get(ui.target) && !items.get(ui.target).deleted)
+          )
+            ui.form = null;
+          if (
+            (ui.form === "add" || ui.form === "rename") &&
+            !(groups.get(ui.target) && !groups.get(ui.target).deleted)
+          )
+            ui.form = null;
+          const confirmed = !snapG.metadata.fromCache && !snapI.metadata.fromCache;
+          if (!ready && (confirmed || snapG.size || snapI.size)) {
+            ready = true;
+            openMap.clear();
+          }
+          if (confirmed && !readOnly && !pending.size) status("synced");
+          render();
+          if (ready && !followed) {
+            followed = true;
+            followLink();
+          }
+        }
+
+        render();
+        setInterval(() => {
+          if ([...items.values()].some((i) => i.working && !i.done)) render();
+        }, 60000);
+
+        const start = async () => {
+          try {
+            db = window.claude ? await window.claude.use("db") : null;
+          } catch {
+            db = null;
+          }
+          if (!db) {
+            ready = true;
+            status("not connected");
+            render();
+            return;
+          }
+          try {
+            const user = await window.claude.use("user");
+            if (user && (await user.can("data.write")) === false) readOnly = true;
+          } catch {}
+          const timer = setTimeout(() => {
+            if (snapG && snapI && !snapG.metadata.fromCache && !snapI.metadata.fromCache) return;
+            offline = true;
+            status("offline");
+            render();
+          }, 10000);
+          const lost = () => {
+            clearTimeout(timer);
+            offline = true;
+            status("offline");
+            render();
+          };
+          const seen = () => {
+            if (snapG && snapI && !snapG.metadata.fromCache && !snapI.metadata.fromCache) {
+              clearTimeout(timer);
+              offline = false;
+            }
+          };
+          db.doc("meta/page").onSnapshot(applyMeta, () => {});
+          db.collection("groups").onSnapshot((s) => {
+            snapG = s;
+            seen();
+            applyDb();
+          }, lost);
+          db.collection("items").onSnapshot((s) => {
+            snapI = s;
+            seen();
+            applyDb();
+          }, lost);
+        };
+        start();
+      })();
+    </script>
+  </body>
+</html>

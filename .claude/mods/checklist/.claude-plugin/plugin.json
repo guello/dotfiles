@@ -1,0 +1,9 @@
+{
+  "name": "checklist",
+  "version": "0.0.1",
+  "description": "Publish and update synced checklist pages on claude.ai",
+  "author": {
+    "name": "Gabriele Canepa"
+  },
+  "license": "MIT"
+}
