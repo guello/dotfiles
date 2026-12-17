@@ -1,60 +1,50 @@
 {
-  "version": 3,
+  "dismissed": {},
   "skills": {
-    "agent-browser": {
-      "source": "vercel-labs/agent-browser",
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "installedAt": "2026-12-15T22:52:14.502Z",
+      "pluginName": "example-skills",
+      "skillFolderHash": "d79e2a5bb4df4a386c2adcdd9ab8709bba28c3f6",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
       "sourceType": "github",
-      "sourceUrl": "https://github.com/vercel-labs/agent-browser.git",
-      "skillPath": "skills/agent-browser/SKILL.md",
-      "skillFolderHash": "82def67855a0d2aad7794207951820fa5422fdb0",
-      "installedAt": "2026-06-14T20:27:03.606Z",
-      "updatedAt": "2026-08-29T23:59:04.225Z"
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "updatedAt": "2026-12-16T15:55:28.607Z"
     },
     "humanizer": {
+      "commit": "a32f24407364c74c812b43c15926d638bee1e072",
+      "installedAt": "2026-12-15T22:52:18.370Z",
+      "pluginName": "humanizer",
+      "ref": "a32f24407364c74c812b43c15926d638bee1e072",
+      "skillFolderHash": "a32f24407364c74c812b43c15926d638bee1e072",
+      "skillPath": "SKILL.md",
       "source": "blader/humanizer",
       "sourceType": "github",
       "sourceUrl": "https://github.com/blader/humanizer.git",
-      "skillPath": "SKILL.md",
-      "skillFolderHash": "8c307f367c91bd974002f10f2be2965d642c13df",
-      "pluginName": "humanizer",
-      "installedAt": "2026-06-15T07:25:49.304Z",
-      "updatedAt": "2026-10-19T14:09:28.942Z"
+      "updatedAt": "2026-12-15T22:52:18.370Z"
     },
     "simplified-technical-english": {
+      "commit": "1e148d670cba46685ad2b4c3f2354a637a7fdbbe",
+      "installedAt": "2026-12-15T22:52:22.477Z",
+      "skillFolderHash": "1e148d670cba46685ad2b4c3f2354a637a7fdbbe",
+      "skillPath": "SKILL.md",
       "source": "0xpili/simplified-technical-english",
       "sourceType": "github",
       "sourceUrl": "https://github.com/0xpili/simplified-technical-english.git",
-      "skillPath": "SKILL.md",
-      "skillFolderHash": "1e148d670cba46685ad2b4c3f2354a637a7fdbbe",
-      "installedAt": "2026-10-24T08:34:21.349Z",
-      "updatedAt": "2026-10-24T08:34:21.349Z"
+      "updatedAt": "2026-12-15T22:52:22.477Z"
     },
     "skill-creator": {
-      "installedAt": "2026-06-14T19:39:19.357Z",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "installedAt": "2026-12-15T22:52:14.502Z",
       "pluginName": "example-skills",
       "skillFolderHash": "3cf9a8db32597ba3e24b584a3d696f4e11c7d7b6",
       "skillPath": "skills/skill-creator/SKILL.md",
       "source": "anthropics/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/anthropics/skills.git",
-      "updatedAt": "2026-06-14T19:39:19.357Z"
+      "updatedAt": "2026-12-15T22:52:14.502Z"
     }
   },
-  "dismissed": {
-    "findSkillsPrompt": true
-  },
-  "lastSelectedAgents": [
-    "amp",
-    "cline",
-    "codex",
-    "cursor",
-    "droid",
-    "gemini-cli",
-    "github-copilot",
-    "kilo",
-    "kimi-code-cli",
-    "opencode",
-    "warp",
-    "zed"
-  ]
+  "version": 3
 }
