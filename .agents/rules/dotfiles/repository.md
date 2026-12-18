@@ -24,6 +24,7 @@ These rules apply only when `$HOME` is the active repository. Treat every file u
 
 - `.commitlintrc.json` and the `commit-msg` hook enforce an allowlisted lower-case type, an optional scope that the type allows, and a subject with no trailing period.
 - Leave a blank line before any body and keep the subject lower-case.
+- Write the header in lower case, also names such as `vscode` and `readme`. Only text in backticks keeps its case.
 - `.commitlintrc.json` holds the general rules and extends `.config/commitlint/config.ts`, which holds the scope rules.
 - Allowed types and their scopes are in `.config/commitlint/scopes.json`: never use the `feat`, `fix`, or `refactor` types or a scope that the file does not give to the type.
 - Use `agents` for shared agent configuration and a tool scope only for that tool's native, non-shared configuration.
