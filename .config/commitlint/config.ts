@@ -2,7 +2,7 @@ const SCOPES: Record<string, string[]> = {
   agents: ['claude', 'codex', 'pi'],
   brew: ['cask', 'mas'],
   chore: ['git'],
-  gui: ['ghostty', 'rex', 'vscode', 'zed'],
+  gui: ['rex', 'zed'],
   macos: ['launchd'],
   node: ['npm'],
   python: [],

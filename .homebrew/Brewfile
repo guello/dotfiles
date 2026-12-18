@@ -103,8 +103,6 @@ cask "1password-cli"
 cask "alcove"
 # JetBrains Mono patched with Nerd Fonts developer icons
 cask "font-jetbrains-mono-nerd-font"
-# Terminal emulator that uses platform-native UI and GPU acceleration
-cask "ghostty"
 # Web browser
 cask "google-chrome"
 # Tool to optimise images to a smaller size
@@ -121,10 +119,10 @@ cask "terminal-browser"
 cask "transmission"
 # Command-line interface for Vercel
 cask "vercel"
-# Open-source code editor
-cask "visual-studio-code"
 # Native desktop client for WhatsApp
 cask "whatsapp"
+# Multiplayer code editor
+cask "zed"
 mas "iMovie", id: 408981434
 mas "Toggl Track", id: 1291898086
 mas "Xcode", id: 497799835

@@ -25,6 +25,7 @@
 !/.config/rubocop/
 !/.config/terminal-browser/
 !/.config/vim/
+!/.config/vscode/
 !/.config/zed/
 /.config/zed/*
 !/.config/zed/keymap.json
@@ -42,16 +43,6 @@
 /.pi/*
 !/.pi/agent/
 /.pi/agent/*
-!/.vscode/
-/.vscode/*
-!/.vscode/user/
-/.vscode/user/*
-!/.vscode/user/snippets/
-!/.vscode/user/keybindings.json
-!/.vscode/user/settings.json
-!/.vscode/user/styles.css
-!/.vscode/extensions.json
-!/.vscode/settings.json
 !/.zsh/
 /.zsh/plugins/_*/
 /.zsh/plugins/zsh-*/

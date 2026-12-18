@@ -25,7 +25,6 @@ plugins=(
   themes
   # Custom
   brewfile
-  code-workspace
   completions
   git-shortcuts
   google

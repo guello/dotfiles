@@ -19,7 +19,7 @@
     "claude-desktop": true
   },
   "chat.mcp.gallery.enabled": true,
-  "chat.permissions.default": "autoApprove",
+  "chat.permissions.default": "ask",
   "chat.sessionSync.enabled": true,
   "chat.titleBar.openInAgentsWindow.enabled": false,
   "chat.useClaudeHooks": true,

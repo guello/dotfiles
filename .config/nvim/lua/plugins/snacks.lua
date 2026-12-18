@@ -1,4 +1,20 @@
-local quick_open = { layout = { preset = "vscode" } }
+local quick_open = {
+  layout = {
+    hidden = { "preview" },
+    layout = {
+      backdrop = false,
+      row = 1,
+      width = 0.4,
+      min_width = 80,
+      height = 0.4,
+      border = "none",
+      box = "vertical",
+      { win = "input", height = 1, border = true, title = "{title} {live} {flags}", title_pos = "center" },
+      { win = "list", border = "hpad" },
+      { win = "preview", title = "{preview}", border = true },
+    },
+  },
+}
 
 local git_kinds = {
   A = "Added",
@@ -19,7 +35,7 @@ local function git_status_hl(xy)
   return kind and "SnacksPickerGitStatus" .. kind or "SnacksPickerGitStatus"
 end
 
-local function file_colored_like_vscode(item, picker)
+local function file_colored_by_git_status(item, picker)
   if item.status then
     item.filename_hl = git_status_hl(item.status)
   end
@@ -53,7 +69,7 @@ return {
           hidden = true,
           ignored = true,
           exclude = { ".DS_Store", ".localized" },
-          format = file_colored_like_vscode,
+          format = file_colored_by_git_status,
           formatters = { file = { git_status_hl = false } },
           layout = { preset = "sidebar", preview = false, auto_hide = { "input" } },
           win = {

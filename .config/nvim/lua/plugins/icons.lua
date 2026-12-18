@@ -18,7 +18,6 @@ return {
       [".ssh"] = { glyph = "󰒓", hl = "MiniIconsYellow" },
       [".turbo"] = { glyph = "󱧼", hl = "MiniIconsGrey" },
       [".venv"] = { glyph = "󰌠", hl = "MiniIconsYellow" },
-      [".vscode"] = { glyph = "", hl = "MiniIconsAzure" },
       [".zed"] = { glyph = "󱁿", hl = "MiniIconsPurple" },
       [".zsh"] = { glyph = "", hl = "MiniIconsGreen" },
       Developer = { glyph = "󰴉", hl = "MiniIconsAzure" },

@@ -110,7 +110,7 @@ return {
     "LazyVim/LazyVim",
     opts = {
       colorscheme = function()
-        local group = vim.api.nvim_create_augroup("ghostty_colorscheme", { clear = true })
+        local group = vim.api.nvim_create_augroup("background_colorscheme", { clear = true })
         local loaded
 
         vim.api.nvim_create_autocmd("ColorScheme", {

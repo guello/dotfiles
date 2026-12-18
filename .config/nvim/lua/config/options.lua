@@ -12,12 +12,6 @@ vim.opt.selectmode = "key"
 vim.opt.selection = "exclusive"
 vim.g.ai_cmp = false
 
--- Ghostty
-local ghostty_vimfiles = "/Applications/Ghostty.app/Contents/Resources/vim/vimfiles"
-if vim.uv.fs_stat(ghostty_vimfiles) then
-  vim.opt.rtp:append(ghostty_vimfiles)
-end
-
 -- File associations
 local git_hooks = {
   "applypatch-msg",
@@ -57,7 +51,5 @@ vim.filetype.add({
   extension = { todo = "markdown" },
   pattern = {
     [".*%.json%.lock"] = "json",
-    [".*/ghostty/config"] = "ghostty",
-    [".*/ghostty/themes/[^/]+"] = "ghostty",
   },
 })
