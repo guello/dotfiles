@@ -19,7 +19,7 @@
 .Spotlight-V100/
 .Trashes/
 
-# Runtime
+# Runtimes
 __pycache__/
 node_modules/
 npm-debug.log*
@@ -29,6 +29,9 @@ yarn-error.log*
 # Temporary files
 .tmp/
 /tmp/
+
+# Editors
+.zed/
 
 # Agents
 **/.agents/tmp/

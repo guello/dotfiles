@@ -1,18 +1,20 @@
 {
   "agent": {
-    "button": false,
-    "sidebar_side": "right"
+    "dock": "right",
+    "favorite_models": [],
+    "model_parameters": [],
+    "threads_sidebar": {
+      "position": "right"
+    }
   },
-  "agent_ui_font_size": 16.5,
   "auto_install_extensions": {
     "dockerfile": true,
     "env": true,
-    "git-firefly": true,
-    "github-theme": true,
     "html": true,
     "oxc": true,
+    "ruby": true,
     "sql": true,
-    "symbols": true,
+    "swift": true,
     "toml": true
   },
   "autosave": {
@@ -21,29 +23,24 @@
     }
   },
   "base_keymap": "Atom",
+  "bottom_dock_layout": "contained",
   "buffer_font_family": "JetBrains Mono",
-  "buffer_font_size": 15.5,
-  "buffer_font_weight": 300.0,
+  "buffer_font_size": 15,
+  "buffer_font_weight": 300,
   "buffer_line_height": {
     "custom": 1.5
   },
-  "cli_default_open_behavior": "new_window",
+  "cli_default_open_behavior": "existing_window",
   "close_on_file_delete": true,
   "collaboration_panel": {
     "button": false
   },
   "colorize_brackets": true,
-  "debugger": {
-    "button": false
-  },
-  "diagnostics": {
-    "button": true
-  },
-  "diff_view_style": "unified",
   "edit_predictions": {
     "allow_data_collection": "no",
     "copilot": {
-      "enable_next_edit_suggestions": false
+      "enable_next_edit_suggestions": false,
+      "prediction_debounce": 75
     },
     "mode": "eager",
     "provider": "copilot"
@@ -53,48 +50,29 @@
     "include_ignored": "indexed"
   },
   "file_types": {
-    "Dockerfile": ["Dockerfile.*"],
-    "env": [".env*"],
     "Git Config": ["**/.config/git/config"],
-    "Git Ignore": ["ignore"],
-    "Markdown": ["NOTES", "TODO"],
-    "Shell Script": [
-      "aliases.zsh",
-      "applypatch-msg",
-      "commit-msg",
-      "fsmonitor-watchman",
-      "p4-changelist",
-      "p4-post-changelist",
-      "p4-pre-submit",
-      "p4-prepare-changelist",
-      "post-applypatch",
-      "post-checkout",
-      "post-commit",
-      "post-index-change",
-      "post-merge",
-      "post-receive",
-      "post-rewrite",
-      "post-update",
-      "pre-applypatch",
-      "pre-auto-gc",
-      "pre-commit",
-      "pre-merge-commit",
-      "pre-push",
-      "pre-rebase",
-      "pre-receive",
-      "prepare-commit-msg",
-      "proc-receive",
-      "push-to-checkout",
-      "reference-transaction",
-      "sendemail-validate"
+    "Git Ignore": ["**/.config/git/ignore"],
+    "Zsh": [
+      "**/*.zsh",
+      "**/*.zsh-theme",
+      "**/.zsh/functions/*",
+      "**/.zshenv",
+      "**/.zprofile",
+      "**/.zshrc",
+      "**/.zlogin",
+      "**/.zlogout"
     ]
   },
   "format_on_save": "on",
-  "formatter": "none",
+  "formatter": "language_server",
   "git": {
+    "auto_fetch": {
+      "enabled": true
+    },
     "blame": {
       "show_avatar": true
     },
+    "date_format": "locale",
     "inline_blame": {
       "delay_ms": 200,
       "location": "status_bar",
@@ -112,13 +90,14 @@
     "status_style": "icon",
     "tree_view": true
   },
-  "global_lsp_settings": {
-    "button": true
+  "gutter": {
+    "git_gutter_width": {
+      "custom": 2
+    }
   },
   "icon_theme": {
     "dark": "Symbols Icon Theme",
-    "light": "Symbols Icon Theme",
-    "mode": "system"
+    "light": "Symbols Icon Theme"
   },
   "inlay_hints": {
     "enabled": true,
@@ -127,9 +106,35 @@
     "show_parameter_hints": true,
     "show_type_hints": true
   },
-  "inline_code_actions": false,
   "languages": {
+    "JavaScript": {
+      "code_actions_on_format": { "source.fixAll.oxc": true },
+      "language_servers": ["!typescript-language-server", "!vtsls", "...", "typescript-ls"]
+    },
     "Shell Script": {
+      "formatter": {
+        "external": {
+          "arguments": ["--filename", "{buffer_path}", "--apply-ignore", "-"],
+          "command": "shfmt"
+        }
+      }
+    },
+    "Swift": {
+      "formatter": {
+        "language_server": {
+          "name": "sourcekit-lsp"
+        }
+      }
+    },
+    "TSX": {
+      "code_actions_on_format": { "source.fixAll.oxc": true },
+      "language_servers": ["!typescript-language-server", "!vtsls", "...", "typescript-ls"]
+    },
+    "TypeScript": {
+      "code_actions_on_format": { "source.fixAll.oxc": true },
+      "language_servers": ["!typescript-language-server", "!vtsls", "...", "typescript-ls"]
+    },
+    "Zsh": {
       "formatter": {
         "external": {
           "arguments": ["--filename", "{buffer_path}", "--apply-ignore", "-"],
@@ -144,36 +149,41 @@
         "require_config_file": true
       }
     },
-    "vtsls": {
+    "oxlint": {
+      "initialization_options": {
+        "settings": {
+          "fixKind": "safe_fix_or_suggestion",
+          "unusedDisableDirectives": "deny"
+        }
+      }
+    },
+    "typescript-ls": {
       "settings": {
         "javascript": {
-          "inlayHints": false,
+          "inlayHints": false
+        },
+        "js/ts": {
           "preferences": {
             "importModuleSpecifier": "non-relative",
-            "importModuleSpecifierEnding": "minimal",
-            "includeCompletionsForImportStatements": true,
-            "includeCompletionsForModuleExports": true
+            "importModuleSpecifierEnding": "minimal"
           }
         },
         "typescript": {
-          "inlayHints": false,
-          "preferences": {
-            "importModuleSpecifier": "non-relative",
-            "importModuleSpecifierEnding": "minimal",
-            "includeCompletionsForImportStatements": true,
-            "includeCompletionsForModuleExports": true
-          }
+          "inlayHints": false
         }
       }
     }
   },
-  "markdown_preview_font_size": 17.0,
+  "markdown_preview": {
+    "font_size": 16
+  },
   "minimap": {
     "show": "never"
   },
   "multi_cursor_modifier": "cmd_or_ctrl",
   "outline_panel": {
-    "button": false
+    "button": false,
+    "dock": "left"
   },
   "preview_tabs": {
     "enable_keep_preview_on_code_navigation": true
@@ -184,14 +194,26 @@
       "on_drop": false
     },
     "bold_folder_labels": false,
+    "button": true,
     "default_width": 240.0,
     "diagnostic_badges": true,
     "dock": "left",
-    "entry_spacing": "comfortable",
+    "entry_spacing": "standard",
     "git_status": true,
     "git_status_indicator": true,
     "hide_hidden": false,
-    "indent_size": 20.0
+    "hide_root": true,
+    "indent_guides": { "show": "never" },
+    "indent_size": 12.0
+  },
+  "proxy": "",
+  "reveal_if_open": true,
+  "scrollbar": {
+    "axes": {
+      "horizontal": true,
+      "vertical": true
+    },
+    "git_diff": true
   },
   "search": {
     "case_sensitive": true,
@@ -205,23 +227,30 @@
     "line_endings_button": false,
     "show_active_file": false
   },
+  "suggest_extensions": false,
   "tab_bar": {
     "show": true,
-    "show_pinned_tabs_in_separate_row": true,
+    "show_nav_history_buttons": false,
+    "show_pinned_tabs_in_separate_row": false,
     "show_tab_bar_buttons": false
   },
   "tab_size": 2,
   "tabs": {
-    "activate_on_close": "left_neighbour",
     "file_icons": true,
-    "git_status": true
+    "git_status": true,
+    "show_diagnostics": "all"
+  },
+  "telemetry": {
+    "anthropic_retention": false,
+    "diagnostics": false,
+    "metrics": false
   },
   "terminal": {
     "blinking": "on",
     "copy_on_select": true,
     "cursor_shape": "underline",
     "font_family": "JetBrainsMono Nerd Font",
-    "font_size": 14.5,
+    "font_size": 14.0,
     "font_weight": 300.0,
     "scroll_multiplier": 3.0,
     "show_count_badge": true
@@ -233,31 +262,47 @@
   },
   "theme_overrides": {
     "GitHub Dark": {
-      "version_control.ignored": "#7ee787"
+      "deleted": "#d29922",
+      "element.selected": "#656c7640",
+      "ignored": "#f0f6fc70",
+      "syntax": {
+        "function.call": { "color": "#f0f6fc" },
+        "function.method.call": { "color": "#f0f6fc" }
+      },
+      "terminal.background": "#0d1117",
+      "title_bar.background": "#0d1117",
+      "version_control.deleted": "#f85149",
+      "version_control.ignored": "#f0f6fc70"
     },
     "GitHub Light": {
-      "version_control.ignored": "#afb8c1"
+      "ignored": "#1f232875",
+      "version_control.ignored": "#1f232875"
     }
   },
   "title_bar": {
+    "button_layout": "platform_default",
+    "open_menus_on_hover": false,
+    "show": "always",
     "show_branch_name": true,
     "show_branch_status_icon": true,
-    "show_menus": true,
+    "show_menus": false,
     "show_onboarding_banner": false,
     "show_project_items": true,
     "show_sign_in": false,
     "show_user_menu": true,
-    "show_user_picture": true
+    "show_user_picture": true,
+    "show_worktree_name": true
   },
   "toolbar": {
     "agent_review": false,
-    "breadcrumbs": true,
-    "code_actions": true,
+    "breadcrumbs": false,
+    "code_actions": false,
     "quick_actions": false,
     "selections_menu": false
   },
   "ui_font_family": ".ZedSans",
-  "ui_font_size": 17.0,
+  "ui_font_size": 16.5,
   "use_smartcase_search": true,
-  "when_closing_with_no_tabs": "platform_default"
+  "when_closing_with_no_tabs": "platform_default",
+  "window_title_separator": " \u2013 "
 }

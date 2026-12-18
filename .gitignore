@@ -27,10 +27,7 @@
 !/.config/vim/
 !/.config/vscode/
 !/.config/zed/
-/.config/zed/*
-!/.config/zed/keymap.json
-!/.config/zed/settings.json
-!/.config/zed/tasks.json
+/.config/zed/extensions/*/grammars/
 !/.config/shellcheckrc
 !/.github/
 !/.homebrew/

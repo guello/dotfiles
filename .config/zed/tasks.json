@@ -1,7 +1,8 @@
 [
   {
     "label": "JSON: Sort keys",
-    "command": "tmp=$(mktemp) && jq --sort-keys . \"$ZED_FILE\" > \"$tmp\" && mv \"$tmp\" \"$ZED_FILE\"",
+    "command": "\"$HOME/.config/zed/commands/sort-json.ts\" \"$ZED_FILE\"",
+    "save": "current",
     "reveal": "never",
     "hide": "on_success",
     "use_new_terminal": false,
@@ -9,7 +10,8 @@
   },
   {
     "label": "JSON: Sort deeply",
-    "command": "tmp=$(mktemp) && jq --sort-keys 'walk(if type == \"array\" then sort else . end)' \"$ZED_FILE\" > \"$tmp\" && mv \"$tmp\" \"$ZED_FILE\"",
+    "command": "\"$HOME/.config/zed/commands/sort-json.ts\" --deep \"$ZED_FILE\"",
+    "save": "current",
     "reveal": "never",
     "hide": "on_success",
     "use_new_terminal": false,

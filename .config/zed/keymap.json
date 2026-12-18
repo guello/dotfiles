@@ -1,6 +1,9 @@
 [
   {
     "bindings": {
+      "cmd-shift-w": "pane::CloseAllItems",
+      "cmd-;": "zed::OpenSettingsFile",
+      "cmd-ì": "workspace::ToggleRightDock",
       "ctrl-cmd-left": "pane::SwapItemLeft",
       "ctrl-cmd-right": "pane::SwapItemRight"
     }
@@ -9,8 +12,30 @@
     "context": "Workspace",
     "bindings": {
       "shift shift": "file_finder::Toggle",
-      "cmd-shift-w": "pane::CloseAllItems",
-      "cmd-shift-r": "workspace::Reload"
+      "cmd-shift-r": "workspace::Reload",
+      "cmd-alt-;": "zed::OpenKeymapFile",
+      "ctrl-cmd-p": "pane::TogglePinTab",
+      "ctrl-shift-t": "workspace::NewCenterTerminal",
+      "ctrl-\\": "project_panel::CollapseAllEntries"
+    }
+  },
+  {
+    "context": "Terminal",
+    "bindings": {
+      "ctrl-t": "workspace::NewTerminal",
+      "shift-enter": ["terminal::SendText", "\u001b\r"]
+    }
+  },
+  {
+    "context": "ProjectPanel",
+    "bindings": {
+      "cmd-r": "project_panel::RevealInFileManager"
+    }
+  },
+  {
+    "context": "Editor && mode == full",
+    "bindings": {
+      "cmd-r": "editor::RevealInFileManager"
     }
   },
   {
@@ -27,12 +52,6 @@
     "context": "Editor && edit_prediction",
     "bindings": {
       "alt-enter": "editor::AcceptEditPrediction"
-    }
-  },
-  {
-    "context": "Editor && vim_mode == insert",
-    "bindings": {
-      "j k": "vim::NormalBefore"
     }
   },
   {
