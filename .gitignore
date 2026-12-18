@@ -41,7 +41,6 @@
 !/.pi/agent/
 /.pi/agent/*
 !/.zsh/
-/.zsh/plugins/_*/
 /.zsh/plugins/zsh-*/
 !/.bash_profile
 !/.bashrc

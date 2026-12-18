@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in the dotfiles misbehaves on this or a fresh machine
+description: Something in the dotfiles misbehaves
 labels:
   - bug
 body:
@@ -14,7 +14,7 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: The exact steps that trigger the bug, starting from a fresh shell when relevant.
+      description: The exact steps that trigger the bug, starting from a new shell when relevant.
       placeholder: |
         1. Open a new shell
         2. Run '...'

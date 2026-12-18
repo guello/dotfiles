@@ -1,5 +1,5 @@
 name: Maintenance
-description: Upkeep work such as tool updates, refactoring, or configuration debt
+description: Tool updates, refactoring, or configuration debt
 labels:
   - maintenance
 body:

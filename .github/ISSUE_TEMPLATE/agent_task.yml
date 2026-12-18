@@ -5,12 +5,12 @@ labels:
 body:
   - type: markdown
     attributes:
-      value: "Use this for work you intend to hand to a coding agent. Fill every required field so the issue is self-contained: the agent acts on it cold, with no memory of any prior conversation."
+      value: "Use this for work you intend to hand to a coding agent. Fill every required field exhaustively: an agent has no memory of any prior conversation."
   - type: dropdown
     id: type
     attributes:
       label: Type
-      description: Sets the commit type the agent should use. Prefix the title above to match.
+      description: Sets the commit type used by the agent.
       options:
         - agents
         - brew
@@ -43,7 +43,7 @@ body:
     id: acceptance
     attributes:
       label: Acceptance criteria
-      description: Machine-checkable outcomes. Each item should be something the agent can verify against (a passing check, an observed behavior on a fresh shell).
+      description: Machine-verifiable outcomes. Each item should be something the agent can verify against (a passing check, an observed behavior on a fresh shell).
       placeholder: |
         - [ ] First criterion
         - [ ] shellcheck and shfmt pass on the touched scripts
@@ -53,7 +53,7 @@ body:
     id: files
     attributes:
       label: Affected files
-      description: Best-guess entry points so the agent does not have to rediscover them.
+      description: Entry points that the agent does not have to rediscover.
       placeholder: |
         - .zsh/plugins/dotfiles/dotfiles.plugin.zsh
         - .agents/rules/shell.md
@@ -63,7 +63,7 @@ body:
     id: out_of_scope
     attributes:
       label: Out of scope
-      description: Explicitly list anything the agent should NOT touch, to keep the diff surgical.
+      description: Explicitly list anything that should NOT be touched. Helps keep the diff surgical.
     validations:
       required: false
   - type: checkboxes
@@ -71,5 +71,5 @@ body:
     attributes:
       label: Readiness
       options:
-        - label: This issue is self-contained and ready for a coding agent to implement without further clarification.
+        - label: This issue is self-contained and ready for a coding agent to implement without additional clarification.
           required: true
