@@ -44,6 +44,7 @@
 /.zsh/plugins/zsh-*/
 !/.bash_profile
 !/.bashrc
+!/.bunfig.toml
 !/.commitlintrc.json
 !/.editorconfig
 !/.gitignore
