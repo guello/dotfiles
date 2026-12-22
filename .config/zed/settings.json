@@ -1,9 +1,19 @@
 {
   "agent": {
-    "dock": "right",
-    "favorite_models": [],
-    "model_parameters": [],
+    "button": false,
+    "commit_message_model": {
+      "enable_thinking": false,
+      "model": "claude-sonnet-5.6",
+      "provider": "copilot_chat"
+    },
+    "default_model": {
+      "effort": "medium",
+      "enable_thinking": true,
+      "model": "claude-sonnet-5.6",
+      "provider": "copilot_chat"
+    },
     "threads_sidebar": {
+      "auto_open": false,
       "position": "right"
     }
   },
@@ -15,7 +25,8 @@
     "ruby": true,
     "sql": true,
     "swift": true,
-    "toml": true
+    "toml": true,
+    "xml": true
   },
   "autosave": {
     "after_delay": {
@@ -36,6 +47,10 @@
     "button": false
   },
   "colorize_brackets": true,
+  "debugger": {
+    "button": false
+  },
+  "diff_view_style": "unified",
   "edit_predictions": {
     "allow_data_collection": "no",
     "copilot": {
@@ -50,34 +65,34 @@
     "include_ignored": "indexed"
   },
   "file_types": {
-    "Git Config": ["**/.config/git/config"],
-    "Git Ignore": ["**/.config/git/ignore"],
+    "Git Config": ["*.gitconfig", "**/.config/git/config"],
+    "Git Ignore": ["*.gitignore", "**/.config/git/ignore"],
     "Zsh": [
-      "**/*.zsh",
-      "**/*.zsh-theme",
-      "**/.zsh/functions/*",
-      "**/.zshenv",
-      "**/.zprofile",
-      "**/.zshrc",
-      "**/.zlogin",
-      "**/.zlogout"
+      "*.zsh",
+      "*.zsh-theme",
+      ".zlogin",
+      ".zlogout",
+      ".zprofile",
+      ".zshenv",
+      ".zshrc",
+      "**/.zsh/functions/*"
     ]
   },
   "format_on_save": "on",
   "formatter": "language_server",
   "git": {
     "auto_fetch": {
-      "enabled": true
+      "enabled": true,
+      "interval_secs": 15
     },
     "blame": {
       "show_avatar": true
     },
     "date_format": "locale",
     "inline_blame": {
-      "delay_ms": 200,
+      "delay_ms": 0,
       "location": "status_bar",
       "min_column": 0,
-      "padding": 4,
       "show_commit_summary": false
     }
   },
@@ -108,7 +123,9 @@
   },
   "languages": {
     "JavaScript": {
-      "code_actions_on_format": { "source.fixAll.oxc": true },
+      "code_actions_on_format": {
+        "source.fixAll.oxc": true
+      },
       "language_servers": ["!typescript-language-server", "!vtsls", "...", "typescript-ls"]
     },
     "Shell Script": {
@@ -127,11 +144,15 @@
       }
     },
     "TSX": {
-      "code_actions_on_format": { "source.fixAll.oxc": true },
+      "code_actions_on_format": {
+        "source.fixAll.oxc": true
+      },
       "language_servers": ["!typescript-language-server", "!vtsls", "...", "typescript-ls"]
     },
     "TypeScript": {
-      "code_actions_on_format": { "source.fixAll.oxc": true },
+      "code_actions_on_format": {
+        "source.fixAll.oxc": true
+      },
       "language_servers": ["!typescript-language-server", "!vtsls", "...", "typescript-ls"]
     },
     "Zsh": {
@@ -203,7 +224,9 @@
     "git_status_indicator": true,
     "hide_hidden": false,
     "hide_root": true,
-    "indent_guides": { "show": "never" },
+    "indent_guides": {
+      "show": "never"
+    },
     "indent_size": 12.0
   },
   "proxy": "",
@@ -266,8 +289,12 @@
       "element.selected": "#656c7640",
       "ignored": "#f0f6fc70",
       "syntax": {
-        "function.call": { "color": "#f0f6fc" },
-        "function.method.call": { "color": "#f0f6fc" }
+        "function.call": {
+          "color": "#f0f6fc"
+        },
+        "function.method.call": {
+          "color": "#f0f6fc"
+        }
       },
       "terminal.background": "#0d1117",
       "title_bar.background": "#0d1117",
@@ -276,6 +303,7 @@
     },
     "GitHub Light": {
       "ignored": "#1f232875",
+      "players": [{ "selection": "#006edb40" }],
       "version_control.ignored": "#1f232875"
     }
   },

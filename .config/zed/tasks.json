@@ -1,8 +1,9 @@
 [
   {
-    "label": "JSON: Sort keys",
+    "label": "sort json",
     "command": "$HOME/.config/zed/commands/sort-json.ts",
     "args": ["$ZED_FILE"],
+    "shell": { "program": "sh" },
     "save": "current",
     "reveal": "never",
     "hide": "on_success",
@@ -10,12 +11,23 @@
     "allow_concurrent_runs": false
   },
   {
-    "label": "JSON: Sort deeply",
+    "label": "sort json (deep)",
     "command": "$HOME/.config/zed/commands/sort-json.ts",
     "args": ["--deep", "$ZED_FILE"],
+    "shell": { "program": "sh" },
     "save": "current",
     "reveal": "never",
     "hide": "on_success",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "lazygit",
+    "command": "lazygit",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "always",
+    "reveal_target": "center",
+    "hide": "always",
     "use_new_terminal": false,
     "allow_concurrent_runs": false
   }

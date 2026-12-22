@@ -1,6 +1,8 @@
-#!/usr/bin/env node
-// Sorts the object keys of a JSON or JSONC file in place and keeps its comments.
-// Usage: sort-json.ts [--deep] <file>   --deep also sorts arrays.
+#!/usr/bin/env -S bun --config=/dev/null --no-env-file
+
+// Sorts a JSON or JSONC file in place and preserves its comments.
+// Passing the --deep option also sorts arrays.
+// Usage: sort-json.ts [--deep] <file>
 
 import { readFileSync, writeFileSync } from 'node:fs'
 
@@ -158,13 +160,11 @@ function sortJson(source: string) {
     return { text: text + close, value }
   }
 
-  const bom = source.startsWith('\uFEFF') ? '\uFEFF' : ''
-  position = bom.length
   const head = take(TRIVIA)
   const { text } = readValue()
   const foot = take(TRIVIA)
   if (position !== source.length) fail()
-  return bom + head + text + foot
+  return head + text + foot
 }
 
 try {
