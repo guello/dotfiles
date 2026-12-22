@@ -87,8 +87,15 @@ portable() {
 }
 
 secrets() {
-  betterleaks git --no-banner --no-color --redact --log-level warn -v --log-opts="$1 --not --remotes" . ||
-    fail "a commit contains a secret, remove it from the history and rotate it"
+  list="$(git rev-list "$1" --not --remotes)" || fail "the secret scan cannot list the commits"
+  code=0
+  printf '%s\n' "$list" |
+    betterleaks git --no-banner --no-color --redact --log-level warn --exit-code=3 --commit-list-file=- . || code=$?
+  case "$code" in
+    0) ;;
+    3) fail "a commit contains a secret, remove it from the history and rotate it" ;;
+    *) fail "the secret scan failed, check the betterleaks error above" ;;
+  esac
 }
 
 check_text() {
