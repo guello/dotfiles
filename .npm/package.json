@@ -1,12 +1,12 @@
 {
   "dependencies": {
     "@commitlint/cli": "21.3.0",
-    "cf": "1.0.0",
+    "cf": "1.2.0",
     "corepack": "0.37.0",
-    "ctx7": "0.13.3",
+    "ctx7": "0.13.6",
     "npm": "12.2.3",
-    "oxfmt": "0.82.0",
-    "typescript": "7.0.2",
+    "oxfmt": "0.83.0",
+    "typescript": "7.1.2",
     "typescript-language-server": "6.1.0"
   }
 }
