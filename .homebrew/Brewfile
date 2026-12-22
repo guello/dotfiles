@@ -85,6 +85,8 @@ brew "rbenv"
 brew "redis"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
+# Extremely fast Python linter, written in Rust
+brew "ruff"
 # Autoformat shell script source code
 brew "shfmt"
 # Official tldr client written in Rust
