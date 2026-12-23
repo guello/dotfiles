@@ -5,6 +5,7 @@
 !/.config/
 /.config/*
 !/.config/agent-browser/
+!/.config/btop/
 !/.config/gh/
 /.config/gh/hosts.yml
 !/.config/ghostty/
