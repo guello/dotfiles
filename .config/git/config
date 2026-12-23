@@ -18,9 +18,13 @@
 [push]
   autoSetupRemote = true
   followTags = true
-[hook "lint-workflows"]
+[hook "check-autosquash"]
   event = pre-push
-  command = ~/.config/git/hooks/lint-workflows
+  command = ~/.config/git/hooks/check-autosquash
+  parallel = true
+[hook "check-workflows"]
+  event = pre-push
+  command = ~/.config/git/hooks/check-workflows
   parallel = true
 [hook "pre-push"]
   jobs = 3

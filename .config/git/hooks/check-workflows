@@ -8,14 +8,14 @@ case ":$PATH:" in
 esac
 
 remote="$1"
-tree="$(mktemp -d "${TMPDIR:-/tmp}/lint-workflows.XXXXXX")"
+tree="$(mktemp -d "${TMPDIR:-/tmp}/check-workflows.XXXXXX")"
 trap 'rm -rf "$tree"' EXIT
 trap 'exit 1' HUP INT TERM
 status=0
 n=0
 
 missing() {
-  echo "lint-workflows: $1 is not installed, so its check is skipped. Install it with: brew install $1" >&2
+  echo "check-workflows: $1 is not installed. Install it with: brew install $1" >&2
 }
 
 scan() {
@@ -74,6 +74,6 @@ while read -r _ local_sha _ _; do
 done
 
 if [ "$status" -ne 0 ]; then
-  echo "lint-workflows: the pushed workflows have findings, so the push stops. Fix the lines above." >&2
+  echo "check-workflows: review the errors above." >&2
   exit 1
 fi

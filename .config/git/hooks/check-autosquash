@@ -1,0 +1,21 @@
+#!/bin/sh
+
+set -eu
+
+status=0
+
+while read -r _ local_sha _ _; do
+  case "$local_sha" in
+    *[!0]*) ;;
+    *) continue ;;
+  esac
+  commits="$(git log --no-color --format='%h %s' "$local_sha" --not --remotes)"
+  if printf '%s\n' "$commits" | grep -E '^[0-9a-f]+ (fixup|squash|amend)!' >&2; then
+    status=1
+  fi
+done
+
+if [ "$status" -ne 0 ]; then
+  echo "check-autosquash: the push contains commits to resolve. Run: git rebase -i --autosquash" >&2
+  exit 1
+fi
