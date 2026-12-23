@@ -8,10 +8,10 @@ Portable, version-controlled macOS setup including tools for Zsh, Homebrew, SSH,
 ## What is inside
 
 - **[Tracked home folder](/.gitignore)**: the root `.gitignore` ignores everything but the allowed paths.
-- **[Homebrew](/.homebrew/Brewfile)**: one managed, synchronized Brewfile for formulae, casks, and App Store apps.
-- **[Zsh](/.zsh)**: Oh My Zsh setup with [custom plugins and themes](/.zsh/README.md).
-- **[Runtimes](/.zsh/plugins/lts)**: Node.js, Python, and Ruby managed with [lts](/.zsh/plugins/lts), nodenv, pyenv, and rbenv.
-- **[npm](/.npm/package.json)**: a tracked `package.json` for global packages. Each new Node.js version that nodenv installs gets the same packages.
+- **[Homebrew](/.config/homebrew/Brewfile)**: one managed, synchronized Brewfile for formulae, casks, and App Store apps.
+- **[Zsh](/.config/zsh)**: Oh My Zsh setup with custom plugins and themes.
+- **[Runtimes](/.config/zsh/plugins/lts)**: Node.js, Python, and Ruby managed with nodenv, pyenv, and rbenv.
+- **[npm](/.config/npm/package.json)**: a tracked `package.json` for global packages. Each new Node.js version that nodenv installs gets the same packages.
 - **[Git](/.config/git)**: signed commits, `delta` diffs, checks before each push.
 - **[AI agents](/.agents)**: one set of instructions, skills, and hooks for Claude Code, Codex, and Pi.
 - **Editors**: [Zed](/.config/zed) for the GUI and [Neovim](/.config/nvim) for the terminal.
@@ -43,23 +43,44 @@ The agent follows [INSTALL.md](INSTALL.md) to compare the repository with your M
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
-2. Install [Oh My Zsh](https://ohmyz.sh) with autosuggestions and syntax highlighting:
+2. Get the files.
+
+   **Upstream**: add the files that your home folder does not have. Your own files stay as they are.
+
+   ```sh
+   cd ~
+   git init -b main
+   git remote add origin https://github.com/guello/dotfiles.git
+   git fetch origin main
+   git reset origin/main
+   git branch --set-upstream-to=origin/main
+   git restore $(git ls-files --deleted)
+   ```
+
+   `git status` then lists your files that differ from mine. To replace one, run `git restore <file>`, which discards your version.
+
+   **Single**: clone the repository into another folder and copy the files that you want.
+
+   > [!IMPORTANT]
+   > In both modes, before you open a new shell, turn off the [launch agents](/.config/launchd) that you do not want. Also move your existing tool settings: `.zshenv` sets `XDG_CONFIG_HOME`, so tools such as pnpm look for settings and logins in `~/.config`.
+
+3. Install [Oh My Zsh](https://ohmyz.sh) with autosuggestions and syntax highlighting:
 
    ```sh
    KEEP_ZSHRC=yes RUNZSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/HEAD/tools/install.sh)"
-   git clone https://github.com/zsh-users/zsh-autosuggestions.git ~/.zsh/plugins/zsh-autosuggestions
-   git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ~/.zsh/plugins/zsh-syntax-highlighting
+   git clone https://github.com/zsh-users/zsh-autosuggestions.git ~/.config/zsh/plugins/zsh-autosuggestions
+   git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ~/.config/zsh/plugins/zsh-syntax-highlighting
    exec zsh -l
    ```
 
-3. Sign in to the App Store, then install the packages and the runtimes:
+4. Sign in to the App Store, then install the packages and the runtimes:
 
    ```sh
    brew global
    lts install
    ```
 
-4. Install the agent harnesses:
+5. Install the agent harnesses:
 
    ```sh
    curl -fsSL https://claude.ai/install.sh | bash -s latest
@@ -81,7 +102,7 @@ tr -d '\n' < ~/.ssh/id_ed25519.pub | pbcopy
 
 Add it to [GitHub](https://github.com/settings/ssh/new) as an authentication and signing key. Do the same for [GitLab](https://gitlab.com/-/profile/keys) and any other Git service.
 
-Set your Git identity and enable the [checks](#git-checks):
+Set your Git identity and enable the [checks](/.config/git/README.md#hooks):
 
 ```sh
 touch ~/.gitconfig
@@ -105,6 +126,15 @@ Link the shared settings to the system configuration:
 ```sh
 sudo mkdir -p /etc/codex
 sudo ln -sfn ~/.codex/settings.toml /etc/codex/config.toml
+```
+
+### agent-browser
+
+[agent-browser](https://agent-browser.dev) reads its settings only from `~/.agent-browser`. Link the file there:
+
+```sh
+mkdir -p ~/.agent-browser
+ln -s ../.config/agent-browser/config.json ~/.agent-browser/config.json
 ```
 
 ### Agent memory
@@ -158,32 +188,6 @@ done
 ```
 
 </details>
-
-### Electron apps
-
-Electron apps beep on the `^⌘` arrow keys ([issue](https://github.com/electron/electron/issues/2617#issuecomment-571447707)). To prevent it, create `~/Library/KeyBindings/DefaultKeyBinding.dict` and restart the machine:
-
-```text
-{
-  "@^\UF701" = "noop:";
-  "@^\UF702" = "noop:";
-  "@^\UF703" = "noop:";
-  "@~^\UF701" = "noop:";
-}
-```
-
-## Git checks
-
-- **[commit-msg](/.config/git/hooks/commit-msg)** and **[pre-push](/.config/git/hooks/pre-push)** check the messages, scripts, format, and secrets.
-- **[lint-workflows](/.config/git/hooks/lint-workflows)** checks the pushed GitHub workflows in all repositories.
-- **[audit-lockfile](/.config/git/hooks/audit-lockfile)** prevents a push that adds known vulnerabilities to `pnpm-lock.yaml`.
-
-To enable the lockfile audit:
-
-```ini
-[includeIf "gitdir:~/Developer/@<owner>/"]
-  path = ~/.config/git/osv.gitconfig
-```
 
 ## License
 

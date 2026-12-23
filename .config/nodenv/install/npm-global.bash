@@ -1,7 +1,7 @@
 npm_global_install() {
   [ "$STATUS" = 0 ] || return 0
   local deps
-  deps="$("$PREFIX/bin/node" -p 'const d=require(process.argv[1]).dependencies||{};Object.entries(d).map(([k,v])=>k+"@"+v).join("\n")' "${NPM_GLOBAL_DIR:-$HOME/.npm}/package.json" 2>/dev/null)" || return 0
+  deps="$("$PREFIX/bin/node" -p 'const d=require(process.argv[1]).dependencies||{};Object.entries(d).map(([k,v])=>k+"@"+v).join("\n")' "${NPM_GLOBAL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/npm}/package.json" 2>/dev/null)" || return 0
   [ -n "$deps" ] || return 0
   local -a packages=()
   local package

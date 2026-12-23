@@ -1,10 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/HEAD/npm/oxfmt/configuration_schema.json",
-  "ignorePatterns": [".agents/**/*.html", "**/*-lock.json"],
+  "ignorePatterns": [".agents/**/*.html", ".config/homebrew/trust.json", "**/*-lock.json"],
   "overrides": [
     {
       "files": ["*.cjs", "*.cts", "*.js", "*.jsx", "*.mjs", "*.mts", "*.ts", "*.tsx"],
-      "excludeFiles": [".zsh/**"],
+      "excludeFiles": [".config/zsh/**"],
       "options": {
         "arrowParens": "avoid",
         "semi": false,

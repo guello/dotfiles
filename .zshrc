@@ -2,7 +2,7 @@ typeset -aU fpath
 fpath=($HOMEBREW_PREFIX/share/zsh/site-functions $fpath)
 
 ZSH=~/.oh-my-zsh
-ZSH_CUSTOM=~/.zsh
+ZSH_CUSTOM=$XDG_CONFIG_HOME/zsh
 ZSH_THEME=squanchy
 ZSH_COMPDUMP=${XDG_CACHE_HOME:-~/.cache}/zsh/zcompdump-$ZSH_VERSION
 [[ -d ${ZSH_COMPDUMP:h} ]] || mkdir -p ${ZSH_COMPDUMP:h}

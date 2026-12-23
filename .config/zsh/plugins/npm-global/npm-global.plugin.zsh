@@ -1,4 +1,4 @@
-: ${NPM_GLOBAL_DIR:=~/.npm}
+: ${NPM_GLOBAL_DIR:=${XDG_CONFIG_HOME:-~/.config}/npm}
 
 typeset -g _npm_global_dir=${0:A:h}
 

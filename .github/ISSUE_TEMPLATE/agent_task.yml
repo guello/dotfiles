@@ -55,7 +55,7 @@ body:
       label: Affected files
       description: Entry points that the agent does not have to rediscover.
       placeholder: |
-        - .zsh/plugins/dotfiles/dotfiles.plugin.zsh
+        - .config/zsh/plugins/launchd/launchd.plugin.zsh
         - .agents/rules/shell.md
     validations:
       required: false

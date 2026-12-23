@@ -25,8 +25,10 @@ return {
       assets = { glyph = "󱧺", hl = "MiniIconsPurple" },
       coverage = { glyph = "󱞊", hl = "MiniIconsGreen" },
       dist = { glyph = "󱧼", hl = "MiniIconsGrey" },
+      homebrew = { glyph = "󱧺", hl = "MiniIconsYellow" },
       hooks = { glyph = "󱁽", hl = "MiniIconsGreen" },
       images = { glyph = "󰉏", hl = "MiniIconsPurple" },
+      npm = { glyph = "", hl = "MiniIconsRed" },
       out = { glyph = "󱧼", hl = "MiniIconsGrey" },
       packages = { glyph = "󰲂", hl = "MiniIconsGreen" },
       public = { glyph = "󱧰", hl = "MiniIconsAzure" },
@@ -34,6 +36,7 @@ return {
       styles = { glyph = "󰌜", hl = "MiniIconsAzure" },
       types = { glyph = "󰛦", hl = "MiniIconsAzure" },
       utils = { glyph = "󰲂", hl = "MiniIconsYellow" },
+      zsh = { glyph = "", hl = "MiniIconsGreen" },
     },
   },
 }

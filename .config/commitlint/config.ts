@@ -14,7 +14,16 @@ const SCOPES: Record<string, string[]> = {
 
 export default {
   rules: {
+    'body-leading-blank': [2, 'always'],
+    'body-max-line-length': [2, 'always', 72],
+    'header-max-length': [2, 'always', 72],
+    'scope-case': [2, 'always', 'lower-case'],
     'scope-per-type': [2, 'always'],
+    'subject-case': [2, 'always', 'lower-case'],
+    'subject-empty': [2, 'never'],
+    'subject-full-stop': [2, 'never', '.'],
+    'type-case': [2, 'always', 'lower-case'],
+    'type-empty': [2, 'never'],
     'type-enum': [2, 'always', Object.keys(SCOPES)],
   },
   plugins: [

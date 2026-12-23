@@ -5,7 +5,7 @@ set -euf
 
 SCRIPT_PATHSPEC="*.sh *.bash .profile .bashrc .bash_profile .config/git/hooks/*"
 ZSH_STARTUP_PATHSPEC=".zshenv .zprofile .zshrc"
-ZSH_PATHSPEC=".zshenv .zprofile .zshrc *.zsh *.zsh-theme .zsh/plugins/*/_* .zsh/functions/*"
+ZSH_PATHSPEC=".zshenv .zprofile .zshrc *.zsh *.zsh-theme .config/zsh/plugins/*/_* .config/zsh/functions/*"
 WRITING_GUARD=".agents/hooks/check-writing.sh"
 AGENT_HOOKS=".agents/hooks"
 NPM_BINS="commitlint oxfmt"
@@ -76,7 +76,7 @@ format_files() {
 
 commits() {
   git rev-list "$1" --not --remotes |
-    xargs -r -n 1 -P 8 sh -c 'git log -1 --format=%B "$1" | commitlint' _
+    xargs -r -n 1 -P 8 sh -c 'git log -1 --format=%B "$1" | commitlint --config .config/commitlint/config.ts' _
 }
 
 portable() {

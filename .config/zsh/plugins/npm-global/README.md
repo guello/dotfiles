@@ -19,12 +19,8 @@ plugins=(... npm-global)
 
 Any other `npm` command is passed through unchanged.
 
-Tab completion includes npm's commands and arguments, plus `dump` and `fresh` (`-i` or `--interactive`).
-
-When [nodenv](https://github.com/nodenv/nodenv) is installed, a successful global `install`, `uninstall`, or `update` rehashes the nodenv shims, so all installed binaries become immediately available under the current Node.js version.
-
-`npm fresh -i` runs [taze](https://github.com/antfu-collective/taze) with `npx` and updates the manifest after the interactive update is complete.
+After each global change, the plugin updates the manifest. With [nodenv](https://github.com/nodenv/nodenv), new binaries are available immediately.
 
 ## Settings
 
-- `NPM_GLOBAL_DIR`: directory storing the global `package.json`. Defaults to `~/.npm`.
+- `NPM_GLOBAL_DIR`: directory storing the global `package.json`. Defaults to `${XDG_CONFIG_HOME:-~/.config}/npm`.

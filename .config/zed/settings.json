@@ -30,7 +30,7 @@
   },
   "autosave": {
     "after_delay": {
-      "milliseconds": 3000
+      "milliseconds": 1000
     }
   },
   "base_keymap": "Atom",
@@ -64,19 +64,22 @@
   "file_finder": {
     "include_ignored": "indexed"
   },
+  "file_scan_exclusions": [
+    "**/.svn",
+    "**/.hg",
+    "**/.jj",
+    "**/.sl",
+    "**/.repo",
+    "**/CVS",
+    "**/.DS_Store",
+    "**/Thumbs.db",
+    "**/.classpath",
+    "**/.settings"
+  ],
   "file_types": {
     "Git Config": ["*.gitconfig", "**/.config/git/config"],
     "Git Ignore": ["*.gitignore", "**/.config/git/ignore"],
-    "Zsh": [
-      "*.zsh",
-      "*.zsh-theme",
-      ".zlogin",
-      ".zlogout",
-      ".zprofile",
-      ".zshenv",
-      ".zshrc",
-      "**/.zsh/functions/*"
-    ]
+    "Zsh": ["*.zsh", "*.zsh-theme", ".zlogin", ".zlogout", ".zprofile", ".zshenv", ".zshrc"]
   },
   "format_on_save": "on",
   "formatter": "language_server",

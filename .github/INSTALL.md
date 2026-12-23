@@ -32,6 +32,7 @@ Show one table by area: what the user has, what changes, the risk, and your reco
 - The settings that the user loses, and the conflicts, such as two version managers.
 - The programs that the files need and the Mac does not have, such as `delta` for Git.
 - Each launch agent, `sudo` command, and remote install script. The `launchd` plugin of Zsh installs all files in `.config/launchd` when a shell starts.
+- Each tool that keeps settings or logins in `~/Library/Preferences`, such as pnpm. `.zshenv` sets `XDG_CONFIG_HOME`, so these tools then look in `~/.config`. The user must move the files.
 - Each setting that gives an agent more permissions or sends data out.
 - The values that are personal to the owner of the repository.
 
@@ -43,7 +44,8 @@ Stop here, and ask the user which areas to install.
 2. Install the approved files, and the files that they call or load. Tell the user which files you added.
    - **Upstream**: run the commands below. The files that the user skips stay as local changes.
    - **Single**: copy the files from the temporary folder.
-3. Install the agent settings last, because they change your own permissions.
+3. If the user wants the `agent-browser` settings, link `~/.agent-browser/config.json` to `../.config/agent-browser/config.json`. The tool does not read `~/.config`.
+4. Install the agent settings last, because they change your own permissions.
 
 ```sh
 cd ~

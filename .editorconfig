@@ -12,9 +12,9 @@ max_line_length = 100
 [[shell]]
 switch_case_indent = true
 
-[{.zshenv,.zprofile,.zshrc,.zsh/functions/*}]
+[{.zshenv,.zprofile,.zshrc,.config/zsh/functions/*}]
 shell_variant = zsh
 switch_case_indent = true
 
-[.zsh/{plugins,themes}/**]
+[.config/zsh/{plugins,themes}/**]
 ignore = true
