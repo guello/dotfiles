@@ -22,7 +22,20 @@
   {
     "context": "ProjectPanel",
     "bindings": {
-      "cmd-r": "project_panel::RevealInFileManager"
+      "cmd-r": "project_panel::RevealInFileManager",
+      "cmd-shift-c": "workspace::CopyRelativePath"
+    }
+  },
+  {
+    "context": "GitPanel && ChangesList && !GitBranchSelector && !GitRepositorySelector",
+    "bindings": {
+      "cmd-shift-c": "workspace::CopyRelativePath"
+    }
+  },
+  {
+    "context": "OutlinePanel && not_editing",
+    "bindings": {
+      "cmd-shift-c": "workspace::CopyRelativePath"
     }
   },
   {
@@ -38,13 +51,8 @@
   {
     "context": "Editor && mode == full",
     "bindings": {
-      "cmd-r": "editor::RevealInFileManager"
-    }
-  },
-  {
-    "context": "Editor && edit_prediction",
-    "bindings": {
-      "alt-enter": "editor::AcceptEditPrediction"
+      "cmd-r": "editor::RevealInFileManager",
+      "cmd-shift-c": "workspace::CopyRelativePath"
     }
   },
   {
