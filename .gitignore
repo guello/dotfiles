@@ -19,6 +19,9 @@
 /.config/homebrew/trust.json.lock
 !/.config/launchd/
 !/.config/lazygit/
+!/.config/mole/
+/.config/mole/clean-list.txt
+/.config/mole/status_prefs.lock
 !/.config/nodenv/
 !/.config/npm/
 !/.config/nvim/
