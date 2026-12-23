@@ -31,8 +31,6 @@ brew "betterleaks"
 brew "btop"
 # Incredibly fast JavaScript runtime, bundler, test runner, and package manager
 brew "bun"
-# Cloudflare Tunnel client (formerly Argo Tunnel)
-brew "cloudflared"
 # GNU File, Shell, and Text utilities
 brew "coreutils"
 # Play, record, convert, and stream select audio and video codecs
@@ -63,8 +61,6 @@ brew "mas"
 brew "mole"
 # Open source relational database management system
 brew "mysql"
-# Text-based UI library
-brew "ncurses"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
 # HTTP(S) server and reverse proxy, and IMAP/POP3 proxy server
@@ -125,6 +121,5 @@ cask "vercel"
 cask "whatsapp"
 # Multiplayer code editor
 cask "zed"
-mas "iMovie", id: 408981434
 mas "Toggl Track", id: 1291898086
 mas "Xcode", id: 497799835
