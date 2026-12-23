@@ -12,6 +12,9 @@
 !/.config/git/
 /.config/git/allowed_signers
 !/.config/commitlint/
+!/.config/hex/
+/.config/hex/*
+!/.config/hex/hex.config.ts
 !/.config/homebrew/
 /.config/homebrew/trust.json.lock
 !/.config/launchd/
