@@ -22,25 +22,14 @@ These rules apply only when `$HOME` is the active repository. Treat every file u
 
 ## Commit convention
 
-- `.commitlintrc.json` and the `commit-msg` hook enforce an allowlisted lower-case type, an optional scope that the type allows, and a subject with no trailing period.
-- Leave a blank line before any body and keep the subject lower-case.
+- Read the allowed types and their scopes in `.config/commitlint/config.ts` before you write a commit message, and never use another type, such as `feat` or `fix`.
+- Choose the type from the changed path, and add the scope when one names the tool or the part that changed.
 - Write the header in lower case, also names such as `vscode` and `readme`. Only text in backticks keeps its case.
-- `.commitlintrc.json` holds the general rules and extends `.config/commitlint/config.ts`, which holds the scope rules.
-- Allowed types and their scopes are in `.config/commitlint/scopes.json`: never use the `feat`, `fix`, or `refactor` types or a scope that the file does not give to the type.
 - Use `agents` for shared agent configuration and a tool scope only for that tool's native, non-shared configuration.
-- When the commit sections change, update `git-commit-instructions` in `.codex/settings.toml` and the Copilot commit prompt in `.vscode/settings.json`.
-- Keep the type list in `.github/ISSUE_TEMPLATE/agent_task.yml` equal to the keys of `.config/commitlint/scopes.json`.
-
-## Commit types
-
-Choose the type from the changed path, and add the scope of the tool when one fits.
-
-- `zsh(plugin|theme)` covers Zsh startup, aliases, plugins, and prompt themes.
-- `shell` covers shell files that are not specific to Zsh, such as `.profile`, Bash files, and the shellcheck config.
-- `shell(ssh)` covers `.ssh/config` and the `ssh-add` launch agent that loads the SSH key.
-- A commit that changes only a Zsh integration, such as the `defaults` plugin, uses `zsh(plugin)`.
-- `macos(defaults|launchd)` covers system preference files and all `.config/launchd` plists.
-- `chore(git)` covers Git config and hooks, and Git host CLIs.
-- `gui(vscode|zed)` covers desktop apps, and `tui(vim|nvim)` covers terminal apps, such as lazygit.
-- `node(npm)`, `ruby`, and `python` each cover one runtime with its version manager, packages, and linters.
-- `chore` covers repository-wide files, such as `.gitignore`, `.editorconfig`, commitlint, the formatter, the README, and issue templates.
+- Use `brew` for `.config/homebrew`, and `shell` for all Zsh and Bash files, also the startup files in the root.
+- Use `config` for every other path in `.config`, with the folder name as the scope: Git hooks are `config(git)`, and commit rules are `config(commitlint)`.
+- Stage a new `.config` folder before you commit it, because the `config` scopes come from the tracked folders.
+- Use `ci` for the workflows, their scripts, and Dependabot in `.github`.
+- Use `docs` only when a commit changes nothing but docs for people. Agent instructions such as `AGENTS.md` are `agents`.
+- Use `chore` for the other repository-wide files, such as `.gitignore`, `.editorconfig`, the formatter, and issue templates.
+- Keep the type list in `.github/ISSUE_TEMPLATE/agent_task.yml` equal to the types in `.config/commitlint/config.ts`.
