@@ -36,6 +36,8 @@ brew "bun"
 brew "coreutils"
 # Play, record, convert, and stream select audio and video codecs
 brew "ffmpeg"
+# Command-line tools for fly.io services
+brew "flyctl"
 # GNU internationalization (i18n) and localization (l10n) library
 brew "gettext"
 # GitHub command-line tool
