@@ -1,3 +1,4 @@
+allow-scripts=esbuild,node-pty,msgpackr-extract,workerd
 audit-level=moderate
 fund=false
 init-version=0.0.0
