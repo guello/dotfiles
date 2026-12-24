@@ -30,6 +30,7 @@ plugins=(
   google
   launchd
   lts
+  mole-docker
   npm-global
   plugin
   quarantine
