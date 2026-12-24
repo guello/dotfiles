@@ -15,6 +15,7 @@
 !/.config/hex/
 /.config/hex/*
 !/.config/hex/hex.config.ts
+!/.config/hex/settings.json
 !/.config/homebrew/
 /.config/homebrew/trust.json.lock
 !/.config/launchd/

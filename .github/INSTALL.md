@@ -45,7 +45,8 @@ Stop here, and ask the user which areas to install.
    - **Upstream**: run the commands below. The files that the user skips stay as local changes.
    - **Single**: copy the files from the temporary folder.
 3. If the user wants the `agent-browser` settings, link `~/.agent-browser/config.json` to `../.config/agent-browser/config.json`. The tool does not read `~/.config`.
-4. Install the agent settings last, because they change your own permissions.
+4. If the user wants the Hex configuration, tell the user that they record each meeting automatically. Then run `hex settings apply ~/.config/hex/settings.json`.
+5. Install the agent settings last, because they change your own permissions.
 
 ```sh
 cd ~

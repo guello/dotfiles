@@ -151,6 +151,19 @@ The [`sync-memory` hook](/.agents/hooks/sync-memory.sh) synchronizes the notes a
 
 Install the [Zsh extension](/.config/zed/extensions/zsh), which highlights Zsh files without the Bash language server and its ShellCheck warnings. In Zed, run `zed: install dev extension` from the command palette and choose `~/.config/zed/extensions/zsh`.
 
+### Hex
+
+[Hex](https://anoma.ly/hex) does not automatically read the settings from `~/.config`. Load them once:
+
+```sh
+hex settings apply ~/.config/hex/settings.json
+```
+
+> [!IMPORTANT]
+> These settings record each meeting automatically. To choose before each call, set `meetings.default_policy` to `ask`.
+
+Then open Hex, download the speech model, connect the calendar, and add your names and terms with `hex vocabulary add <term>`.
+
 ### iCloud Drive
 
 `Downloads`, `Movies`, `Music`, and `Pictures` are in iCloud Drive. Photos, Music, TV, and iMovie libraries are in `~/Library`.

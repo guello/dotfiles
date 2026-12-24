@@ -1,0 +1,19 @@
+{
+  "dictation_hotkey": "fn",
+  "dictation_processing.default_mode": {
+    "name": "Global",
+    "applications": [],
+    "browser_hosts": [],
+    "transformations": ["tidy-speech"]
+  },
+  "labs.hide_menu_bar_icon": true,
+  "meetings.calendar.lead_minutes": "0",
+  "meetings.calendar.remind": false,
+  "meetings.default_policy": "always_record",
+  "meetings.enabled": true,
+  "meetings.stop_when_call_ends": true,
+  "release_microphone_while_idle": true,
+  "show_dock_icon": false,
+  "transcription.language": "auto",
+  "transcription.model": "parakeet_v3"
+}
