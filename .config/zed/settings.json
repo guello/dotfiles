@@ -173,6 +173,22 @@
         "require_config_file": true
       }
     },
+    "lua-language-server": {
+      "settings": {
+        "Lua": {
+          "diagnostics": {
+            "globals": ["rex", "Snacks"]
+          },
+          "runtime": {
+            "version": "LuaJIT"
+          },
+          "workspace": {
+            "checkThirdParty": false,
+            "library": ["/opt/homebrew/opt/neovim/share/nvim/runtime"]
+          }
+        }
+      }
+    },
     "oxlint": {
       "initialization_options": {
         "settings": {
