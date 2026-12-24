@@ -6,7 +6,6 @@
     "ctx7": "0.13.8",
     "npm": "12.2.3",
     "oxfmt": "0.84.0",
-    "typescript": "7.1.2",
     "typescript-language-server": "6.1.0"
   }
 }

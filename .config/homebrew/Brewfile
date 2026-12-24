@@ -90,6 +90,8 @@ brew "ruff"
 brew "shfmt"
 # Official tldr client written in Rust
 brew "tlrc"
+# Language for application scale JavaScript development
+brew "typescript"
 # Feature-rich command-line audio/video downloader
 brew "yt-dlp"
 # Find security issues in GitHub Actions setups
