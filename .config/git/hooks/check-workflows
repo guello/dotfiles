@@ -53,7 +53,7 @@ while read -r _ local_sha _ _; do
   n=$((n + 1))
   dir="$tree/$n"
   mkdir "$dir"
-  git -c core.quotePath=false log --format= --name-only "$local_sha" --not --remotes="$remote" -- .github/workflows |
+  git -c core.quotePath=false log --format= --name-only "$local_sha" --not --remotes="$remote" --remotes=upstream -- .github/workflows |
     sort -u >"$dir.files"
   set --
   while IFS= read -r file; do
