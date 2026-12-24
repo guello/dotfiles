@@ -74,6 +74,10 @@ _git_in_repo() {
 
 _git_ignored() {
   emulate -L zsh
+  if [[ $PWD == $_GIT_TOPLEVEL && ( -f .git || -e .git/HEAD ) ]]; then
+    _GIT_IGNORED_PWD=
+    return 1
+  fi
   if [[ $_GIT_IGNORED_PWD != $PWD ]]; then
     command git check-ignore -q . 2>/dev/null
     _GIT_IGNORED=$(( $? == 0 ))

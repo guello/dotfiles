@@ -51,4 +51,16 @@ completions=(
   tailscale
 )
 
+compinit() {
+  unfunction compinit
+  autoload -Uz compinit
+  local dir check=-C
+  [[ -e $ZSH_COMPDUMP ]] || check=
+  for dir in $fpath; do
+    [[ $dir -nt $ZSH_COMPDUMP ]] && check=
+  done
+  compinit $check "$@"
+  [[ -n $check ]] || command touch -c $ZSH_COMPDUMP
+}
+
 source $ZSH/oh-my-zsh.sh

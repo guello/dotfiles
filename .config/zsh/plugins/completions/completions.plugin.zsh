@@ -91,13 +91,14 @@ completions() {
 
 () {
   emulate -L zsh
-  local cli file
+  local cli file comp
   local -a stale cache_time link_time bin_time
   zmodload -F zsh/stat b:zstat 2>/dev/null
   for cli in ${completions:-}; do
     file=$_completions_dir/_$cli
     if [[ -e $file ]]; then
-      __completions_load $cli "$(<$file)"
+      IFS= read -r comp < $file
+      __completions_load $cli $comp
       (( ${+commands[$cli]} )) || continue
       zstat -A cache_time +mtime -- $file &&
         zstat -L -A link_time +mtime -- $commands[$cli] &&
