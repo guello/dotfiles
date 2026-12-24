@@ -12,6 +12,7 @@ Plugins, themes, functions, and aliases for [Oh My Zsh](https://ohmyz.sh), which
 | [`google`](plugins/google)               | Searches Google in the default browser                           |
 | [`launchd`](plugins/launchd)             | Installs and repairs the [launch agents](../launchd) of the user |
 | [`lts`](plugins/lts)                     | Finds and installs the latest Node.js, Python, and Ruby          |
+| [`mole`](plugins/mole)                   | Extends `mo` with Docker cleanup and full app uninstalls         |
 | [`npm-global`](plugins/npm-global)       | Wraps `npm` to record the global packages in a `package.json`    |
 | [`plugin`](plugins/plugin)               | Loads and updates Zsh plugins                                    |
 | [`quarantine`](plugins/quarantine)       | Manages the macOS quarantine attribute of files and folders      |
