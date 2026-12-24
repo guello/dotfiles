@@ -1,5 +1,6 @@
 -- Editor
 vim.opt.relativenumber = false
+vim.opt.numberwidth = 6
 vim.opt.conceallevel = 0
 vim.opt.guicursor = {
   "n-v-c-sm:block",
@@ -11,6 +12,8 @@ vim.opt.keymodel = "startsel,stopsel"
 vim.opt.selectmode = "key"
 vim.opt.selection = "exclusive"
 vim.g.ai_cmp = false
+vim.opt.winbar = " "
+vim.opt.report = 9999
 
 -- File associations
 local git_hooks = {

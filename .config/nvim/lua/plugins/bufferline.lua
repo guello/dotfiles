@@ -13,7 +13,7 @@ return {
     end
 
     opts.options.always_show_bufferline = true
-    opts.options.indicator = { style = "underline" }
+    opts.options.indicator = { style = "icon", icon = "▎" }
     opts.options.separator_style = "thin"
     opts.options.style_preset = { preset.minimal, preset.no_italic, preset.no_bold }
     opts.highlights = {
