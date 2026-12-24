@@ -1,4 +1,4 @@
 [filter "settings"]
-  clean = jq 'del(.deviceId)'
+  clean = jq 'del(.deviceId, .lastChangelogVersion, .extensionChangelogVersions)'
   required = true
   smudge = cat

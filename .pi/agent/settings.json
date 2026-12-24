@@ -1,58 +1,56 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "lastChangelogVersion": "1.4.0",
-  "theme": "system",
-  "defaultTools": [],
-  "defaultProvider": "openai",
-  "defaultModel": "gpt-6.1-sol",
+  "defaultProvider": "openrouter",
+  "defaultModel": "openrouter/auto",
   "defaultThinkingLevel": "high",
-  "modelThinkingLevels": {},
   "enabledModels": [
-    "anthropic/claude-fable-5-1",
+    "anthropic/claude-fable-5-2",
     "anthropic/claude-opus-5-5",
     "anthropic/claude-sonnet-5-5",
     "anthropic/claude-haiku-5-5",
-    "openai/gpt-6-astra",
-    "openai/gpt-6.1-sol",
+    "openai/gpt-6.2-astra",
+    "openai/gpt-6.2-sol",
     "openai/gpt-6-luna",
-    "github-copilot/kimi-k3",
-    "github-copilot/grok-4.7",
-    "github-copilot/gemini-3.8-flash",
     "openrouter/openrouter/auto",
     "openrouter/openrouter/free",
     "openrouter/openrouter/fusion"
   ],
-  "externalEditor": "code --wait",
-  "editorPaddingX": 0,
-  "outputPad": 0,
   "hideThinkingBlock": true,
   "terminal": {
     "showTerminalProgress": true,
     "imageWidthCells": 80
   },
-  "enableInstallTelemetry": false,
-  "defaultProjectTrust": "ask",
-  "doubleEscapeAction": "tree",
   "treeFilterMode": "no-tools",
-  "tuiMode": "fullscreen",
-  "fullscreenScrollbar": "auto",
   "compaction": {
-    "enabled": true,
     "reserveTokens": 32768,
-    "keepRecentTokens": 32000
+    "keepRecentTokens": 32000,
+    "modelOverrides": {
+      "anthropic/claude-fable-5-2": {
+        "reserveTokens": 600000
+      },
+      "anthropic/claude-opus-5-5": {
+        "reserveTokens": 600000
+      },
+      "anthropic/claude-sonnet-5-5": {
+        "reserveTokens": 600000
+      },
+      "anthropic/claude-haiku-5-5": {
+        "reserveTokens": 600000
+      }
+    }
   },
   "packages": [
-    "npm:pi-claude-bridge@^0.9.3",
-    "npm:pi-claude-code-ui@^1.0.90",
-    "npm:pi-web-search@^1.7.0"
+    "npm:pi-web-search@^1.7.0",
+    "git:github.com/guello/pi-image-view@v0.5.0-native-clipboard"
   ],
-  "cacheWarming": "streaming",
-  "showCacheMissNotices": true,
   "collapseChangelog": true,
   "quietStartup": "header",
-  "warnings": {
-    "anthropicExtraUsage": true
-  },
   "fullscreenExitOutput": "resume-hint",
-  "fullscreenWheelScrollLines": "auto"
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  },
+  "radiusIntroShown": true
 }
