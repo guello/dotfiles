@@ -30,6 +30,7 @@ set laststatus=2
 set mouse=a
 
 " Files
+let g:netrw_dirhistmax = 0
 set hidden
 set nobackup
 set nowritebackup
