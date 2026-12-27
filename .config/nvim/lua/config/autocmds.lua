@@ -1,6 +1,18 @@
 local autosave = vim.api.nvim_create_augroup("autosave", { clear = true })
 local timers = {}
 
+local function save_without_format(buf)
+  local autoformat = vim.b[buf].autoformat
+  vim.b[buf].autoformat = false
+  local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
+    vim.cmd("silent update")
+  end)
+  vim.b[buf].autoformat = autoformat
+  if not ok then
+    vim.notify(err, vim.log.levels.ERROR)
+  end
+end
+
 vim.api.nvim_create_autocmd({ "InsertLeave", "TextChanged", "TextChangedI", "TextChangedP" }, {
   group = autosave,
   callback = function(args)
@@ -17,7 +29,7 @@ vim.api.nvim_create_autocmd({ "InsertLeave", "TextChanged", "TextChangedI", "Tex
         and vim.bo[buf].buftype == ""
         and vim.api.nvim_buf_get_name(buf) ~= ""
       then
-        require("config.save").without_format(buf)
+        save_without_format(buf)
       end
     end)
   end,

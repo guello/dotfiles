@@ -1,7 +1,5 @@
--- Save without formatting
-vim.keymap.set({ "i", "x", "n", "s" }, "<C-s>", function()
-  require("config.save").without_format()
-end, { desc = "Save without formatting" })
+-- Save with formatting
+vim.keymap.set({ "i", "x", "n", "s" }, "<C-s>", "<cmd>w<cr>", { desc = "Save with formatting" })
 
 -- Sort line ascending
 vim.keymap.set("x", "<F9>", ":sort<CR>", { desc = "Sort lines ascending" })

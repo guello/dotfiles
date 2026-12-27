@@ -1,7 +1,7 @@
 -- Editor
 vim.opt.relativenumber = false
-vim.opt.numberwidth = 6
 vim.opt.conceallevel = 0
+vim.opt.listchars:remove("trail")
 vim.opt.guicursor = {
   "n-v-c-sm:block",
   "i-ci-ve:ver25-blinkwait0-blinkon400-blinkoff250",
@@ -12,8 +12,13 @@ vim.opt.keymodel = "startsel,stopsel"
 vim.opt.selectmode = "key"
 vim.opt.selection = "exclusive"
 vim.g.ai_cmp = false
+
+-- Interface
+vim.opt.numberwidth = 6
 vim.opt.winbar = " "
 vim.opt.report = 9999
+vim.g.snacks_animate = false
+vim.g.trouble_lualine = false
 
 -- File associations
 local git_hooks = {

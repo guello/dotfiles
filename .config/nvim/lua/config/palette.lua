@@ -40,7 +40,7 @@ M.github_light = resolve({
   guide = "#d8dee4",
   widget = "#ffffff",
   accent = "#0969da",
-  status_bg = "#0969da",
+  status_bg = "#eaeef2",
   status_fg = "#ffffff",
   tab_accent = "#159739",
   blame = "#b1b1b1",
@@ -85,7 +85,7 @@ M.github_dark_default = resolve({
   guide = "#21262d",
   widget = "#161b22",
   accent = "#2f81f7",
-  status_bg = "#090c10",
+  status_bg = "#21262d",
   status_fg = "#ffffff",
   tab_accent = "#2f81f7",
   blame = "#4f545f",
@@ -125,11 +125,15 @@ M.colorschemes = { light = "github_light", dark = "github_dark_default" }
 
 function M.lualine(name)
   local p = M[name]
-  local function mode(bg)
-    return { a = { fg = p.status_fg, bg = bg }, b = { fg = p.text, bg = "NONE" }, c = { fg = p.muted, bg = "NONE" } }
+  local function mode(bg, fg)
+    return {
+      a = { fg = fg or p.status_fg, bg = bg },
+      b = { fg = p.text, bg = "NONE" },
+      c = { fg = p.muted, bg = "NONE" },
+    }
   end
   return {
-    normal = mode(p.status_bg),
+    normal = mode(p.status_bg, p.text),
     insert = mode(p.success),
     visual = mode(p.done),
     replace = mode(p.danger),

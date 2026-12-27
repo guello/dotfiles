@@ -39,7 +39,13 @@ local function file_colored_by_git_status(item, picker)
   if item.status then
     item.filename_hl = git_status_hl(item.status)
   end
-  return Snacks.picker.format.file(item, picker)
+  local chunks = Snacks.picker.format.file(item, picker)
+  for _, chunk in ipairs(chunks) do
+    if chunk[2] == "SnacksPickerTree" then
+      chunk[1] = chunk[1]:gsub("  ", " ")
+    end
+  end
+  return chunks
 end
 
 return {
@@ -71,7 +77,13 @@ return {
           exclude = { ".DS_Store", ".localized" },
           format = file_colored_by_git_status,
           formatters = { file = { git_status_hl = false } },
-          layout = { preset = "sidebar", preview = false, auto_hide = { "input" } },
+          icons = { tree = { vertical = "│", middle = "│", last = "│" } },
+          layout = {
+            preset = "sidebar",
+            preview = false,
+            auto_hide = { "input" },
+            layout = { width = 36, min_width = 36 },
+          },
           win = {
             list = {
               keys = { ["<C-\\>"] = "explorer_close_all" },

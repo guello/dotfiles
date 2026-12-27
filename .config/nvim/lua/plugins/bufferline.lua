@@ -15,6 +15,7 @@ return {
     opts.options.always_show_bufferline = true
     opts.options.indicator = { style = "icon", icon = "▎" }
     opts.options.separator_style = "thin"
+    opts.options.tab_size = 16
     opts.options.style_preset = { preset.minimal, preset.no_italic, preset.no_bold }
     opts.highlights = {
       separator = separator,
