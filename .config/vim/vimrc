@@ -35,9 +35,16 @@ set hidden
 set nobackup
 set nowritebackup
 set noswapfile
+let s:state_home = empty($XDG_STATE_HOME) ? expand("$HOME/.local/state") : $XDG_STATE_HOME
+let s:state_dir = s:state_home . "/vim"
+if !isdirectory(s:state_dir)
+  call mkdir(s:state_dir, "p")
+endif
+if has("viminfo")
+  let &viminfofile = s:state_dir . "/viminfo"
+endif
 if has("persistent_undo")
-  let s:state_home = empty($XDG_STATE_HOME) ? expand("$HOME/.local/state") : $XDG_STATE_HOME
-  let s:undodir = s:state_home . "/vim/undo"
+  let s:undodir = s:state_dir . "/undo"
   if !isdirectory(s:undodir)
     call mkdir(s:undodir, "p")
   endif
