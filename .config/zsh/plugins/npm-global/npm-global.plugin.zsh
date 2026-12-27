@@ -29,40 +29,151 @@ __npm_global_rehash() {
   command nodenv rehash
 }
 
+__npm_global_sync() {
+  emulate -L zsh
+  __npm_global_rehash
+  __npm_global_dump || __npm_global_log warn global 'Could not write the manifest'
+}
+
+__npm_global_log() {
+  emulate -L zsh
+  local level=$1 title=$2 line
+  local heading=npm
+  if [[ -t 2 && -z ${NO_COLOR:-} ]]; then
+    local -A colors=(error 31 warn 33)
+    heading=$'\e[1mnpm\e[22m'
+    level=$'\e['${colors[$level]}m$level$'\e[39m'
+    [[ -n $title ]] && title=$'\e[94m'$title$'\e[39m'
+  fi
+  for line in "${(@f)3}"; do
+    print -ru2 -- "$heading $level${title:+ $title}${line:+ $line}"
+  done
+}
+
+__npm_global_usage() {
+  emulate -L zsh
+  case $1 in
+    dump)
+      command cat <<'EOF'
+Write the manifest from the installed global packages
+
+Usage:
+npm global dump
+
+Run "npm help global" for more info
+EOF
+      ;;
+    update)
+      command cat <<'EOF'
+Update global packages and write the manifest
+
+Usage:
+npm global update [<pkg>...]
+
+Options:
+[-i|--interactive]
+
+  -i|--interactive
+    Choose the updates with `taze`. Does not accept package names.
+
+
+aliases: u, up, upgrade, udpate
+
+Run "npm help global" for more info
+EOF
+      ;;
+    *)
+      command cat <<'EOF'
+Manage global packages
+
+Usage:
+npm global <command> [<args>]
+npm global dump
+npm global update [<pkg>...]
+
+Subcommands:
+  dump
+    Write the manifest from the installed global packages
+
+  update
+    Update global packages and write the manifest
+
+Run "npm global <subcommand> --help" for more info on a subcommand.
+
+Run "npm help global" for more info
+EOF
+      ;;
+  esac
+}
+
+__npm_global_reject() {
+  emulate -L zsh
+  local subcommand=$1
+  local -a flags=(${(M)${@:2}:#-*}) positionals=(${${@:2}:#-*})
+  if (( ${#flags} )); then
+    local flag_label='Unknown cli flag'
+    (( ${#flags} > 1 )) && flag_label+=s
+    __npm_global_log error code EUNKNOWNCONFIG
+    __npm_global_log error '' "$flag_label:"$'\n'"${(F)flags/#/  - }"$'\n''Run `npm help config` for supported options.'
+    return 1
+  fi
+  local message='Unknown positional argument'
+  (( ${#positionals} > 1 )) && message+=s
+  message+=": ${(j:, :)positionals}"$'\n\n'
+  __npm_global_log error code EUSAGE
+  __npm_global_log error '' $'\n'"$message$(__npm_global_usage $subcommand)"
+  return 1
+}
+
 npm() {
   emulate -L zsh
 
-  case $1 in
-    dump)
-      if (( $# > 1 )); then
-        print -ru2 -- "npm: unknown arguments: ${*:2}"
-        print -ru2 -- 'Usage: npm dump'
+  if [[ $1 == global ]]; then
+    shift
+    local -i help=$(( ${@[(Ie)-h]} || ${@[(Ie)--help]} ))
+    case $1 in
+      '')
+        __npm_global_log error '' 'global must be called with arguments'
         return 1
-      fi
-      __npm_global_dump
-      return $?
-      ;;
-    fresh)
-      local -i interactive=0
-      if (( $# > 1 )); then
-        if (( $# == 2 )) && [[ $2 == -i || $2 == --interactive ]]; then
-          interactive=1
-        else
-          print -ru2 -- "npm: unknown arguments: ${*:2}"
-          print -ru2 -- 'Usage: npm fresh [-i]'
+        ;;
+      -h|--help)
+        __npm_global_usage
+        return 0
+        ;;
+      dump)
+        if (( help )); then
+          __npm_global_usage dump
+          return 0
+        fi
+        if (( $# > 1 )); then
+          __npm_global_reject dump "${@:2}"
           return 1
         fi
-      fi
-      if (( interactive )); then
-        command npx --yes --loglevel=warn taze major -g -I -i || return $?
-      else
-        command npm update --global || return $?
-      fi
-      __npm_global_rehash
-      __npm_global_dump
-      return $?
-      ;;
-  esac
+        if ! __npm_global_dump; then
+          __npm_global_log error '' 'Could not write the manifest'
+          return 1
+        fi
+        return 0
+        ;;
+      update|u|up|upgrade|udpate)
+        if (( help )); then
+          __npm_global_usage update
+          return 0
+        fi
+        if (( ${@[(Ie)-i]} || ${@[(Ie)--interactive]} )); then
+          local -a extra=("${(@)${@:2}:#(-i|--interactive)}")
+          if (( ${#extra} )); then
+            __npm_global_reject update "${extra[@]}"
+            return 1
+          fi
+          command npx --yes --loglevel=warn taze major -g -I -i || return $?
+          __npm_global_sync
+          return 0
+        fi
+        ;;
+    esac
+    set -- --global "$@"
+  fi
 
   local -a install_commands=(
     install add i in ins inst insta instal isnt isnta isntal isntall
@@ -70,7 +181,7 @@ npm() {
   local -a dump_commands=(
     $install_commands
     uninstall unlink remove rm r un
-    update up upgrade udpate
+    update u up upgrade udpate
   )
   local -a value_flags=(
     --prefix --registry --userconfig --globalconfig --cache --tag
@@ -131,7 +242,7 @@ npm() {
     local -a deps
     deps=(${(f)"$(__npm_global_deps)"})
     if (( ! ${#deps} )); then
-      print -ru2 -- "npm: no dependencies saved in $NPM_GLOBAL_DIR/package.json"
+      __npm_global_log error '' "No dependencies saved in $NPM_GLOBAL_DIR/package.json"
       return 1
     fi
     command npm install --global "${deps[@]}" || return $?
@@ -143,36 +254,52 @@ npm() {
   local exit=$?
 
   if (( exit == 0 )) && (( ${dump_commands[(Ie)$cmd]} )); then
-    __npm_global_rehash
-    __npm_global_dump || print -ru2 -- 'npm-global: package.json sync failed'
+    __npm_global_sync
   fi
 
   return $exit
 }
 
 _npm_completions() {
-  local -a custom_commands=(
-    dump
-    fresh
-  )
+  local -a args=("${(@)words[2,CURRENT]}") line
+  local -i global=0
 
   if (( CURRENT == 2 )); then
-    compadd -Q -- $custom_commands
-  fi
-  if (( CURRENT > 2 )) && [[ $words[2] == dump ]]; then
-    return 0
-  fi
-  if (( CURRENT > 2 )) && [[ $words[2] == fresh ]]; then
-    compadd -Q -- -i --interactive
-    return 0
+    compadd -Q -- global
+  elif [[ $words[2] == global ]]; then
+    global=1
+    shift args
+    if (( CURRENT == 3 )); then
+      compadd -Q -- dump
+    else
+      case $args[1] in
+        dump) return 0 ;;
+        update|u|up|upgrade|udpate) compadd -Q -- -i --interactive ;;
+      esac
+    fi
+  elif (( ${args[(Ie)-g]} || ${args[(Ie)--global]} )); then
+    global=1
+    args=("${(@)args:#(-g|--global)}")
   fi
 
+  if (( global && ${#args} > 1 )); then
+    case $args[1] in
+      uninstall|unlink|remove|rm|r|un|update|u|up|upgrade|udpate)
+        args=(uninstall "$args[-1]")
+        ;;
+    esac
+    line=(npm --global "${args[@]}")
+  else
+    line=(npm "${args[@]}")
+  fi
+
+  local buffer="${line[*]}"
   local -a native_commands
-  native_commands=(${(f)"$(COMP_CWORD=$((CURRENT - 1)) \
-    COMP_LINE=$BUFFER \
-    COMP_POINT=${#BUFFER} \
-    command npm completion -- "${words[@]}" 2>/dev/null)"})
-  compadd -Q -- $native_commands
+  native_commands=(${(f)"$(COMP_CWORD=$(( ${#line} - 1 )) \
+    COMP_LINE=$buffer \
+    COMP_POINT=${#buffer} \
+    command npm completion -- "${line[@]}" 2>/dev/null)"})
+  compadd -Q -- ${native_commands:#*.DS_Store*}
 }
 
 if (( $+functions[compdef] )); then

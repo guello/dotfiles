@@ -12,12 +12,14 @@ plugins=(... npm-global)
 
 | Command                | Description                                                 |
 | ---------------------- | ----------------------------------------------------------- |
-| `npm dump`             | Write the manifest from the installed global dependencies   |
-| `npm fresh`            | Update every global dependency and dump the manifest        |
-| `npm fresh -i`         | Run an interactive update with `taze` and dump the manifest |
-| `npm install --global` | Install every dependency specified in the manifest          |
+| `npm global dump`      | Write the manifest from the installed global dependencies   |
+| `npm global update`    | Update every global dependency and dump the manifest        |
+| `npm global update -i` | Run an interactive update with `taze` and dump the manifest |
+| `npm global install`   | Install every dependency specified in the manifest          |
+| `npm global --help`    | Show the help, also for `dump` and `update`                 |
+| `npm global <command>` | Run any other `npm` command with the `--global` flag        |
 
-Any other `npm` command is passed through unchanged.
+For example, `npm global install cowsay` runs `npm --global install cowsay`. Commands without `global` are passed through unchanged, and `npm install --global` works in the same way as `npm global install`.
 
 After each global change, the plugin updates the manifest. With [nodenv](https://github.com/nodenv/nodenv), new binaries are available immediately.
 
