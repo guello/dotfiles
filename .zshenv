@@ -22,6 +22,16 @@ export NODENV_HOOK_PATH=$XDG_CONFIG_HOME/nodenv
 export NPM_CONFIG_GLOBALCONFIG=$XDG_CONFIG_HOME/npm/npmrc
 export PNPM_HOME=~/.pnpm
 
+# Cache
+export NPM_CONFIG_CACHE=${XDG_CACHE_HOME:-~/.cache}/npm
+export PYTHONPYCACHEPREFIX=${XDG_CACHE_HOME:-~/.cache}/python
+export RUFF_CACHE_DIR=${XDG_CACHE_HOME:-~/.cache}/ruff
+
+# History
+export SHELL_SESSIONS_DISABLE=1
+export NODE_REPL_HISTORY=${XDG_STATE_HOME:-~/.local/state}/node_repl_history
+export SQLITE_HISTORY=${XDG_STATE_HOME:-~/.local/state}/sqlite_history
+
 # Telemetry
 export DO_NOT_TRACK=1
 export HOMEBREW_NO_ANALYTICS=1
