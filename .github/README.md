@@ -147,6 +147,16 @@ git clone git@github.com:<owner>/<repository>.git ~/.agents/memory
 
 The [`sync-memory` hook](/.agents/hooks/sync-memory.sh) synchronizes the notes at session start and end.
 
+### Agent routines
+
+The instructions of the cloud scheduled tasks are in a private Git repository. Clone it:
+
+```sh
+git clone git@github.com:<owner>/<repository>.git ~/.agents/routines
+```
+
+Each task reads its file from GitHub, so a change takes effect after you push it.
+
 ### Zed
 
 Install the [Zsh extension](/.config/zed/extensions/zsh), which highlights Zsh files without the Bash language server and its ShellCheck warnings. In Zed, run `zed: install dev extension` from the command palette and choose `~/.config/zed/extensions/zsh`.
