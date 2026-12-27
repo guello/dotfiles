@@ -1,27 +1,25 @@
-type Theme = 'default' | 'mono'
+type Theme = 'color' | 'mono'
 type BarStyle = 'solid' | 'dots' | 'braille' | 'gradient' | 'pacman' | 'pacman-trail'
-type EffortStyle = 'default' | 'symbol'
-type ContextStyle = 'inline' | 'bar'
-type ContextWarningStyle = 'default' | 'color' | 'icon' | 'symbol'
-type UsageWarning = 'none' | 'icon' | 'symbol' | 'message'
-type RepoLabel = 'auto' | 'name' | 'path' | 'folder'
+type EffortMode = 'text' | 'symbol' | 'full' | 'off'
+type ContextMode = 'tokens' | 'bar' | 'off'
+type ContextAlert = 'color' | 'symbol' | 'off'
+type GitRepo = 'owner/repo' | 'name' | 'off'
+type BurnRate = 'number' | 'fire' | 'off'
 
 export interface Options {
   theme: Theme
   barStyle: BarStyle
-  effortStyle: EffortStyle
-  contextStyle: ContextStyle
-  contextWarningStyle: ContextWarningStyle
-  contextWarningThreshold?: number
-  usageWarning: UsageWarning
-  repoLabel: RepoLabel
-  gitLinks: boolean
+  effort: EffortMode
+  context: ContextMode
+  contextAlert: ContextAlert
+  contextThreshold?: number
+  gitRepo: GitRepo
+  gitRepoIcon: boolean
+  gitRepoLinks: boolean
+  gitDiff: boolean
   showGit: boolean
-  showEffort: boolean
-  showContext: boolean
   showUsage: boolean
-  showBurnRate: boolean
-  burnRateFire: boolean
+  burnRate: BurnRate
   colors: Palette
   layout: Segment[]
 }
@@ -39,7 +37,6 @@ export interface Window {
 
 export interface Snapshot {
   cwd: string
-  home?: string
   repo?: Repo
   branch?: string
   defaultBranch?: string
@@ -52,7 +49,6 @@ export interface Snapshot {
 }
 
 type Segment =
-  | 'logo'
   | 'repo'
   | 'branch'
   | 'status'
@@ -63,15 +59,11 @@ type Segment =
   | 'seven-day'
   | 'five-hour-burn'
   | 'seven-day-burn'
-  | 'five-hour-warning'
-  | 'seven-day-warning'
   | '/'
 
 const ESC = '\x1b['
 const RESET = '0'
 const DIM = '2'
-const LIMIT_COLOR = '38;2;255;193;7'
-const LIMIT_TEXT = 'usage limit reached'
 const sgr = (code: string) => (code ? `${ESC}${code}m` : '')
 const paint = (code: string, text: string) => (code ? `${sgr(code)}${text}${sgr(RESET)}` : text)
 
@@ -83,7 +75,6 @@ const GLYPH = {
   middleDot: '·',
   pacman: 'ᗧ',
   warn: '⚠︎',
-  warnEmoji: '⚠️',
   github: '',
   gitlab: '',
   bitbucket: '',
@@ -177,22 +168,18 @@ function percentage(value: unknown) {
 }
 
 function layoutOf(options: Omit<Options, 'layout' | 'colors'>): Segment[] {
-  const { showGit, showEffort, showContext, showUsage, showBurnRate } = options
-  const inlineContext = showContext && options.contextStyle === 'inline'
+  const { showGit, showUsage } = options
+  const showEffort = options.effort !== 'off'
+  const showContext = options.context !== 'off'
+  const showBurnRate = options.burnRate !== 'off'
+  const showRepo = showGit && options.gitRepo !== 'off'
+  const inlineContext = options.context === 'tokens'
   const rows: (Segment | false)[][] = [
-    [showGit && 'logo', showGit && 'repo', showGit && 'branch', showGit && 'status'],
+    [showRepo && 'repo', showGit && 'branch', showGit && options.gitDiff && 'status'],
     ['model', showEffort && 'effort', inlineContext && 'context'],
     [showContext && !inlineContext && 'context'],
-    [
-      showUsage && 'five-hour',
-      showUsage && showBurnRate && 'five-hour-burn',
-      showUsage && 'five-hour-warning',
-    ],
-    [
-      showUsage && 'seven-day',
-      showUsage && showBurnRate && 'seven-day-burn',
-      showUsage && 'seven-day-warning',
-    ],
+    [showUsage && 'five-hour', showUsage && showBurnRate && 'five-hour-burn'],
+    [showUsage && 'seven-day', showUsage && showBurnRate && 'seven-day-burn'],
   ]
   return rows.flatMap((row, i) => [
     ...(i ? (['/'] as const) : []),
@@ -202,34 +189,30 @@ function layoutOf(options: Omit<Options, 'layout' | 'colors'>): Segment[] {
 
 export function readOptions(raw: Record<string, unknown> = {}): Options {
   const options = {
-    theme: pick(raw.theme, ['default', 'mono'], 'default'),
+    theme: pick(raw.theme, ['color', 'mono'], 'color'),
     barStyle: pick(
       raw.bar_style,
       ['solid', 'dots', 'braille', 'gradient', 'pacman', 'pacman-trail'],
       'solid'
     ),
-    effortStyle: pick(raw.effort_style, ['default', 'symbol'], 'default'),
-    contextStyle: pick(raw.context_style, ['inline', 'bar'], 'inline'),
-    contextWarningStyle: pick(
-      raw.context_warning_style,
-      ['default', 'color', 'icon', 'symbol'],
-      'default'
-    ),
-    contextWarningThreshold: percentage(raw.context_warning_threshold),
-    usageWarning: pick(raw.usage_warning, ['none', 'icon', 'symbol', 'message'], 'icon'),
-    repoLabel: pick(raw.repo_label, ['auto', 'name', 'path', 'folder'], 'auto'),
-    gitLinks: flag(raw.git_links, true),
+    effort: pick(raw.effort, ['text', 'symbol', 'full', 'off'], 'text'),
+    context: pick(raw.context, ['tokens', 'bar', 'off'], 'tokens'),
+    contextAlert: pick(raw.context_alert, ['color', 'symbol', 'off'], 'color'),
+    contextThreshold: percentage(raw.context_threshold),
+    gitRepo: pick(raw.git_repo, ['owner/repo', 'name', 'off'], 'owner/repo'),
+    gitRepoIcon: flag(raw.git_repo_icon, true),
+    gitRepoLinks: flag(raw.git_repo_links, true),
+    gitDiff: flag(raw.git_diff, true),
     showGit: flag(raw.git, true),
-    showEffort: flag(raw.effort, true),
-    showContext: flag(raw.context, true),
     showUsage: flag(raw.usage, true),
-    showBurnRate: flag(raw.burn_rate, true),
-    burnRateFire: flag(raw.burn_rate_fire, true),
+    burnRate: pick(raw.burn_rate, ['number', 'fire', 'off'], 'number'),
   } satisfies Omit<Options, 'layout' | 'colors'>
   return { ...options, colors: options.theme === 'mono' ? MONO : COLORS, layout: layoutOf(options) }
 }
 
 type HostKind = 'github' | 'gitlab' | 'bitbucket' | ''
+
+const BRANCH_PATH = { github: 'tree', gitlab: '-/tree', bitbucket: 'branch' }
 
 function hostKind(host: string | undefined): HostKind {
   if (!host) return ''
@@ -291,12 +274,6 @@ function burnIndex(window: Window, seconds: number, now: number) {
 
 function isUsedUp(window: Window) {
   return window.pct >= 100
-}
-
-function renderUsageWarning(window: Window | undefined, style: UsageWarning) {
-  if (style === 'none' || !window || !isUsedUp(window)) return ''
-  if (style === 'icon') return ` ${GLYPH.warnEmoji}`
-  return ` ${paint(LIMIT_COLOR, style === 'message' ? `${GLYPH.warn} ${LIMIT_TEXT}` : GLYPH.warn)}`
 }
 
 function ramp(i: number, steps: number, from: Rgb, to: Rgb) {
@@ -390,22 +367,13 @@ interface Context {
 type Render = (context: Context) => string
 
 const SEGMENT_RENDERERS: Record<Exclude<Segment, '/'>, Render> = {
-  logo({ kind, colors }) {
-    if (!kind) return ''
-    return ` ${paint(colors[kind], GLYPH[kind])}`
-  },
-
-  repo({ snapshot, options, colors, repoUrl }) {
-    const { cwd, home, repo } = snapshot
-    let text = ''
-    if (options.repoLabel === 'path')
-      text = home && cwd.startsWith(home) ? `~${cwd.slice(home.length)}` : cwd
-    else if (options.repoLabel === 'folder') text = basename(cwd)
-    else if (options.repoLabel === 'name') text = repo?.name ?? ''
-    else if (repo) text = `${repo.owner}/${repo.name}`
-    text ||= basename(cwd)
+  repo({ snapshot, options, colors, repoUrl, kind }) {
+    const { cwd, repo } = snapshot
+    let text = basename(cwd)
+    if (repo) text = options.gitRepo === 'name' ? repo.name : `${repo.owner}/${repo.name}`
     if (!text) return ''
-    return ` ${paint(colors.repo, hyperlink(repoUrl, text))}`
+    const icon = options.gitRepoIcon && kind ? `${paint(colors[kind], GLYPH[kind])} ` : ''
+    return ` ${hyperlink(repoUrl, icon + paint(colors.repo, text))}`
   },
 
   branch({ snapshot, colors, branchUrl }) {
@@ -434,15 +402,14 @@ const SEGMENT_RENDERERS: Record<Exclude<Segment, '/'>, Render> = {
   effort({ snapshot, options, colors }) {
     const { effort } = snapshot
     if (!effort) return ''
-    if (options.effortStyle === 'symbol') {
-      const glyph = EFFORT_GLYPH[effort] ?? '\u25cf'
+    const glyph = EFFORT_GLYPH[effort] ?? '\u25cf'
+    if (options.effort === 'symbol')
       return ` ${options.theme === 'mono' ? glyph : paint(colors.claude, glyph)}`
-    }
-    if (options.theme === 'mono') return ` ${effort}`
+    const text = options.effort === 'full' ? `${effort} ${glyph}` : effort
+    if (options.theme === 'mono') return ` ${text}`
     if (effort === 'max')
-      return ` ${rampText(effort, [150, 90, 255], [230, 90, 200], [255, 110, 120])}`
-    const color = colors.effort[effort]
-    return ` ${color ? paint(color, effort) : effort}`
+      return ` ${rampText(text, [150, 90, 255], [230, 90, 200], [255, 110, 120])}`
+    return ` ${paint(colors.effort[effort] ?? '', text)}`
   },
 
   context({ snapshot, options, colors }) {
@@ -450,17 +417,14 @@ const SEGMENT_RENDERERS: Record<Exclude<Segment, '/'>, Render> = {
     const size = snapshot.context.window
     let detail = formatTokens(tokens)
     if (size > 0) detail += `/${formatTokens(size)}`
-    const style = options.contextWarningStyle
-    const level = contextLevel(tokens, size, options.contextWarningThreshold)
+    const style = options.contextAlert
+    const level = contextLevel(tokens, size, options.contextThreshold)
     const levelColor = level && CONTEXT_LEVELS[level].color
-    const isTinted = style === 'color' || (style === 'default' && options.theme !== 'mono')
-    const color = (isTinted && levelColor) || colors.context
-    let warning = ''
-    if (levelColor && style === 'icon') warning = ` ${GLYPH.warnEmoji}`
-    else if (levelColor && style === 'symbol') warning = ` ${paint(levelColor, GLYPH.warn)}`
+    const color = (style === 'color' && levelColor) || colors.context
+    const warning = levelColor && style === 'symbol' ? ` ${paint(levelColor, GLYPH.warn)}` : ''
     const pct = snapshot.context.percent ?? 0
     const body =
-      options.contextStyle === 'bar'
+      options.context === 'bar'
         ? usageLine('context', pct, detail, options, colors, color)
         : ` ${paint(color, detail)}`
     return body + warning
@@ -488,12 +452,6 @@ const SEGMENT_RENDERERS: Record<Exclude<Segment, '/'>, Render> = {
         )
       : '',
 
-  'five-hour-warning': ({ snapshot, options }) =>
-    renderUsageWarning(snapshot.fiveHour, options.usageWarning),
-
-  'seven-day-warning': ({ snapshot, options }) =>
-    renderUsageWarning(snapshot.sevenDay, options.usageWarning),
-
   'five-hour-burn': ({ snapshot, options, now }) =>
     snapshot.fiveHour && !isUsedUp(snapshot.fiveHour)
       ? renderBurn(burnIndex(snapshot.fiveHour, FIVE_HOUR_SECONDS, now), options)
@@ -513,7 +471,7 @@ function renderBurn(burn: number | undefined, options: Options) {
   else if (burn > BURN_CRIT) color = '31'
   else if (burn >= BURN_HOT) color = '33'
   let value = `${Math.floor(burn / 100)}.${String(burn % 100).padStart(2, '0')}x`
-  if (burn > 100 && options.burnRateFire) value += GLYPH.flame
+  if (burn > 100 && options.burnRate === 'fire') value += GLYPH.flame
   return ` ${paint(color, value)}`
 }
 
@@ -523,16 +481,13 @@ function basename(path: string) {
 
 function remoteUrls(snapshot: Snapshot, options: Options, kind: HostKind) {
   const { repo, branch } = snapshot
-  if (!options.gitLinks || !repo) return { repoUrl: '', branchUrl: '' }
+  if (!options.gitRepoLinks || options.gitRepo === 'off' || !repo)
+    return { repoUrl: '', branchUrl: '' }
   const repoUrl = `https://${repo.host}/${repo.owner}/${repo.name}`
-  const base = snapshot.defaultBranch || 'main'
-  let branchUrl = ''
-  if (branch && branch !== base) {
-    if (kind === 'github') branchUrl = `${repoUrl}/compare/${base}...${branch}`
-    else if (kind === 'gitlab') branchUrl = `${repoUrl}/-/compare/${base}...${branch}`
-    else if (kind === 'bitbucket') branchUrl = `${repoUrl}/branches/compare/${branch}..${base}`
-  }
-  return { repoUrl, branchUrl }
+  const isDefault = branch === (snapshot.defaultBranch ?? 'main')
+  if (!branch || !kind || isDefault) return { repoUrl, branchUrl: '' }
+  const path = branch.split('/').map(encodeURIComponent).join('/')
+  return { repoUrl, branchUrl: `${repoUrl}/${BRANCH_PATH[kind]}/${path}` }
 }
 
 export function renderStatusline(snapshot: Snapshot, options: Options, now: number) {

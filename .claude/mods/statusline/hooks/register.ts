@@ -18,6 +18,7 @@ const EFFORT_LEVELS = new Set(['low', 'medium', 'high', 'xhigh', 'max'])
 const USED_UP = 100
 const LIMIT_NEAR = 90
 const RESET_DRIFT = 60
+const CONFIG_PREFIX = 'statusline.'
 const LIMIT_NAMES = { fiveHour: /session|5-hour/i, sevenDay: /week/i }
 
 type LimitKey = keyof typeof LIMIT_NAMES
@@ -152,10 +153,9 @@ async function start($: EngineInterface) {
   gitCwd = undefined
   gitRoot = undefined
   locatedAt = 0
-  const [home, model] = await Promise.all([$.env.get('HOME'), $.session.model()])
-  const effort = await readEffort($, model)
+  const effort = await readEffort($, await $.session.model())
   settingEffort = effort
-  snapshot = { ...snapshot, home, effort }
+  snapshot = { ...snapshot, effort }
   await refresh($)
   startPolling($)
 }
@@ -202,10 +202,38 @@ async function modelSwitched($: EngineInterface, model: string) {
   await redraw($)
 }
 
+function isUnused(field: string) {
+  const { showGit, gitRepo, context, contextAlert, showUsage } = options
+  switch (field) {
+    case 'git_repo':
+    case 'git_diff':
+      return !showGit
+    case 'git_repo_icon':
+    case 'git_repo_links':
+      return !showGit || gitRepo === 'off'
+    case 'bar_style':
+      return !showUsage && context !== 'bar'
+    case 'context_alert':
+      return context === 'off'
+    case 'context_threshold':
+      return context === 'off' || contextAlert === 'off'
+    case 'burn_rate':
+      return !showUsage
+    default:
+      return false
+  }
+}
+
 export const register: Register = (on, raw) => {
   options = readOptions(raw)
 
+  on('config.describe', ($, e, next) => {
+    if (!e.key.startsWith(CONFIG_PREFIX)) return next(e)
+    return next({ ...e, isHidden: e.isHidden || isUnused(e.key.slice(CONFIG_PREFIX.length)) })
+  })
+
   on('session.start', async ($, e, next) => {
+    $.ui.invalidate('config.describe')
     await start($).catch(error =>
       $.ui.log(`statusline start failed: ${String(error)}`, { to: 'debug' })
     )

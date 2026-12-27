@@ -1,4 +1,5 @@
 {
+  "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
   "name": "statusline",
   "version": "0.1.0",
   "description": "Status line with git state, model, effort, context and rate-limit usage with burn rate",
@@ -10,99 +11,87 @@
     "theme": {
       "type": "string",
       "title": "Theme",
-      "description": "default draws colors. mono keeps dim and bold only.",
-      "default": "default",
-      "options": ["default", "mono"]
-    },
-    "git": {
-      "type": "boolean",
-      "title": "Show git",
-      "description": "Show the repository, branch and changed files on the first row.",
-      "default": true
-    },
-    "effort": {
-      "type": "boolean",
-      "title": "Show effort",
-      "description": "Show the effort level next to the model.",
-      "default": true
-    },
-    "context": {
-      "type": "boolean",
-      "title": "Show context",
-      "description": "Show the context window usage.",
-      "default": true
-    },
-    "usage": {
-      "type": "boolean",
-      "title": "Show usage",
-      "description": "Show the 5-hour and weekly rate-limit rows.",
-      "default": true
-    },
-    "burn_rate": {
-      "type": "boolean",
-      "title": "Show burn rate",
-      "description": "Show the pace of each rate-limit window after its row. 1.00x uses the window up at its reset.",
-      "default": true
-    },
-    "burn_rate_fire": {
-      "type": "boolean",
-      "title": "Burn rate fire",
-      "description": "Show 🔥 after a burn rate over 1.00x.",
-      "default": true
+      "description": "Colors of the status line. Mono: only bold and dim text, but alerts stay colored.",
+      "default": "color",
+      "options": ["color", "mono"]
     },
     "bar_style": {
       "type": "string",
       "title": "Bar style",
-      "description": "Fill of the usage and context bars. pacman-trail leaves dots behind the pacman head.",
+      "description": "Fill of the context and usage bars. Gradient: looks like solid in the mono theme. Pacman-trail: dots stay behind Pac-Man.",
       "default": "solid",
       "options": ["solid", "dots", "braille", "gradient", "pacman", "pacman-trail"]
     },
-    "effort_style": {
-      "type": "string",
-      "title": "Effort style",
-      "description": "default shows the level as a word. symbol shows the model picker glyph.",
-      "default": "default",
-      "options": ["default", "symbol"]
+    "git": {
+      "type": "boolean",
+      "title": "Git",
+      "description": "Show the repository, branch and changed files on the first row.",
+      "default": true
     },
-    "context_style": {
-      "type": "string",
-      "title": "Context style",
-      "description": "inline shows the token count after the model. bar shows a row with a bar.",
-      "default": "inline",
-      "options": ["inline", "bar"]
+    "git_diff": {
+      "type": "boolean",
+      "title": "Git diff",
+      "description": "Show the number of changed files after the branch: + staged, ~ unstaged, - deleted.",
+      "default": true
     },
-    "context_warning_style": {
+    "git_repo": {
       "type": "string",
-      "title": "Context warning style",
-      "description": "How the context warning shows. default colors the token count, but not in the mono theme. color colors it in every theme. icon adds ⚠️. symbol adds a colored ⚠ in every theme.",
-      "default": "default",
-      "options": ["default", "color", "icon", "symbol"]
+      "title": "Git repo",
+      "description": "How the first row names the repository. Name: name only. Off: hide the name, the icon and the links. Without a remote, it shows the directory name.",
+      "default": "owner/repo",
+      "options": ["owner/repo", "name", "off"]
     },
-    "context_warning_threshold": {
+    "git_repo_icon": {
+      "type": "boolean",
+      "title": "Git repo icon",
+      "description": "Show the logo of GitHub, GitLab or Bitbucket before the repository. Needs a Nerd Font.",
+      "default": true
+    },
+    "git_repo_links": {
+      "type": "boolean",
+      "title": "Git repo links",
+      "description": "Link the icon and the repository to the remote page, and a branch other than the default one to its own page.",
+      "default": true
+    },
+    "effort": {
       "type": "string",
-      "title": "Context warning threshold",
-      "description": "Share of the context window, in percent from 0 to 100, at which the context warning starts. auto starts at 75 percent or 150k tokens, whichever comes first.",
+      "title": "Effort",
+      "description": "Show the effort level next to the model. Text: word only. Symbol: the model picker's glyph only. Full: symbol and word.",
+      "default": "text",
+      "options": ["text", "symbol", "full", "off"]
+    },
+    "context": {
+      "type": "string",
+      "title": "Context",
+      "description": "Show how full the context window is. Tokens: token count after the model. Bar: a separate row with a bar.",
+      "default": "tokens",
+      "options": ["tokens", "bar", "off"]
+    },
+    "context_alert": {
+      "type": "string",
+      "title": "Context alert",
+      "description": "Warn when the context window fills up. Color: color the token count. Symbol: add a colored ⚠. Both work in every theme.",
+      "default": "color",
+      "options": ["color", "symbol", "off"]
+    },
+    "context_threshold": {
+      "type": "string",
+      "title": "Context threshold",
+      "description": "Percent of the context window, from 0 to 100, at which the context alert starts. Auto: 75% or 150k tokens, whichever comes first.",
       "default": "auto"
     },
-    "usage_warning": {
-      "type": "string",
-      "title": "Usage warning",
-      "description": "What follows the row of a used-up rate-limit window. icon shows ⚠️. symbol shows a yellow ⚠ in every theme. message adds \"usage limit reached\" to the symbol.",
-      "default": "icon",
-      "options": ["none", "icon", "symbol", "message"]
-    },
-    "repo_label": {
-      "type": "string",
-      "title": "Repository label",
-      "description": "auto shows owner/name from the remote. name, path and folder show the repository name, the directory with ~, or the directory name.",
-      "default": "auto",
-      "options": ["auto", "name", "path", "folder"]
-    },
-    "git_links": {
+    "usage": {
       "type": "boolean",
-      "title": "Git links",
-      "description": "Link the repository to its remote page and the branch to its compare page.",
+      "title": "Usage",
+      "description": "Show the 5-hour and weekly rate-limit rows.",
       "default": true
+    },
+    "burn_rate": {
+      "type": "string",
+      "title": "Burn rate",
+      "description": "Show how fast each rate-limit window is being used. At 1.00x, it runs out right at its reset. Fire: also add 🔥 above 1.00x.",
+      "default": "number",
+      "options": ["number", "fire", "off"]
     }
   }
 }
