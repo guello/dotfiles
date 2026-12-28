@@ -1,9 +1,10 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "defaultProvider": "openrouter",
-  "defaultModel": "openrouter/auto",
+  "defaultProvider": "router",
+  "defaultModel": "auto",
   "defaultThinkingLevel": "high",
   "enabledModels": [
+    "router/auto",
     "anthropic/claude-fable-5-2",
     "anthropic/claude-opus-5-6",
     "anthropic/claude-sonnet-5-6",
@@ -52,9 +53,5 @@
     "compactionCosts": true,
     "reasoningDrops": true
   },
-  "radiusIntroShown": true,
-  "lastChangelogVersion": "1.12.0",
-  "extensionChangelogVersions": {
-    "{\"source\":\"git:github.com/guello/pi-image-view@v0.5.0-native-clipboard\",\"scope\":\"user\"}": "0.5.0"
-  }
+  "radiusIntroShown": true
 }
