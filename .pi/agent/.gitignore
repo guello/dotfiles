@@ -1,5 +1,4 @@
 /*
-!/agents/
 !/extensions/
 !/lib/
 !/.gitattributes
@@ -11,5 +10,6 @@
 !/package.json
 !/pnpm-lock.yaml
 !/pnpm-workspace.yaml
+!/README.md
 !/settings.json
 !/tsconfig.json

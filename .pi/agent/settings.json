@@ -5,15 +5,15 @@
   "defaultThinkingLevel": "high",
   "enabledModels": [
     "anthropic/claude-fable-5-2",
-    "anthropic/claude-opus-5-5",
-    "anthropic/claude-sonnet-5-5",
+    "anthropic/claude-opus-5-6",
+    "anthropic/claude-sonnet-5-6",
+    "github-copilot/claude-sonnet-5",
     "anthropic/claude-haiku-5-5",
-    "openai/gpt-6.2-astra",
-    "openai/gpt-6.2-sol",
-    "openai/gpt-6-luna",
+    "github-copilot/claude-haiku-5.5",
+    "github-copilot/mai-code-2",
     "openrouter/openrouter/auto",
-    "openrouter/openrouter/free",
-    "openrouter/openrouter/fusion"
+    "openrouter/openrouter/fusion",
+    "openrouter/openrouter/free"
   ],
   "hideThinkingBlock": true,
   "terminal": {
@@ -28,10 +28,10 @@
       "anthropic/claude-fable-5-2": {
         "reserveTokens": 600000
       },
-      "anthropic/claude-opus-5-5": {
+      "anthropic/claude-opus-5-6": {
         "reserveTokens": 600000
       },
-      "anthropic/claude-sonnet-5-5": {
+      "anthropic/claude-sonnet-5-6": {
         "reserveTokens": 600000
       },
       "anthropic/claude-haiku-5-5": {
@@ -52,5 +52,9 @@
     "compactionCosts": true,
     "reasoningDrops": true
   },
-  "radiusIntroShown": true
+  "radiusIntroShown": true,
+  "lastChangelogVersion": "1.12.0",
+  "extensionChangelogVersions": {
+    "{\"source\":\"git:github.com/guello/pi-image-view@v0.5.0-native-clipboard\",\"scope\":\"user\"}": "0.5.0"
+  }
 }

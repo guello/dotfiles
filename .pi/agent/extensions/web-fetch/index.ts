@@ -1,16 +1,12 @@
 import { type ExtensionAPI, truncateHead } from '@earendil-works/pi-coding-agent'
-import { Readability } from '@mozilla/readability'
+import type { Readability } from '@mozilla/readability'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { parseHTML } from 'linkedom'
-import TurndownService from 'turndown'
 import { Type } from 'typebox'
-import { fetchPublic } from './http.ts'
+import { fetchPublic, parseContentType } from './http.ts'
 
 export { fetchPublic, isPublicAddress, parsePublicUrl, readBody } from './http.ts'
-
-const turndown = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced' })
 
 async function extractPDF(buffer: Buffer, url: string, signal?: AbortSignal) {
   const { getDocumentProxy } = await import('unpdf')
@@ -39,7 +35,16 @@ async function extractPDF(buffer: Buffer, url: string, signal?: AbortSignal) {
     const notice = pdf.numPages > count ? '\n\n[Only the first 100 pages were extracted.]' : ''
     return { title, content: pages.join('\n\n') + notice }
   } finally {
-    await pdf.destroy()
+    await pdf.loadingTask.destroy()
+  }
+}
+
+function decode(body: Buffer, charset = 'utf-8') {
+  try {
+    return new TextDecoder(charset).decode(body)
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error
+    return new TextDecoder().decode(body)
   }
 }
 
@@ -219,7 +224,7 @@ function extractRSCContent(html: string) {
     if (!parsed) continue
     visitedRefs.clear()
     const text = extractNode(parsed)
-    if (text.trim().length > 50 && !text.includes('page was not found') && !text.includes('404')) {
+    if (text.trim().length > 50 && !text.includes('page was not found')) {
       contentParts.push({
         order: Number.parseInt(id, 16),
         text: text.trim(),
@@ -247,36 +252,55 @@ function extractRSCContent(html: string) {
   return content.length > 100 ? { title, content } : null
 }
 
-export function extractContent(
+export async function extractContent(
   body: Buffer,
   contentType: string,
   url: string,
   signal?: AbortSignal
 ) {
   signal?.throwIfAborted()
-  if (contentType === 'application/pdf') return extractPDF(body, url, signal)
+  const { type, charset } = parseContentType(contentType)
+  if (type === 'application/pdf') return extractPDF(body, url, signal)
   if (
-    contentType &&
-    !contentType.startsWith('text/') &&
-    !['application/json', 'application/xml', 'application/xhtml+xml'].includes(contentType)
+    type &&
+    !type.startsWith('text/') &&
+    !['application/json', 'application/xml', 'application/xhtml+xml'].includes(type)
   ) {
     throw new Error('Unsupported content type')
   }
-  const text = body.toString('utf8')
+  const text = decode(body, charset)
   if (text.includes('\0')) throw new Error('Binary content is not supported')
-  if (!contentType.includes('html') && !(!contentType && /^\s*<!?html/i.test(text))) {
+  if (!type.includes('html') && !(!type && /^\s*<!?html/i.test(text))) {
     return { title: '', content: text }
   }
+  const [{ parseHTML }, readability, { default: TurndownService }] = await Promise.all([
+    import('linkedom'),
+    import('@mozilla/readability'),
+    import('turndown'),
+  ])
   const { document } = parseHTML(text)
   const title = document.title ?? ''
-  const article = new Readability(document as unknown as Document, {
-    maxElemsToParse: 100000,
-  }).parse()
+  let article: ReturnType<Readability['parse']> = null
+  let failure: unknown
+  try {
+    article = new readability.Readability(document as unknown as Document, {
+      maxElemsToParse: 100000,
+    }).parse()
+  } catch (error) {
+    failure = error
+  }
   if (article?.content)
-    return { title: article.title ?? title, content: turndown.turndown(article.content) }
+    return {
+      title: article.title ?? title,
+      content: new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced' }).turndown(
+        article.content
+      ),
+    }
   const rsc = extractRSCContent(text)
   if (rsc) return rsc
-  throw new Error('No readable content; use the browser workflow for JavaScript-rendered pages')
+  throw new Error('No readable content; use the browser workflow for JavaScript-rendered pages', {
+    cause: failure,
+  })
 }
 
 export default function (pi: ExtensionAPI) {

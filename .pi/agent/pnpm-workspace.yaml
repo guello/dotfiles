@@ -1,3 +1,7 @@
+packages:
+  - extensions/web-fetch
 allowBuilds:
-  "@google/genai": set this to true or false
-  protobufjs: set this to true or false
+  "@google/genai": false
+  protobufjs: false
+overrides:
+  "htmlparser2>domutils": ^4.1.2

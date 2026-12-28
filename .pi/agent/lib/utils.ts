@@ -46,13 +46,7 @@ const jiti = createJiti(import.meta.url, {
       resolve(runtimeDir, '@earendil-works/pi-coding-agent/dist/index.js'),
     ],
     ['@earendil-works/pi-tui', require.resolve('@earendil-works/pi-tui')],
-    [
-      '@mariozechner/pi-coding-agent',
-      resolve(runtimeDir, '@earendil-works/pi-coding-agent/dist/index.js'),
-    ],
-    ['@mariozechner/pi-tui', require.resolve('@earendil-works/pi-tui')],
     ['typebox', require.resolve('typebox')],
-    ['@sinclair/typebox', require.resolve('typebox')],
   ]),
 })
 

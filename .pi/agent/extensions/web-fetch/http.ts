@@ -75,6 +75,19 @@ const lookupPublic: NonNullable<http.RequestOptions['lookup']> = (hostname, opti
   })()
 }
 
+export function parseContentType(header: string) {
+  const [type = '', ...parameters] = header.split(';')
+  const charset = parameters
+    .map(parameter =>
+      parameter
+        .trim()
+        .match(/^charset\s*=\s*"?([^"]+)"?$/i)?.[1]
+        ?.trim()
+    )
+    .find(Boolean)
+  return { type: type.trim().toLowerCase(), charset }
+}
+
 export async function readBody(stream: Readable, limit: number, signal?: AbortSignal) {
   signal?.throwIfAborted()
   const abort = () => stream.destroy(new Error('Fetch cancelled'))
@@ -134,8 +147,17 @@ export async function fetchPublic(input: string, signal: AbortSignal) {
       response.destroy()
       throw new Error('Compressed responses are not supported')
     }
-    const contentType = (response.headers['content-type'] ?? '').split(';')[0].toLowerCase()
-    const pdf = contentType === 'application/pdf' || url.pathname.toLowerCase().endsWith('.pdf')
+    const contentType = response.headers['content-type'] ?? ''
+    const { type } = parseContentType(contentType)
+    const pdf =
+      ['application/pdf', 'application/x-pdf'].includes(type) ||
+      ([
+        '',
+        'application/octet-stream',
+        'binary/octet-stream',
+        'application/force-download',
+      ].includes(type) &&
+        url.pathname.toLowerCase().endsWith('.pdf'))
     const limit = (pdf ? 20 : 5) * 1024 * 1024
     const size = Number(response.headers['content-length'])
     if (Number.isFinite(size) && size > limit) {

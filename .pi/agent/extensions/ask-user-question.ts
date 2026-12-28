@@ -1,6 +1,9 @@
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent'
 import { stripVTControlCharacters } from 'node:util'
 import { Type } from 'typebox'
+import { writtenQuestion } from '../lib/question.ts'
+
+const REMINDER = 'written-question'
 
 interface Answer {
   type: 'text' | 'option' | 'other'
@@ -73,6 +76,29 @@ export default function (pi: ExtensionAPI) {
   })
   pi.on('session_shutdown', () => shutdown.abort())
 
+  pi.on('agent_before_settle', async (event, ctx) => {
+    if (ctx.mode !== 'tui' || event.outcome !== 'completed') return undefined
+    const messages = event.context.contextMessages
+    const last = messages.at(-1)
+    const turn = messages.slice(messages.findLastIndex(message => message.role === 'user') + 1)
+    const reminded = turn.some(
+      message => message.role === 'custom' && message.customType === REMINDER
+    )
+    if (reminded || last?.role !== 'assistant') return undefined
+    const answer = last.content
+      .flatMap(part => (part.type === 'text' ? [part.text] : []))
+      .join('\n')
+    const reason = await writtenQuestion(answer, ctx.cwd, shutdown.signal)
+    if (!reason) return undefined
+    const reminder = {
+      type: 'custom_message' as const,
+      customType: REMINDER,
+      content: reason,
+      display: false,
+    }
+    return { entries: [...event.entries, reminder], continue: true }
+  })
+
   pi.registerTool({
     name: 'ask_user_question',
     label: 'Ask User',
@@ -101,7 +127,7 @@ export default function (pi: ExtensionAPI) {
       if (!question) throw new Error('The question cannot be empty')
       const options = (params.options ?? []).map(option => ({
         label: clean(option.label),
-        value: clean(option.value ?? option.label),
+        value: clean(option.value ?? '') || clean(option.label),
         description: option.description ? clean(option.description) : '',
       }))
       if (options.some(option => !option.label)) throw new Error('Choice labels cannot be empty')
@@ -119,7 +145,7 @@ export default function (pi: ExtensionAPI) {
                 ? JSON.stringify({ question, answers })
                 : status === 'cancelled'
                   ? 'User cancelled the question. Do not infer an answer.'
-                  : 'Question UI requires an interactive Pi terminal session.',
+                  : 'No user can answer in this session. State your assumption and continue, or report the open question.',
           },
         ],
         details: { status, question, mode, answers },

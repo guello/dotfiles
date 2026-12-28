@@ -1,5 +1,5 @@
 {
-  "include": ["**/*.ts", "**/*.mts"],
+  "include": ["extensions/**/*.ts", "lib/*.ts"],
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
@@ -7,9 +7,6 @@
     "module": "preserve",
     "moduleResolution": "bundler",
     "noEmit": true,
-    "paths": {
-      "π/*": ["./*"]
-    },
     "skipLibCheck": true,
     "strict": true,
     "target": "es2023",
