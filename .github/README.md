@@ -13,7 +13,7 @@ Portable, version-controlled macOS setup including tools for Zsh, Homebrew, SSH,
 - **[Runtimes](/.config/zsh/plugins/lts)**: Node.js, Python, and Ruby managed with nodenv, pyenv, and rbenv.
 - **[npm](/.config/npm/package.json)**: a tracked `package.json` for global packages. Each new Node.js version that nodenv installs gets the same packages.
 - **[Git](/.config/git)**: signed commits, `delta` diffs, checks before each push.
-- **[AI agents](/.agents)**: one set of instructions, skills, and hooks for Claude Code, Codex, and Pi.
+- **[AI agents](/.agents)**: one set of instructions, skills, and hooks for Claude Code and Pi.
 - **Editors**: [Zed](/.config/zed) for the GUI and [Neovim](/.config/nvim) for the terminal.
 - **Terminal**: [Rex](/.config/rex) and [lazygit](/.config/lazygit).
 - **[Launch agents](/.config/launchd)**: jobs that macOS starts at login or on a schedule.
@@ -84,7 +84,6 @@ The agent follows [INSTALL.md](INSTALL.md) to compare the repository with your M
 
    ```sh
    curl -fsSL https://claude.ai/install.sh | bash -s latest
-   curl -fsSL https://chatgpt.com/codex/install.sh | sh
    curl -fsSL https://pi.dev/install.sh | sh
    ```
 
@@ -117,15 +116,6 @@ To verify your own signatures, add your key to the trusted keys:
 
 ```sh
 echo "<email> $(cat ~/.ssh/id_ed25519.pub)" >> ~/.config/git/allowed_signers
-```
-
-### Codex
-
-Link the shared settings to the system configuration:
-
-```sh
-sudo mkdir -p /etc/codex
-sudo ln -sfn ~/.codex/settings.toml /etc/codex/config.toml
 ```
 
 ### agent-browser

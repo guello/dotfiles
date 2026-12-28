@@ -2,7 +2,6 @@ local folder_glyphs = {
   [".Trash"] = "󱧴",
   [".agents"] = "󱁽",
   [".claude"] = "󱁿",
-  [".codex"] = "󱁿",
   [".copilot"] = "󱁿",
   [".gnupg"] = "󰢬",
   [".homebrew"] = "󱧺",

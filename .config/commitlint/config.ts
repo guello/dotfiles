@@ -18,7 +18,7 @@ const configScopes = [
 ]
 
 const scopes: Record<string, string[]> = {
-  agents: ['claude', 'codex', 'pi', 'skill'],
+  agents: ['claude', 'pi', 'skill'],
   brew: ['cask', 'mas'],
   chore: [],
   ci: [],

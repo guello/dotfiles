@@ -40,7 +40,6 @@ plugins=(
 )
 
 completions=(
-  codex
   docker
   gh
   glab
