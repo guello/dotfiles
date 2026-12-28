@@ -1,44 +1,38 @@
-# TypeScript
+# TypeScript and React
 
-Language-level rules for all TypeScript files.
+The repository configuration wins where it defines a rule. These lines apply where it is silent.
 
-Follow the repository's existing configuration where it defines a rule. Apply the rules below where that configuration is silent.
-
-## Idioms
-
-- Return early with guard clauses; never `else` or `else if` after a `return`.
-- Use `interface` over `type` for object shapes.
-- Use `for...of` for iteration, `map` for transformation, and `reduce` for accumulation; never `.forEach`.
-- Use kebab-case filenames unless the framework requires another name.
-- Omit redundant type annotations; add them when inference does not express the intended type or contract.
-
-## Functions
+## TypeScript
 
 - At module scope, define named functions with `function` declarations, React components included.
 - Inside a function body, define helpers and handlers as `const` arrows.
-- Write a default export as `export default function`, never as an arrow, and name it when it is a React component.
 - Keep an arrow for a function typed by its variable: `const onSave: Handler = () => {}`.
+- Omit return types unless needed: type predicates, `asserts` signatures, bodiless signatures, and exports whose type `tsc` cannot name.
+- Import across modules through the configured path alias. Import inside a module through a relative path.
 
-## Imports
+## Tests
 
-- Use configured path aliases for imports across modules.
-- Use relative imports within a module or when no suitable alias exists.
-- When every imported name is a type, use `import type { Foo }`.
-- Mark a type inline only in an import that also brings values: `import { type Foo, bar }`.
-- Use ESM unless an existing runtime or `.cts` target requires CommonJS.
+- Prove a change with a run. When a run cannot show it, use a temporary test in the scratch folder.
+- Keep a test only for a silent, costly defect that a type check, a lint rule, or one run cannot catch.
+- A fixed bug gets a permanent test only when it recurred.
+- Keep one case per branch. In the report, name each kept test and the risk that it guards.
 
-## Safety
+## React and Next.js
 
-- End a `switch` over a closed union with a `never` check in `default`, so adding a member fails to compile.
-- For a lookup table that must cover every union member, use `satisfies Record<Union, T>`.
-- Write `catch (error)` without a type: under `strict` it is already `unknown`, so narrow it before use.
-- Never use `catch (e: any)` or an empty catch block.
-- Throw `Error` instances, not strings or other values.
-- Use `async`/`await` only; no `.then()` chains.
-- Use `??` when only `null` and `undefined` should trigger a fallback.
+- Refer to React types through the global `React` namespace, such as `React.ComponentProps<'button'>`. Never import React or its types.
+- Keep fetched data in TanStack Query, SWR, or RSC props. Never copy it into a client store or state.
+- In Next.js, keep only framework-owned files in `app/`. Components and helpers go in the shared layers, also with one consumer.
 
-## Framework docs first
+## Project setup
 
-- Before using a framework or library API, check documentation for the installed version.
-- Prefer bundled docs when present (`node_modules/<pkg>/dist/docs/`), else the `context7` MCP.
-- When a docs finding drives a non-obvious choice, state the version you targeted.
+- For a new project, use pnpm through Corepack.
+- For repository Git hooks, use plain scripts in `.githooks/` with `core.hooksPath` set by `prepare`.
+- Use lefthook only when the pre-commit takes more than 5s or a hook must run only on changed paths.
+- Set each `$schema` to the schema file in `node_modules`, to match the installed version. Use a URL only when no installed package has one.
+- Without a configured formatter, use oxfmt for JS, TS, CSS, and JSON.
+
+## Dependencies
+
+- Before you add a dependency, run `npm view <name> name version time.modified repository.url`.
+- Add a dependency only when its registry repository matches the project that you want. Never add a name from memory.
+- When the release-age gate blocks an install, pin an older version or wait. Never lower `minimumReleaseAge` or add a `minimumReleaseAgeExclude` entry.

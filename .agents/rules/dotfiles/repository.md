@@ -5,20 +5,19 @@ These rules apply only when `$HOME` is the active repository. Treat every file u
 ## Portability
 
 - Every tracked file must work on a fresh machine: use `$HOME`, `~`, `$HOMEBREW_PREFIX`, `$XDG_*`, or a repository-relative path.
-- Never write a user path, hostname, serial, personal email, or other machine identity into a tracked file; identity stays in its ignored owners.
 - The `/opt/homebrew` and `/usr/local` PATH pair is the only approved machine-location exception, because bootstrap runs before `$HOMEBREW_PREFIX` exists.
 - Standard system paths such as `/bin/sh`, `/etc`, `/Users/Shared`, and `/usr/bin/env` are portable; any other exception requires explicit approval.
-- The writing hook and `pre-push` reject committed user paths; the managed-file hook blocks edits through linked or generated routes.
-- Outside `$HOME`, the writing hook also rejects `~`-anchored references to the agent tree or `~/Developer`, so a project file never depends on these dotfiles.
 
 ## Tracking
 
 - `.gitignore` is an allowlist that starts with `/*`; add a matching `!` rule with every new tracked path.
-- For a path in `.claude`, `.codex`, or `.pi/agent`, add the rule to the `.gitignore` of that folder. A root rule has no effect there.
-- Keep the root `/*` line of each of these folders: it hides private files when the folder has no `.gitignore`.
-- Track a machine file with fixed content in place, never generated or linked: `.hushlogin` and `.CFUserTextEncoding`.
-- Plain-text files under `~/Library` follow the same rule: `KeyBindings/DefaultKeyBinding.dict` and the launch agents.
-- Keep VS Code user configuration in `.vscode/user`; `Library/Application Support/Code/User` is a relative symlink to it.
+- For a path in `.claude` or `.pi/agent`, add the rule to the `.gitignore` of that folder. A root rule has no effect there.
+- Never set `core.fsmonitor` in this repository: its daemon watches all of `$HOME` and grows past 2 GB.
+
+## Naming
+
+- When a tool fixes no file name, name its main file `.config/<tool>/config` with a format extension, such as `.config/lazygit/config.yml`.
+- Never give a custom plugin the `zsh-` prefix: `.gitignore` ignores `.config/zsh/plugins/zsh-*/` as third-party clones.
 
 ## Commit convention
 
