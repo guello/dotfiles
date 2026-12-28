@@ -14,7 +14,7 @@ Portable, version-controlled macOS setup including tools for Zsh, Homebrew, SSH,
 - **[npm](/.config/npm/package.json)**: a tracked `package.json` for global packages. Each new Node.js version that nodenv installs gets the same packages.
 - **[Git](/.config/git)**: signed commits, `delta` diffs, checks before each push.
 - **[AI agents](/.agents)**: one set of instructions, skills, and hooks for Claude Code and Pi.
-- **Editors**: [Zed](/.config/zed) for the GUI and [Neovim](/.config/nvim) for the terminal.
+- **Editors**: [Neovim](/.config/nvim), the default, and [Vim](/.config/vim).
 - **Terminal**: [Rex](/.config/rex) and [lazygit](/.config/lazygit).
 - **[Launch agents](/.config/launchd)**: jobs that macOS starts at login or on a schedule.
 
@@ -146,10 +146,6 @@ git clone git@github.com:<owner>/<repository>.git ~/.agents/cloud
 ```
 
 Each scheduled task reads its file from GitHub, so a change takes effect after you push it. Paste the global and project instructions into claude.ai after each change.
-
-### Zed
-
-Install the [Zsh extension](/.config/zed/extensions/zsh), which highlights Zsh files without the Bash language server and its ShellCheck warnings. In Zed, run `zed: install dev extension` from the command palette and choose `~/.config/zed/extensions/zsh`.
 
 ### Hex
 

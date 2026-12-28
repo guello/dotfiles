@@ -30,9 +30,6 @@ yarn-error.log*
 .tmp/
 /tmp/
 
-# Editors
-.zed/
-
 # Agents
 **/.agents/tmp/
 **/.claude/.cc-writes/

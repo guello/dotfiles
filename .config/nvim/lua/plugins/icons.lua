@@ -9,7 +9,6 @@ local folder_glyphs = {
   [".npm"] = "",
   [".ssh"] = "󰢬",
   [".turbo"] = "󱧼",
-  [".zed"] = "󱁿",
   Developer = "󰴉",
   apps = "󱧼",
   assets = "󱧺",

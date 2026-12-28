@@ -31,8 +31,6 @@
 !/.config/terminal-browser/
 !/.config/vim/
 !/.config/vscode/
-!/.config/zed/
-/.config/zed/extensions/*/grammars/
 !/.config/zsh/
 /.config/zsh/plugins/zsh-*/
 !/.config/.bunfig.toml
