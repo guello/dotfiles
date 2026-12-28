@@ -147,15 +147,15 @@ git clone git@github.com:<owner>/<repository>.git ~/.agents/memory
 
 The [`sync-memory` hook](/.agents/hooks/sync-memory.sh) synchronizes the notes at session start and end.
 
-### Agent routines
+### Cloud agents
 
-The instructions of the cloud scheduled tasks are in a private Git repository. Clone it:
+The instructions of the Claude cloud agents (global, projects, and scheduled tasks) are in a private Git repository. Clone it:
 
 ```sh
-git clone git@github.com:<owner>/<repository>.git ~/.agents/routines
+git clone git@github.com:<owner>/<repository>.git ~/.agents/cloud
 ```
 
-Each task reads its file from GitHub, so a change takes effect after you push it.
+Each scheduled task reads its file from GitHub, so a change takes effect after you push it. Paste the global and project instructions into claude.ai after each change.
 
 ### Zed
 

@@ -69,7 +69,7 @@ Before the task, read the file of each row that applies, unless it is already in
 | GitHub issues, pull requests, or projects           | `rules/github.md`                                     |
 | Sentry issues, events, or API                       | `rules/sentry.md`                                     |
 | Vercel                                              | `rules/vercel.md`                                     |
-| Claude cloud scheduled tasks (routines)             | `rules/routines.md`                                   |
+| Claude cloud instructions and scheduled tasks       | `rules/cloud.md`                                      |
 | `$HOME` dotfiles                                    | `rules/dotfiles/repository.md`                        |
 | `$HOME` agent config, loader routes, skills, hooks  | `rules/dotfiles/agent-config.md`                      |
 | `$HOME` shell startup, Git, packages, machine setup | `rules/dotfiles/setup.md`                             |
