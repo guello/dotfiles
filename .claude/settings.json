@@ -40,8 +40,7 @@
       "Bash(gh repo archive:*)",
       "Bash(gh repo delete:*)",
       "Bash(gh repo edit:*)",
-      "Bash(gh secret:*)",
-      "Bash(git push:*)"
+      "Bash(gh secret:*)"
     ],
     "defaultMode": "auto"
   },
