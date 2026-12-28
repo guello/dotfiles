@@ -2,7 +2,7 @@
 #
 # PostToolUse guardrail (Edit|Write|MultiEdit): measure an agentic document
 # right after it is written and report budget breaches back to the agent.
-# Runs count_tokens.py from the sync-agents skill, which infers the file's
+# Runs count_tokens.py from the agent-config skill, which infers the file's
 # role (entrypoint, rule, skill body, reference, spec, agent definition,
 # memory index) and applies the target and cap from context-budgets.md plus
 # the line rules. A cap breach exits 2 so the agent reads the report and
@@ -20,7 +20,7 @@ case ":$PATH:" in
   *) PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" ;;
 esac
 
-script="$HOME/.agents/skills/sync-agents/scripts/count_tokens.py"
+script="$HOME/.agents/skills/agent-config/scripts/count_tokens.py"
 [ -f "$script" ] || exit 0
 command -v python3 >/dev/null 2>&1 || exit 0
 command -v jq >/dev/null 2>&1 || exit 0

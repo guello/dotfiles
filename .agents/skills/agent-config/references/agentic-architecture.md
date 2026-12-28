@@ -1,6 +1,6 @@
 # Agentic architecture review
 
-The rubric for reviewing how a repository's agentic files are designed and organized. Loaded in Phase 2 of sync-agents.
+The rubric for reviewing how a repository's agentic files are designed and organized. Loaded in Phase 0.
 
 ## Contents
 
@@ -10,7 +10,6 @@ The rubric for reviewing how a repository's agentic files are designed and organ
 - [Architecture checks](#architecture-checks): the judgment calls
 - [Instruction style](#instruction-style) and [frontmatter](#frontmatter): line shape and YAML conventions
 - [Signal-density checks](#signal-density-checks): what to cut
-- [Skill provenance](#skill-provenance): third-party sources and pinning
 - [Constraint compliance](#constraint-compliance): budgets and local rules
 
 ## The agents.md standard
@@ -20,7 +19,6 @@ Treat `AGENTS.md` as the portable, tool-neutral source of truth: plain Markdown,
 - When a layout nests, the `AGENTS.md` nearest the edited file applies, so review root and nested files as one hierarchy.
 - When a file claims to override an explicit prompt, flag it; documentation steers and never overrides a direct instruction.
 - When `AGENTS.md` names a build, test, or lint command, verify it still runs, because agents execute the checks a file lists.
-- When the README carries agent-only instructions, flag the misplacement and leave the README itself to the `sync-docs` skill.
 
 ## File taxonomy
 
@@ -31,22 +29,24 @@ Map every agentic file to a role. A file with no clear role is a finding.
 - Root `AGENTS.md` holds context an agent cannot infer from the repository: architecture, conventions, workflow, non-obvious commands, hard constraints.
 - Nested `AGENTS.md` holds only a subproject's deltas; when it largely repeats the root, flag the redundancy.
 - When `CLAUDE.md` or another tool entrypoint forks `AGENTS.md` and does not import it, flag the fat entrypoint.
-- Judge each route against the loader facts in [tool-loaders.md](tool-loaders.md), never against a filename.
+- When a rule file is path-gated, check the scope and the frontmatter validity for every tool that reads it.
+- When one physical rule file is consumed twice by a single tool, flag the duplicate route.
+
+### Claude routes
+
 - When a `CLAUDE.md` at or above an `AGENTS.md` lacks `@AGENTS.md`, flag a broken route: Claude never reads that `AGENTS.md`, nested files included.
 - When a `CLAUDE.md` holds only `@AGENTS.md` and no parent folder holds one, flag a redundant route.
 - When a root `CLAUDE.md` imports `AGENTS.md` and a nested `AGENTS.md` exists outside vendored skills, flag a broken route.
 - To fix it, move the additions to `.claude/rules/`. Delete the `CLAUDE.md` unless a parent folder holds a project `CLAUDE.md`.
-- When a rule file is path-gated, check the scope and the frontmatter validity for every tool that reads it.
-- When one physical rule file is consumed twice by a single tool, flag the duplicate route.
 
 ### Trees and configuration
 
 - `.agents/**` is the canonical home for rules, skills, hooks, and specs. Check that it is organized by kind and that nothing is orphaned.
 - When `.agents/**` holds a plans or specs backlog, check each entry against the repository's completion convention and flag a plan for a shipped feature.
-- When `.mcp.json`, `.codex/config.toml`, or `opencode.json` declares MCP servers, verify every command, arg, path, and env var resolves.
+- When `.mcp.json`, or `.codex/config.toml` declares MCP servers, verify every command, arg, path, and env var resolves.
 - When `AGENTS.md` and the MCP config disagree, flag documented-but-unconfigured and configured-but-undocumented servers.
 - Each `SKILL.md` carries a crisp triggering description and a lean body with detail in references; check the description triggers on the intended use.
-- `.claude/`, `.codex/`, `.opencode/`, and `.pi/` hold native settings, commands, subagents, and hooks. Check that they stay consistent with `AGENTS.md`.
+- `.claude/`, `.codex/`, and `.pi/` hold native settings, commands, subagents, and hooks. Check that they stay consistent with `AGENTS.md`.
 - When a command file outgrows one file, record a migration finding, because new procedures belong in a skill folder.
 - When a config is a symlink, edit and audit the target; when the target resolves outside the scope, treat it as read-only context and flag the crossing.
 
@@ -61,18 +61,21 @@ A convention the repository declares wins over this default. The procedure that 
 - With a nested `AGENTS.md` outside vendored skills, put Claude-only content in `.claude/rules/<rule-name>.md`: a root `CLAUDE.md` stops nested loads.
 - `.agents/` as the tool-neutral canonical tree for rules, skills, hooks, and specs, with hand-authored content tracked by default.
 - `.claude/` as a real directory for Claude-specific files, plus `skills -> ../.agents/skills` once that target exists, and no `hooks` link.
-- The root `.gitignore` lists `/.agents/skills/*/` and the Claude runtime entries `**/.claude/settings.local.json` and `**/.claude/worktrees/`. Don't create `.claude/.gitignore`.
+- The root `.gitignore` lists `/.agents/skills/*/`, `**/.claude/settings.local.json`, and `**/.claude/worktrees/`. Don't create `.claude/.gitignore`.
+- Tool-only assets go in the tool's own tree. Add any other route only after you verify that the tool loads it at project scope.
+
+### Rules and plans
+
 - Rules live in `.agents/rules/`, each routed by one row of the `| Work | Read |` table in `AGENTS.md`, with no `.claude/rules` link.
 - Write each rule as plain Markdown, with its scope in the first line. Add frontmatter only for a tool that the repository uses and that reads `.agents/rules/`.
 - In a workspace, an app keeps its rules in `<app>/.agents/rules/`, routed from `<app>/AGENTS.md` with app-relative paths.
+- Rules of one feature live in `.agents/rules/<feature>/`. Flag rule files that share a name prefix, and fix them with a move and new table rows.
 - Plans go in `.agents/plans/<topic>.md` or `.agents/plans/<topic>/` when a plan needs more than one file.
-- Tool-only assets go in the tool's own tree. Add any other route only after you verify that the tool loads it at project scope.
 
 ### Repair rules
 
-1. Create only what is missing and never overwrite; scaffolding and repair are the same operation.
-2. Track the symlinks themselves so clones keep the wiring.
-3. Flag a layout that works but differs, such as a fat `CLAUDE.md`, a `.claude/rules` link, or a `.claude -> .agents` link. Do not migrate it silently.
+1. Track the symlinks themselves so clones keep the wiring.
+2. Flag a layout that works but differs, such as a fat `CLAUDE.md`, a `.claude/rules` link, or a `.claude -> .agents` link. Do not migrate it silently.
 
 ## Architecture checks
 
@@ -83,11 +86,9 @@ For each check, ask whether the current arrangement is the best one for an agent
 - Grouping and splitting: is related guidance together, is anything long enough to split or fragmented enough to merge, and is the root/nested division clean?
 - Progressive disclosure: are entry files scannable with depth in references kept one level deep, so agents read complete files?
 - Tool fit: is each job done by the right mechanism (skill, command, scoped rule, prose) with valid frontmatter, working includes, and forward-slash paths?
-- Loader graph: for each tool, identify startup, scoped, manual, include, and symlink routes, then flag duplicate physical files and files no route can reach.
-- Skill catalog: measure metadata exposed before selection; flag verbose descriptions, duplicate triggers, disabled or shadowed skills, and lockfile drift.
 - Coverage: is anything an agent needs missing, such as setup, non-obvious build steps, conventions, or the repository's workflow?
 
-When a route is disputed, prefer the loader evidence in [tool-loaders.md](tool-loaders.md) over inference.
+When a route is disputed, run `scripts/loads.py`. Its output wins over the [harness files](harnesses) and over inference.
 
 ## Instruction style
 
@@ -122,8 +123,6 @@ The shape that raises adherence. Apply it to every hand-written agentic file: en
 
 ## Signal-density checks
 
-Every always-on token is paid each session, so scope a rule to where it fires instead of making it global.
-
 The test for keeping a line: would an agent do worse without it?
 
 - When a linter, formatter, type checker, or CI config already enforces a rule, point to the tool instead of restating the rule.
@@ -132,23 +131,13 @@ The test for keeping a line: would an agent do worse without it?
 - When a placeholder section, an unresolved TODO, or an instruction for an unused tool remains, cut it as stale scaffolding.
 - When build or scratch output (`tmp/`, logs, `node_modules/`, `dist/`, `.next/`) sits under `.agents/` or `.claude/`, flag it unless git-ignored.
 
-## Skill provenance
-
-- Record for every third-party skill its source repository, whether the lockfile pins a tag or revision, and the revision reviewed.
-- When a source floats on a default branch, flag it on its own, because the next update pulls whatever that branch holds into files that steer the agent.
-- Pin a third-party skill to a tag or revision where the manager supports it; where it does not, record the reviewed revision in the audit.
-- Read the diff of the installed bodies before accepting an update, and review it as a code change rather than a docs refresh.
-
 ## Constraint compliance
-
-Use [context-budgets.md](context-budgets.md) as the default envelope even when the repository declares no limits; a stricter local budget overrides it.
 
 Report compliance as concrete pass/fail items so the proposal shows what is off and what fixing it costs.
 
-- Measure every audit with `scripts/count_tokens.py`, using the relevant profile or explicit limits.
-- Flag files over budget and files with hard-wrapped prose, then propose a split, a trim, or an unwrap instead of accepting the excess.
+- Propose a split, a trim, or an unwrap for a file over budget or with hard-wrapped prose, instead of accepting the excess.
 - Check the structure and naming the repository prescribes: section order, file naming, folder layout.
-- Name a skill with a gerund or noun phrase, lowercase and hyphenated only, at most 64 characters, with no reserved word.
+- Name a skill like its folder: lowercase letters, digits, and hyphens, at most 64 characters.
 - Write a skill description in third person stating what plus when, at most 1024 characters.
 - Check voice and vocabulary rules: tone, banned words, formatting conventions.
 - Check project-specific conventions such as a thin-`CLAUDE.md` rule, a single-source rule, or a spec-first workflow.

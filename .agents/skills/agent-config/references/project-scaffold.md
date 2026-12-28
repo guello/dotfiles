@@ -4,71 +4,65 @@ The procedure for bootstrapping agentic docs in a repository with little or no a
 
 The target layout lives in [agentic-architecture.md](agentic-architecture.md) under "Standard project wiring"; this file owns the procedure only.
 
-A convention the repository already declares wins over every default here.
-
 ## Ground rules
 
-- Idempotent repair: create only what is missing, never overwrite, and rerunning the scaffold on a finished repository changes nothing.
 - No empty structure: create a directory, symlink, or config file only when a real asset or entry lands in it, and a prescribed `.gitignore` counts.
 - No `.keep` files, no `{}` settings, and no placeholder sections.
 - Repository evidence first: derive every suggestion (commands, rules, hooks, skills) from manifests, configs, and history, never from a canned list.
 - Self-contained output: nothing created references the user's home, dotfiles, agent tree, user-level skills, or this skill's bundled files.
-- Write budgets as numbers and name `/sync-agents --check` as the way to measure them.
-- Interactive runs ask the closed questions below. Non-interactive runs apply the stated defaults, skip everything optional, and report the assumptions.
-- Under `--check`, replace every creation with a precise proposal.
+- Skip a question below only when its evaluation settles the answer.
+- Treat each run as attended, also a background session, unless the prompt or the environment says that nobody can answer.
+- In an unattended run, do each evaluation, create nothing optional, and report each open question with its evidence.
 
 ## Questions
 
-Ask up to three closed questions before creating anything, batched when the tool supports it:
+Work in this order:
 
-1. **Tools** (multi-select): pre-select the supported tools detectable in the repository or its history, else Claude Code, Codex, Pi, and OpenCode.
-2. **Skills** (yes or no; default no): manage project skills with the skills CLI.
-3. **Assets** (multi-select; default none): rules, hooks, commands; selecting one means drafting concrete repository-derived starters.
+1. Do the three evaluations in the table yourself, the skill search included.
+2. State the result of each evaluation in one line. Then ask each question that is not settled, multi-select and in one batch when the tool supports it.
+3. Create files only after the answers, `AGENTS.md` included, and wiring only for accepted drafts.
 
+| Question | Evaluation                                                                                                                               | Settled only when                       |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Tools    | Look for traces of each tool in the repository and its history. With none, find the installed commands, pre-select those tools, and ask. | Traces name the tools.                  |
+| Skills   | Run one search each for the language, framework, test tool, and domain per [skills.md](skills.md). Offer each candidate that fits.       | Each search gave results and none fits. |
+| Assets   | List the rules, hooks, and commands that the repository evidence supports. Offer each by name.                                           | The list is empty.                      |
+
+- An open question stays open when its answer changes no file now. A default or a pre-selection is not an answer.
 - State in the Tools question that `AGENTS.md` is universal and not optional, and that `.agents/` materializes when content lands in it.
-- A non-interactive run applies each pre-selected or default answer as given.
-- Create wiring only for accepted drafts.
+- Facts that move from a README into a rule file make a new asset, so offer that file in the Assets question.
+- An installed command shows what this user runs, not what the repository supports, so it never replaces the Tools question.
+- After a failed search, ask the Skills question and say that the search failed.
 
 ## Actions per selection
 
 ### Always
 
-- Create `AGENTS.md` at the root when it is missing.
+- After the answers, create `AGENTS.md` at the root when it is missing.
 - Populate only sections with real, verified content: one-line project summary, detected commands, structure, non-obvious conventions.
 - Omit a section rather than write a placeholder; in an effectively empty repository, keep the file to the few facts that hold.
-- Agents execute listed commands, so check each detected command runs and document a broken one as a gotcha, not as working.
+- Check that each detected command runs, and document a broken one as a gotcha, not as working.
 - Respect the root budget in [context-budgets.md](context-budgets.md).
+
+### Each selected tool
+
+- Nothing by default: Claude Code, Codex, and Pi read `AGENTS.md` natively.
+- Add a file in the tree of a tool only for real content. Its file in [harnesses](harnesses) must say that the tool loads it.
+- When `.mcp.json`, `.codex/config.toml`, or `.pi/mcp.json` holds a server that another selected tool does not have, ask whether to add it there.
+- Before you offer a server, start its command and send an `initialize` request. Report a server that gives no answer, and do not copy it.
 
 ### Claude Code
 
-- No `CLAUDE.md`: Claude Code 2.1.277 and later reads `AGENTS.md` natively.
 - When a parent folder holds a project `CLAUDE.md`, create a root `CLAUDE.md` with `@AGENTS.md`. The parent file stops the native load.
 - For Claude-only content, follow the `CLAUDE.md` cases in "Standard project wiring" in `agentic-architecture.md`.
-- The root `.gitignore` entries `**/.claude/settings.local.json` and `**/.claude/worktrees/`.
 - `.claude/settings.json` only with real content, like a permission allowlist for the detected commands or a useful hook.
 
-### Codex
-
-- Nothing: Codex reads `AGENTS.md` natively.
-- Add a `.codex/` route only after verifying the tool actually loads it at project scope.
-
-### Pi
-
-- Nothing: Pi reads `AGENTS.md` natively, and `.agents/skills` after the user trusts the project.
-- Add `.pi/` files, such as `.pi/APPEND_SYSTEM.md` or an extension, only for real Pi-only content. They load after the user trusts the project.
-
-### OpenCode
-
-- Nothing: OpenCode reads `AGENTS.md` and `.agents/skills` natively.
-- For real OpenCode-only content, list one file in `instructions` in `opencode.json`. Never add a `CLAUDE.md` for OpenCode, because it never reads one.
-
-### Skills: yes
+### Skills: accepted
 
 - `.agents/skills/` plus the root `.gitignore` entry `/.agents/skills/*/`, so installed skills stay untracked.
 - Track a hand-authored skill with its own `!/.agents/skills/<name>/` line after that entry.
 - `.claude/skills -> ../.agents/skills` when Claude Code is selected.
-- Propose skills from repository evidence, through the `find-skills` skill when available, else `npx skills search`.
-- Install each accepted skill with `npx skills add <owner>/<repo> --skill <name> --yes`.
+- Check each accepted skill, report the verdict, then install the checked commit, all per [skills.md](skills.md). Do not install a skill with a bad verdict.
 - The CLI creates and owns `skills-lock.json`; never hand-create or edit the lockfile.
 - With zero accepted skills there is no lockfile until the first install.
 
@@ -76,8 +70,7 @@ Ask up to three closed questions before creating anything, batched when the tool
 
 - Draft one to three scoped rules from repository evidence: framework conventions, formatter constraints, directory contracts.
 - Route each rule from one row of the `| Work | Read |` table in `AGENTS.md`, trigger first, for example `| Python files | .agents/rules/python.md |`.
-- On acceptance: `.agents/rules/` with the accepted files as plain Markdown, plus their table rows, and no `.claude/rules` link.
-- In a workspace, put the rules of an app in `<app>/.agents/rules/`, routed from `<app>/AGENTS.md` with app-relative paths.
+- On acceptance: `.agents/rules/` with the accepted files, plus their table rows.
 
 ### Assets: hooks
 
@@ -85,29 +78,27 @@ Ask up to three closed questions before creating anything, batched when the tool
 - On acceptance: `.agents/hooks/` with the executable scripts, and no `.claude/hooks` link.
 - Register each script for each selected tool: in `.claude/settings.json` by `"$CLAUDE_PROJECT_DIR"/.agents/hooks/<script>`.
 - Register it in `.codex/hooks.json` only after you verify that Codex loads that file at project scope.
-- Pi and OpenCode run hooks only through a `.pi/extensions/` extension or a `.opencode/plugins/` plugin. Propose one only when the hook justifies that code.
+- Pi runs hooks only through a `.pi/extensions/` extension. Propose one only when the hook justifies that code.
 
 ### Assets: commands
 
 - Draft slash commands wrapping the repository's non-trivial workflows.
-- On acceptance: the accepted files in the commands folder of each selected tool: `.claude/commands/`, `.opencode/commands/`, or `.pi/prompts/`.
+- On acceptance: the accepted files in the commands folder of each selected tool: `.claude/commands/` or `.pi/prompts/`.
 - Commands are tool-specific, so they never live in `.agents/`. For Codex, propose a skill instead.
 
 ## Conflicts
-
-Never migrate a working layout silently:
 
 - A fat `CLAUDE.md` with no `AGENTS.md`: propose to move shared content to `AGENTS.md`, then delete `CLAUDE.md` or keep the import and Claude-only content.
 - A `CLAUDE.md` that holds only `@AGENTS.md`: propose its removal when no parent folder holds a project `CLAUDE.md`.
 - A `.claude/rules -> ../.agents/rules` link: propose an `AGENTS.md` table row for each unrouted rule, then the removal of the link.
 - A `.claude/hooks -> ../.agents/hooks` link: propose to register each hook by its `.agents/hooks` path, then the removal of the link.
-- Leave the files of a proposal untouched until it is accepted, which overrides the Always item. A non-interactive run only reports it.
+- Leave the files of a proposal untouched until it is accepted, which overrides the Always item. An unattended run only reports it.
 - Independent pieces, such as the root `.gitignore` entries, may still be added.
 - A whole-directory `.claude -> .agents` symlink (an older convention): leave it working; flag the difference only when it causes a concrete finding.
 - Existing partial wiring: fill only the gaps the selections imply.
 
 ## After scaffolding
 
-Run the normal Phase 4 verification on everything created: link and symlink resolution, valid JSON and frontmatter, executable bits, and budgets.
+Run the Phase 4 verification on everything created, `loads.py` included, and report each harness that showed the new files.
 
 Confirm with `git check-ignore` that runtime paths are ignored while tracked assets are not.

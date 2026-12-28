@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """Measure agentic documentation against the context budgets.
 
-Counts are estimates for context budgeting, not billing. The script prefers
-tiktoken and falls back to a chars-per-token estimate. Each file gets a role
-inferred from its path and frontmatter, and the role sets a token target and
-cap plus the shared line rules. A cap breach fails the run; --strict also
-fails on a target breach and is the acceptance gate after a rewrite.
+Counts are estimates for context budgeting, not billing. The estimate fits the
+counts that Claude Code reports for Markdown instruction files, with a mean
+error of about 5%. Tokenizers of other models count fewer tokens. Each file gets
+a role inferred from its path and frontmatter, and the role sets a token target
+and cap plus the shared line rules. A file with no role, such as a README or a
+changelog, is for people and has no limit. A cap breach fails the run; --strict also
+fails on a target breach and is the acceptance gate after a rewrite. The size
+caps of the reference and spec roles only report, because a split can harm a
+lookup table or a cohesive specification.
 
 Usage:
     python count_tokens.py FILE [FILE ...]
     python count_tokens.py FILE --role scoped-rule
     python count_tokens.py FILE --strict
-    python count_tokens.py FILE ... --total-target 2500 --total-cap 3500
+    python count_tokens.py FILE ... --total-target 3800 --total-cap 5400
     python count_tokens.py SKILLS_DIR --catalog
     python count_tokens.py FILE --hook
 """
@@ -20,44 +24,46 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 from collections import defaultdict
+from fnmatch import fnmatch
 from pathlib import Path
-from typing import Callable
 
 DOC_GLOBS = ("AGENTS.md", "CLAUDE.md", "*.md", "*.markdown", "*.txt", "*.toml")
+SKIP_DIRS = {"evals", "node_modules"}
 ROLES: dict[str, tuple[int, int]] = {
-    "global": (800, 1200),
-    "root-agents": (1200, 2000),
-    "nested-agents": (500, 1000),
-    "always-rule": (600, 1000),
-    "scoped-rule": (1200, 2000),
-    "reference": (3000, 6000),
-    "skill": (2500, 4000),
-    "definition": (600, 1000),
+    "global": (1700, 1900),
+    "root-agents": (1900, 3100),
+    "nested-agents": (800, 1500),
+    "always-rule": (900, 1500),
+    "scoped-rule": (1900, 3100),
+    "reference": (4600, 9200),
+    "skill": (3800, 5000),
+    "definition": (900, 1500),
     "memory": (500, 800),
-    "spec": (6000, 10000),
+    "spec": (9200, 15000),
 }
+SOFT_CAPS = {"reference", "spec"}
 LINE_LENGTH = (160, 220)
 SENTENCES_PER_ITEM = (2, 3)
 ITEMS_PER_SECTION = (8, 12)
-DESCRIPTION_CHARS = (200, 250)
+DESCRIPTION_CHARS = (120, 200, 250)
 CATALOG_CHARS = (5000, 6500)
 LIST_ITEM = re.compile(r"^\s*([-*+]|\d+\.)\s")
 NON_PROSE = re.compile(r"^\s*(#|\||```|~~~|---\s*$)")
+UNWRAPPABLE = re.compile(r"^\s*[><]")
 SENTENCE_END = re.compile(r"[.!?](?=\s+[A-Z`\"'(]|$)")
 ENTRYPOINTS = {"AGENTS.md", "CLAUDE.md", "APPEND_SYSTEM.md"}
 MARKDOWN_SUFFIXES = {".md", ".mdx", ".markdown"}
-TOOL_TREES = (".claude", ".codex", ".opencode", ".pi")
+TOOL_TREES = (".claude", ".codex", ".pi")
 GENERATED_BLOCK = re.compile(r"<!-- BEGIN:(\S+) -->.*?<!-- END:\1 -->\n?", re.DOTALL)
 
 
 def in_tool_tree(parts: tuple[str, ...]) -> bool:
-    if any(tree in parts for tree in TOOL_TREES):
-        return True
-    return any(a == ".config" and b == "opencode" for a, b in zip(parts, parts[1:]))
+    return any(tree in parts for tree in TOOL_TREES)
 
 
 def read_measured(file: Path) -> str:
@@ -65,6 +71,8 @@ def read_measured(file: Path) -> str:
     which their generator rewrites on every run and this contract never edits.
     """
     return GENERATED_BLOCK.sub("", file.read_text(encoding="utf-8", errors="replace"))
+
+
 HOME = Path.home().resolve()
 
 
@@ -73,8 +81,12 @@ def collect(paths: list[str]) -> list[Path]:
     for raw in paths:
         path = Path(raw)
         if path.is_dir():
+            found: list[Path] = []
+            for root, dirs, names in os.walk(path):
+                dirs[:] = [name for name in dirs if name not in SKIP_DIRS]
+                found.extend(Path(root, name) for name in names)
             for pattern in DOC_GLOBS:
-                files.extend(sorted(path.rglob(pattern)))
+                files.extend(sorted(file for file in found if fnmatch(file.name, pattern)))
         elif path.is_file():
             files.append(path)
         else:
@@ -90,30 +102,11 @@ def collect(paths: list[str]) -> list[Path]:
     return unique
 
 
-def estimate_chars(text: str) -> int:
-    """chars/4 with runs of spaces collapsed, since tokenizers encode a run of
-    padding spaces as one or two tokens rather than one per four characters.
-    """
-    return max(1, round(len(re.sub(r" {2,}", " ", text)) / 4))
-
-
-def make_counter() -> tuple[Callable[[str], int], str]:
-    try:
-        import tiktoken
-    except ImportError:
-        return estimate_chars, "chars/4 estimate"
-
-    for encoding_name in ("o200k_base", "cl100k_base"):
-        try:
-            encoding = tiktoken.get_encoding(encoding_name)
-        except Exception:
-            continue
-        return (
-            lambda text, current=encoding: len(current.encode(text)),
-            f"tiktoken/{encoding_name}",
-        )
-
-    return estimate_chars, "chars/4 estimate"
+def estimate(text: str) -> int:
+    """Letters and runs of one repeated symbol, weighted by a least-squares fit."""
+    letters = len(re.findall(r"[A-Za-z]", text))
+    symbols = len(re.findall(r"([^A-Za-z\s])\1*", text))
+    return max(1, round(0.27 * letters + 1.86 * symbols))
 
 
 def frontmatter(text: str) -> dict[str, str]:
@@ -135,9 +128,7 @@ def frontmatter(text: str) -> dict[str, str]:
         if current_key and line[:1].isspace():
             value = line.strip()
             if value:
-                metadata[current_key] = " ".join(
-                    part for part in (metadata[current_key], value) if part
-                )
+                metadata[current_key] = " ".join(part for part in (metadata[current_key], value) if part)
             continue
         current_key = None
 
@@ -181,7 +172,7 @@ def infer_role(path: Path, metadata: dict[str, str], text: str = "") -> str | No
         return "skill"
     if name in ENTRYPOINTS:
         parent = resolved.parent
-        if parent in {HOME / ".agents", HOME / ".claude", HOME / ".codex", HOME / ".config" / "opencode", HOME / ".pi" / "agent"}:
+        if parent in {HOME / ".agents", HOME / ".claude", HOME / ".codex", HOME / ".pi" / "agent"}:
             return "global"
         top = git_toplevel(resolved)
         if top is None or parent in {top, top / ".claude", top / ".pi"}:
@@ -254,7 +245,7 @@ def wrapped_prose(text: str) -> int:
             in_fence = not in_fence
             prev_prose = False
             continue
-        if in_fence or not stripped or NON_PROSE.match(line):
+        if in_fence or not stripped or NON_PROSE.match(line) or UNWRAPPABLE.match(line):
             prev_prose = False
             continue
         if prev_prose and not LIST_ITEM.match(line):
@@ -263,20 +254,20 @@ def wrapped_prose(text: str) -> int:
     return count
 
 
-def measure(file: Path, count: Callable[[str], int], role_override: str | None) -> dict[str, object]:
+def measure(file: Path, role_override: str | None) -> dict[str, object]:
     text = read_measured(file)
     metadata = frontmatter(text)
     role = role_override or infer_role(file, metadata, text)
-    tokens = count(text)
+    tokens = estimate(text)
     target_hits: list[str] = []
     cap_hits: list[str] = []
     if role:
         target, cap = ROLES[role]
-        if tokens > cap:
+        if tokens > cap and role not in SOFT_CAPS:
             cap_hits.append(f"tokens {tokens}>{cap}")
         elif tokens > target:
-            target_hits.append(f"tokens {tokens}>{target}")
-    if file.suffix in MARKDOWN_SUFFIXES and "\n!`" not in text:
+            target_hits.append(f"tokens {tokens}>{cap if tokens > cap else target}")
+    if role and file.suffix in MARKDOWN_SUFFIXES and "\n!`" not in text:
         line_target, line_cap = line_findings(text)
         if role == "memory":
             line_target.pop("items-per-section", None)
@@ -305,6 +296,8 @@ def catalog_report(files: list[Path]) -> dict[str, object]:
             continue
         text = read_measured(file)
         metadata = frontmatter(text)
+        if metadata.get("disable-model-invocation", "").lower() == "true":
+            continue
         name = metadata.get("name", "")
         description = re.sub(r"\s+", " ", metadata.get("description", "")).strip()
         skills.append(
@@ -312,8 +305,9 @@ def catalog_report(files: list[Path]) -> dict[str, object]:
                 "path": str(file),
                 "name": name,
                 "description_chars": len(description),
-                "over_target": len(description) > DESCRIPTION_CHARS[0],
-                "over_cap": len(description) > DESCRIPTION_CHARS[1],
+                "under_target": len(description) < DESCRIPTION_CHARS[0],
+                "over_target": len(description) > DESCRIPTION_CHARS[1],
+                "over_cap": len(description) > DESCRIPTION_CHARS[2],
             }
         )
         if name:
@@ -353,8 +347,7 @@ def main() -> int:
         print("no files to count", file=sys.stderr)
         return 2
 
-    count, method = make_counter()
-    rows = [measure(file, count, args.role) for file in files]
+    rows = [measure(file, args.role) for file in files]
     total_tokens = sum(int(row["tokens"]) for row in rows)
     total_cap = args.total_cap is not None and total_tokens > args.total_cap
     total_target = args.total_target is not None and total_tokens > args.total_target
@@ -376,7 +369,7 @@ def main() -> int:
         print(
             json.dumps(
                 {
-                    "method": method,
+                    "method": "estimate",
                     "strict": args.strict,
                     "total_tokens": total_tokens,
                     "total_target": args.total_target,
@@ -392,7 +385,7 @@ def main() -> int:
         return 1 if failed else 0
 
     width = max(len(str(row["path"])) for row in rows)
-    print(f"{'FILE'.ljust(width)}  ROLE           TOKENS  LINES  STATUS  ({method})")
+    print(f"{'FILE'.ljust(width)}  ROLE           TOKENS  LINES  STATUS  (estimate)")
     for row in rows:
         status = []
         if row["cap"]:
@@ -414,8 +407,8 @@ def main() -> int:
             f"target={catalog['target']}  cap={catalog['cap']}"
         )
         for skill in catalog["skills"]:
-            if skill["over_target"]:
-                level = "CAP" if skill["over_cap"] else "target"
+            if skill["under_target"] or skill["over_target"]:
+                level = "CAP" if skill["over_cap"] else "under" if skill["under_target"] else "target"
                 print(f"DESCRIPTION {level}  {skill['description_chars']:>4}  {skill['path']}")
         for name, paths in catalog["duplicate_names"].items():
             print(f"DUPLICATE NAME  {name}: {', '.join(paths)}")
@@ -424,4 +417,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        code = main()
+        sys.stdout.flush()
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        code = 1
+    raise SystemExit(code)

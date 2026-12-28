@@ -59,8 +59,8 @@ Applies only in the `$HOME` repository.
 
 ## Instruction style and budgets
 
-- Follow `.agents/skills/sync-agents/references/agentic-architecture.md` for YAML frontmatter and instruction style: one directive per line, trigger first.
-- Write to the targets in `.agents/skills/sync-agents/references/context-budgets.md`; the cap is the failure line.
+- Follow `.agents/skills/agent-config/references/agentic-architecture.md` for YAML frontmatter and instruction style: one directive per line, trigger first.
+- Write to the targets in `.agents/skills/agent-config/references/context-budgets.md`; the cap is the failure line.
 - `guard-context-budgets.sh` measures each persistent agentic write. It skips plans, temporary folders, and files that Git ignores, except Claude memory.
 - Fix a reported breach before the next step.
 
