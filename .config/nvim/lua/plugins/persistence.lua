@@ -19,6 +19,12 @@ return {
           return
         end
         require("persistence").load()
+        Snacks.explorer.open({
+          enter = false,
+          on_show = function(picker)
+            picker:toggle("input", { enable = false })
+          end,
+        })
       end,
     })
   end,

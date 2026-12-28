@@ -17,6 +17,7 @@ vim.g.ai_cmp = false
 vim.opt.numberwidth = 6
 vim.opt.winbar = " "
 vim.opt.report = 9999
+vim.opt.mousescroll = "ver:1,hor:2"
 vim.g.snacks_animate = false
 vim.g.trouble_lualine = false
 

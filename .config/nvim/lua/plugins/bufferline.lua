@@ -1,3 +1,7 @@
+local function has_name_or_text(buf)
+  return vim.api.nvim_buf_get_name(buf) ~= "" or table.concat(vim.api.nvim_buf_get_lines(buf, 0, 2, false), "\n") ~= ""
+end
+
 return {
   "akinsho/bufferline.nvim",
   opts = function(_, opts)
@@ -13,6 +17,7 @@ return {
     end
 
     opts.options.always_show_bufferline = true
+    opts.options.custom_filter = has_name_or_text
     opts.options.indicator = { style = "icon", icon = "▎" }
     opts.options.separator_style = "thin"
     opts.options.tab_size = 16

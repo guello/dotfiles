@@ -36,6 +36,7 @@ local function groups(p)
     LspReferenceRead = { bg = p.word_highlight },
     LspReferenceWrite = { bg = p.word_highlight },
     Comment = { fg = p.comment },
+    Directory = { fg = p.text },
     Function = { fg = p.func },
     ["@function.call"] = { fg = p.func },
     ["@function.method"] = { fg = p.func },
@@ -51,8 +52,14 @@ local function groups(p)
     DiffDelete = { fg = p.whitespace, bg = p.diff_del_line },
     DiffText = { bg = p.diff_add_text },
     DiffChange = { bg = p.diff_add_line },
-    DiffviewDiffChangeAsDelete = { bg = p.diff_del_line },
-    DiffviewDiffTextAsDelete = { bg = p.diff_del_text },
+    MiniIconsClaude = { fg = p.claude_logo },
+    MiniIconsDocs = { fg = p.docs },
+    MiniIconsGit = { fg = p.git_logo },
+    MiniIconsGrey = { fg = p.icon },
+    MiniIconsNpm = { fg = p.npm_logo },
+    ScrollbarTrack = { bg = p.canvas },
+    ScrollbarThumb = { fg = p.indent_active },
+    ScrollbarThumbPressed = { fg = p.muted },
     SnacksIndent = { fg = p.indent_guide },
     SnacksIndentScope = { fg = p.indent_active },
     SnacksIndentChunk = { fg = p.indent_active },
@@ -123,11 +130,12 @@ return {
         vim.api.nvim_create_autocmd("OptionSet", {
           group = group,
           pattern = "background",
-          callback = function()
-            if loaded == palette.colorschemes.light or loaded == palette.colorschemes.dark then
-              vim.schedule(apply)
+          callback = vim.schedule_wrap(function()
+            local ours = loaded == palette.colorschemes.light or loaded == palette.colorschemes.dark
+            if ours and loaded ~= palette.colorschemes[vim.o.background] then
+              apply()
             end
-          end,
+          end),
         })
 
         apply()

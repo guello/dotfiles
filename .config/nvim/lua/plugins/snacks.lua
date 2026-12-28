@@ -41,11 +41,67 @@ local function file_colored_by_git_status(item, picker)
   end
   local chunks = Snacks.picker.format.file(item, picker)
   for _, chunk in ipairs(chunks) do
+    if item.type == "link" and vim.startswith(chunk[2] or "", "MiniIcons") then
+      chunk[2] = "MiniIconsPurple"
+    end
     if chunk[2] == "SnacksPickerTree" then
       chunk[1] = chunk[1]:gsub("  ", " ")
     end
   end
   return chunks
+end
+
+local mode_names =
+  { v = "visual", x = "visual", s = "select", o = "operator", i = "insert", c = "command", t = "terminal" }
+
+local noise = { "^:help ", "^which_key_ignore$", " action for ", "^MiniPairs " }
+
+local function is_noise(desc)
+  return desc == "" or vim.iter(noise):any(function(pattern)
+    return desc:find(pattern) ~= nil
+  end)
+end
+
+local function spell_key(key)
+  local name = key:match("^<(.+)>$")
+  if not name then
+    return key
+  end
+  return (name:gsub("^C%-", "Ctrl-"):gsub("M%-", "Alt-"):gsub("S%-", "Shift-"))
+end
+
+local function described_once(item, ctx)
+  local map = item.item
+  local desc = map.desc or ""
+  local id = map.lhs .. "\0" .. desc
+  ctx.meta.seen = ctx.meta.seen or {}
+  if is_noise(desc) or ctx.meta.seen[id] then
+    return false
+  end
+  ctx.meta.seen[id] = true
+  local lhs = Snacks.util.normkey(map.lhs)
+  item.shortcut = table.concat(vim.tbl_map(spell_key, require("which-key.util").keys(lhs)), " ")
+  item.text = table.concat({ item.shortcut, lhs, desc }, " ")
+end
+
+local function shortcut_and_description(item)
+  local map = item.item
+  local align = Snacks.picker.util.align
+  local icon, icon_hl = require("which-key.icons").get({ keymap = map, desc = map.desc })
+  return {
+    { align(icon or "", 3), icon_hl },
+    { align(item.shortcut, 20), "SnacksPickerKeymapLhs" },
+    { " " },
+    { map.desc },
+    { "  " },
+    { mode_names[map.mode] or "", "SnacksPickerComment" },
+  }
+end
+
+local open_and_stay = { { "confirm", "focus_list" } }
+
+local function is_active_project(item)
+  return not item.file:find("/.archive/", 1, true)
 end
 
 return {
@@ -57,6 +113,7 @@ return {
         { section = "startup" },
       },
     },
+    lazygit = { win = { width = 0, height = 0 } },
     notifier = { top_down = false },
     picker = {
       icons = {
@@ -74,7 +131,7 @@ return {
         explorer = {
           hidden = true,
           ignored = true,
-          exclude = { ".DS_Store", ".localized" },
+          exclude = { ".DS_Store", ".localized", ".*_history" },
           format = file_colored_by_git_status,
           formatters = { file = { git_status_hl = false } },
           icons = { tree = { vertical = "│", middle = "│", last = "│" } },
@@ -86,7 +143,12 @@ return {
           },
           win = {
             list = {
-              keys = { ["<C-\\>"] = "explorer_close_all" },
+              keys = {
+                ["<C-\\>"] = "explorer_close_all",
+                ["<CR>"] = open_and_stay,
+                ["<2-LeftMouse>"] = open_and_stay,
+                l = open_and_stay,
+              },
             },
           },
         },
@@ -94,7 +156,20 @@ return {
         buffers = quick_open,
         recent = quick_open,
         smart = quick_open,
-        projects = quick_open,
+        projects = {
+          layout = quick_open.layout,
+          dev = { "~/Developer" },
+          max_depth = 4,
+          patterns = { ".git" },
+          transform = is_active_project,
+        },
+        keymaps = {
+          layout = quick_open.layout,
+          format = shortcut_and_description,
+          transform = described_once,
+          matcher = { sort_empty = true },
+          sort = { fields = { "score:desc", "shortcut" } },
+        },
       },
     },
   },
