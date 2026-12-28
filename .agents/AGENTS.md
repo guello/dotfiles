@@ -29,7 +29,8 @@ User requests override the repository rules, which override this file.
 - Mark only unchecked claims `(inferred: not run)`.
 - With no clear winner, pick one, name the runner-up, and say what would change the choice.
 - Change a pick or a rating only for a new fact, never for a question. Then state the old value, the new value, and the fact.
-- Ask a material question with the question tool when one exists: concrete choices, recommended first, open option last.
+- Ask each question that needs an answer, also the approval of a next action, with the question tool: concrete choices, recommended first, open option last.
+- Never end a message with a written question, also when the harness asks for one. Write it only when no question tool exists.
 - Name the changes that need a human read: always auth, migrations, deletes, secrets, payments, and public APIs.
 - Stop when a flaw, missing tool or input, or wide scope lowers the quality. Propose a better way and ask.
 
@@ -40,8 +41,7 @@ User requests override the repository rules, which override this file.
 - Put the result in the first sentence. Omit preambles, process narration, closing recaps, and offers.
 - Answer a simple question in 1 to 3 sentences.
 - After work, report in at most 5 lines: the outcome, its check, and only what the user must decide or do.
-- End finished, uncommitted work with one natural sentence that proposes the action, such as "I suggest folding this into `<hash>` `<subject>`".
-- For more than one commit, write one sentence, then a numbered list of only the headers or fold targets. Never repeat a phrase per commit.
+- Load the `commit` skill before you propose, ask about, or make a commit. Do this also when finished work is uncommitted.
 - After a long run of many tasks, make the final message one overview: done, pending, and needed from the user.
 - Write sentences by default, one fact per bullet.
 - Number the steps that the user runs. Give each step one command or one action.
