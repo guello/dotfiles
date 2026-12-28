@@ -5,6 +5,7 @@
 ## Delegation
 
 - Choose the subagents, model, and effort per part: best result, lowest cost.
+- Before you start a subagent, load the `claude-pi` skill. Independent side work with a result that you can check goes to Pi, which you start yourself with `claude-pi`. A part that needs this context or Claude's judgment goes to a native subagent.
 - Never pick a Fable-class model for a workflow or orchestration stage. Use one there only when the user names it.
 - When a Fable-class review is necessary, run it after the workflow as a standalone subagent, and ask the user first.
 - Ask also before a review in a fork when the session runs on a Fable-class model, because a fork keeps that model.
