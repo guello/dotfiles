@@ -1,0 +1,19 @@
+local dir check=-C
+
+[[ -e $ZSH_COMPDUMP ]] || check=
+for dir in $fpath; do
+  [[ $dir -nt $ZSH_COMPDUMP ]] && check=
+done
+
+__compinit_system() {
+  local -a fpath=(${fpath:#$ZSH_CUSTOM/functions})
+  unfunction compinit
+  autoload -RUz compinit
+}
+
+__compinit_system
+compinit $check "$@"
+[[ -n $check ]] || command touch -c $ZSH_COMPDUMP
+
+__compinit_system
+unfunction __compinit_system

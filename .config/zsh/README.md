@@ -32,6 +32,7 @@ Set `ZSH_THEME` in `.zshrc` to one of these names:
 
 ## Functions
 
+- `compinit`: replaces the Zsh function at startup. It skips the audit of the completion folders when none of them changed.
 - `lss [<folder>...]`: shows the size of each subfolder, largest first.
 - `mkdircd <folder>`: creates a folder and goes to it.
 - `rmm <name>...`: deletes each folder with that name below the current folder, such as `rmm node_modules`.
