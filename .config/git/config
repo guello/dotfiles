@@ -28,6 +28,9 @@
   parallel = true
 [hook "pre-push"]
   jobs = 3
+[hook "check-comments"]
+  event = prepare-commit-msg
+  command = ~/.config/git/hooks/check-comments
 
 [commit]
   gpgsign = true

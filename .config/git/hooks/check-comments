@@ -1,0 +1,18 @@
+#!/bin/sh
+
+set -eu
+
+[ -n "${AI_AGENT:-}${CLAUDECODE:-}" ] || exit 0
+
+guard="$HOME/.agents/hooks/check-writing.sh"
+[ -x "$guard" ] || exit 0
+
+[ -n "$(git remote)" ] || exit 0
+
+dir="$(git rev-parse --git-dir)"
+for state in rebase-merge rebase-apply CHERRY_PICK_HEAD MERGE_HEAD REVERT_HEAD SQUASH_MSG; do
+  [ ! -e "$dir/$state" ] || exit 0
+done
+! grep -q '^This reverts commit ' "$1" || exit 0
+
+"$guard" --staged

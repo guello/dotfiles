@@ -12,6 +12,7 @@ The settings sign each commit and tag with a SSH key, see [set up the key](/.git
 | [`pre-push`](hooks/pre-push)                 | This repository  | Push with script errors, unformatted files, user paths, or secrets     |
 | [`check-autosquash`](hooks/check-autosquash) | All repositories | Push with `fixup!`, `squash!`, or `amend!` commits                     |
 | [`check-workflows`](hooks/check-workflows)   | All repositories | Push with GitHub workflows reported by `actionlint` or `zizmor`        |
+| [`check-comments`](hooks/check-comments)     | All repositories | Agent commit with code comments that the file does not already use     |
 | [`audit-lockfile`](hooks/audit-lockfile)     | Selected folders | Push that adds known vulnerabilities to `pnpm-lock.yaml`               |
 
 To enable the hooks:

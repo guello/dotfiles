@@ -42,6 +42,7 @@ Applies only in the `$HOME` repository.
 - `.agents/hooks` holds agent, not Git, hooks; register each script by its `$HOME/.agents/hooks` path.
 - Register shared hooks in `.claude/settings.json`.
 - Pi and OpenCode have no shell-hook registry. A shared hook runs there only through a Pi extension or an OpenCode plugin.
+- To let agents commit code comments in a repository, set `agents.comments` to `true` in its Git config.
 - Treat write guards as best effort; a `Bash` redirect reaches disk unchecked.
 
 ## Memory and statuslines
