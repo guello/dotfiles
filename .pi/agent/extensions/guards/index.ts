@@ -6,6 +6,7 @@ import type {
 import { blockReason, HOOKS_DIR, reportAfter, type Payload } from '../../lib/guards.ts'
 import {
   askMatches,
+  closedPermissions,
   denyReason,
   describeMatches,
   loadPermissions,
@@ -71,8 +72,8 @@ async function checkPermissions(
 ) {
   const record = input as Record<string, unknown>
   if (toolName === 'read' || toolName === 'grep') {
-    const path = text(record.path) ?? text(record.file_path)
-    const reason = path && denyReason(permissions.deny, resolvePath(path, ctx.cwd))
+    const path = text(record.path) ?? text(record.file_path) ?? '.'
+    const reason = denyReason(permissions.deny, resolvePath(path, ctx.cwd))
     return reason ? { block: true, reason } : undefined
   }
   if (toolName !== 'bash' || typeof record.command !== 'string') return undefined
@@ -88,7 +89,12 @@ async function checkPermissions(
     }
   const approved = await ctx.ui.confirm(
     `Allow ${matches.map(match => match.command).join(', ')}?`,
-    matches.map(match => `${match.command}\n  matches ${match.pattern}`).join('\n'),
+    matches
+      .map(
+        ({ command, pattern, file }) =>
+          `${command}\n  matches ${pattern}${file ? ` in ${file}` : ''}`
+      )
+      .join('\n'),
     { signal: ctx.signal }
   )
   if (approved) return undefined
@@ -96,12 +102,12 @@ async function checkPermissions(
 }
 
 export default function (pi: ExtensionAPI, hooks = HOOKS_DIR, settings = PERMISSIONS_FILE) {
-  let permissions: Permissions = { ask: [], deny: [], issues: [] }
+  let permissions = closedPermissions('the permissions are not loaded')
 
   pi.on('session_start', async (_event, ctx) => {
     permissions = await loadPermissions(settings)
     if (permissions.issues.length === 0) return
-    const message = `Pi guards skipped these permission entries: ${permissions.issues.join(', ')}`
+    const message = `Pi guards found permission problems: ${permissions.issues.join(', ')}`
     if (ctx.hasUI) ctx.ui.notify(message, 'warning')
     else console.warn(message)
   })
