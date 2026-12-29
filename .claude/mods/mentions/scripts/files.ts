@@ -7,7 +7,16 @@ const MAX_FILES = 15
 const SKIPPED = 'node_modules'
 
 function gitFiles() {
-  const argv = ['ls-files', '-z', '--cached', '--others', '--exclude-standard', ':/']
+  const argv = [
+    '-c',
+    'core.fsmonitor=false',
+    'ls-files',
+    '-z',
+    '--cached',
+    '--others',
+    '--exclude-standard',
+    ':/',
+  ]
   const output = execFileSync('git', argv, {
     encoding: 'utf8',
     maxBuffer: MAX_BUFFER,
