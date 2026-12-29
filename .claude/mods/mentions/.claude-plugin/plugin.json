@@ -1,0 +1,19 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "mentions",
+  "version": "0.0.1",
+  "description": "Mention sessions, artifacts, and items of your own folders in a prompt",
+  "author": {
+    "name": "Gabriele Canepa"
+  },
+  "license": "MIT",
+  "userConfig": {
+    "format": {
+      "type": "string",
+      "options": ["full", "short"],
+      "default": "full",
+      "title": "Format",
+      "description": "full writes @session:, and short writes @s:."
+    }
+  }
+}

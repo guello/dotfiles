@@ -1,5 +1,9 @@
 {
   "$schema": "https://schemastore.org/claude-code-settings.json",
+  "fileSuggestion": {
+    "type": "command",
+    "command": "cd ~ && node ~/.claude/mods/mentions/scripts/suggest.ts"
+  },
   "cleanupPeriodDays": 180,
   "syncClaudeAiSkills": false,
   "env": {
@@ -225,6 +229,12 @@
   "fastModePerSessionOptIn": true,
   "askUserQuestionTimeout": "never",
   "pluginConfigs": {
+    "mentions@inline": {
+      "options": {
+        "note:n": "~/Documents/Notes/**",
+        "format": "short"
+      }
+    },
     "statusline@inline": {
       "options": {
         "theme": "mono"
