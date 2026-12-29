@@ -95,7 +95,7 @@ elif [ "$prose" = 1 ]; then
   [ "$(git -C "$top" config --type=bool --get agents.ste 2>/dev/null)" = true ] || prose=0
 fi
 [ "$prose$paths$refs$notes" = 0000 ] && exit 0
-git -C "$top" check-ignore -q -- "$abs" 2>/dev/null && exit 0
+git -C "$top" -c core.fsmonitor=false check-ignore -q -- "$abs" 2>/dev/null && exit 0
 
 printf '%s' "$input" | check file "$abs" "$top" "$refs" "$prose" "$notes"
 exit "$?"

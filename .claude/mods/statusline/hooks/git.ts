@@ -16,6 +16,8 @@ export const DEFAULT_BRANCH = [
 export const STATUS = [
   'git',
   '--no-optional-locks',
+  '-c',
+  'core.fsmonitor=false',
   'status',
   '--porcelain=v2',
   '--branch',
