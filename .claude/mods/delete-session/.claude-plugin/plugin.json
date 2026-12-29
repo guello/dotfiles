@@ -1,0 +1,10 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "delete-session",
+  "version": "0.0.1",
+  "description": "Delete a Claude Code session and its local data by ID or name",
+  "author": {
+    "name": "Gabriele Canepa"
+  },
+  "license": "MIT"
+}
