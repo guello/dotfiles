@@ -20,7 +20,7 @@ _launchd_loaded() {
 
 _launchd_unload() {
   if _launchd_loaded $1; then
-    command launchctl bootout gui/$UID/$1 2>/dev/null || {
+    command launchctl bootout --wait gui/$UID/$1 2>/dev/null || {
       _launchd_error "failed to unload $1"
       return 1
     }
