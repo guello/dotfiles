@@ -1,0 +1,10 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "attach",
+  "version": "0.0.1",
+  "description": "Move a session started from the phone or web to the background",
+  "author": {
+    "name": "Gabriele Canepa"
+  },
+  "license": "MIT"
+}
