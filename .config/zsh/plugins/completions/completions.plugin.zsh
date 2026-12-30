@@ -1,4 +1,8 @@
-typeset -g _completions_dir=${XDG_CACHE_HOME:-~/.cache}/zsh/completions
+__completions_set_dir() {
+  typeset -g _completions_dir=${XDG_CACHE_HOME:-~/.cache}/zsh/completions
+}
+
+__completions_set_dir
 (( ${fpath[(Ie)$_completions_dir]} )) || fpath=($_completions_dir $fpath)
 
 __completions_load() {
@@ -16,6 +20,7 @@ __completions_load() {
 
 completions() {
   emulate -L zsh
+  __completions_set_dir
 
   local -a clis=("$@")
   local cli comp

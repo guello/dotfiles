@@ -1,6 +1,4 @@
-: ${NPM_GLOBAL_DIR:=${XDG_CONFIG_HOME:-~/.config}/npm}
-
-typeset -g _npm_global_dir=${0:A:h}
+functions[__npm_global_format]="command node ${(q)${0:A:h}}/dump.js"
 
 __npm_global_deps() {
   emulate -L zsh
@@ -15,7 +13,7 @@ __npm_global_dump() {
   setopt pipefail
   local json tmp
   json=$(command npm list --global --depth=0 --json 2>/dev/null \
-    | command node $_npm_global_dir/dump.js 2>/dev/null) || return 1
+    | __npm_global_format 2>/dev/null) || return 1
   mkdir -p $NPM_GLOBAL_DIR || return 1
   tmp=$(mktemp $NPM_GLOBAL_DIR/package.json.XXXXXX) || return 1
   print -r -- "$json" > $tmp && command mv -f $tmp $NPM_GLOBAL_DIR/package.json && return 0
@@ -127,6 +125,7 @@ __npm_global_reject() {
 
 npm() {
   emulate -L zsh
+  : ${NPM_GLOBAL_DIR:=${XDG_CONFIG_HOME:-~/.config}/npm}
 
   if [[ $1 == global ]]; then
     shift

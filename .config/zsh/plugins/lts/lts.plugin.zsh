@@ -1,4 +1,6 @@
-typeset -ga _lts_langs=(node ruby python)
+__lts_load_langs() {
+  typeset -ga _lts_langs=(node ruby python)
+}
 
 __lts_print_help() {
   emulate -L zsh
@@ -339,6 +341,7 @@ __lts_query() {
 
 lts() {
   emulate -L zsh
+  __lts_load_langs
 
   case $1 in
     install|i)
