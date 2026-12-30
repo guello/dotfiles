@@ -4,7 +4,7 @@ This file wins over the `frontend-design` skill.
 
 ## Direction
 
-- When a request asks for more than 3 design variants, propose 3 built in the code and ask. The `/prototype` skill is exempt.
+- When a request asks for more than 3 design variants, propose 3 built in the code and ask.
 
 ## Type
 
