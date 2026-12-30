@@ -36,8 +36,7 @@ User requests override the repository rules, which override this file.
 
 ## Output
 
-- Write answers in Simplified Technical English (STE), per the `simplified-technical-english` skill.
-- Write docs and commit, PR, issue, and review text in STE too, unless the repository specifies or uses a different format.
+- In `$HOME` and each repository with the Git setting `agents.ste`, write docs and Git and GitHub text in STE. Follow the `simplified-technical-english` skill.
 - Put the result in the first sentence. Omit preambles, process narration, closing recaps, and offers.
 - Answer a simple question in 1 to 3 sentences.
 - After work, report in at most 5 lines: the outcome, its check, and only what the user must decide or do.
