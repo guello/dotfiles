@@ -33,6 +33,7 @@ Set `ZSH_THEME` in `.zshrc` to one of these names:
 
 ## Functions
 
+- `ask [-c] [-r] <question>`: sends one question to a model through Pi and shows the answer with commands in color. Put the question in quotes. `-c` or `--continue` continues the last conversation, and `-r` or `--raw` shows the raw answer.
 - `compinit`: replaces the Zsh function at startup. It skips the audit of the completion folders when none of them changed.
 - `lss [<folder>...]`: shows the size of each subfolder, largest first.
 - `mkdircd <folder>`: creates a folder and goes to it.

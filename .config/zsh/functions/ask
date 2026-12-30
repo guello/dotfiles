@@ -1,0 +1,28 @@
+emulate -L zsh
+setopt pipefail
+local session=${XDG_STATE_HOME:-~/.local/state}/ask/last.jsonl
+local -a help continue_last raw
+local -a options=(h=help -help=help c=continue_last -continue=continue_last r=raw -raw=raw)
+local usage='usage: ask [-c|--continue] [-r|--raw] <question>' error
+if ! error=$(zparseopts -F -- $options 2>&1); then
+  print -ru2 -- "ask: unknown option: ${error##*: }"
+  print -ru2 -- $usage
+  return 1
+fi
+zparseopts -D -- $options
+if (( $#help )); then
+  print -r -- $usage
+  return
+fi
+if [[ $* != *[^[:space:]]* ]]; then
+  print -ru2 -- $usage
+  return 1
+fi
+command mkdir -p "${session:h}" || return
+(( $#continue_last )) || command rm -f "$session"
+local system='Answer in at most 5 short lines of plain text. Put keys, commands, and paths in backticks, and use no other markdown and no code fences. Start list items with "- ". Give the result first, with no preamble. The user is on macOS with zsh and Neovim.'
+local -a output=(command cat)
+[[ -t 1 ]] && (( ! $#raw )) && output=(command sed -E $'s/`([^`]+)`/\e[34m\\1\e[39m/g')
+print -r -- "$*" | pi -p --session "$session" --no-tools --no-extensions --no-mcp --no-skills --no-context-files \
+  --thinking off --model github-copilot/claude-sonnet-5.6 \
+  --system-prompt "$system" | "${output[@]}"
