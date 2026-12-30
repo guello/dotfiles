@@ -1,4 +1,4 @@
-# Claude Code delete-session
+# Claude Code Delete
 
 Claude Code mod that deletes one session and its local data, found by ID or name.
 

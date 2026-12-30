@@ -44,7 +44,7 @@ const AGES: [string, number][] = [
   ['minute', 60],
 ]
 const RESULT_GUTTER = '  ⎿ \u00a0'
-const OUTPUT_PREFIX = /^delete-session:/
+const OUTPUT_PREFIX = /^delete:/
 const SEARCH_TIMEOUT_MS = 120_000
 const DELETE_TIMEOUT_MS = 240_000
 const COMMAND_ARGS = /^\/delete\s+/
@@ -851,7 +851,7 @@ async function appendResult($: EngineInterface, text: string) {
     await $.session.append({
       message: {
         type: 'system',
-        name: 'delete-session.result',
+        name: 'delete.result',
         content: [{ type: 'text', text }],
         data: { text },
       },
@@ -1009,7 +1009,7 @@ export const register: Register = on => {
     return !hasModifier && pressRecent($, e.key, '/' + COMMAND + ' ') ? {} : next(e)
   })
 
-  on('ui.render', { plugin: 'delete-session', component: 'result' }, ($, e, next) => {
+  on('ui.render', { plugin: 'delete', component: 'result' }, ($, e, next) => {
     const data = e.props.data as { text?: unknown } | undefined
     if (typeof data?.text !== 'string') return next(e)
     const { Box, Text } = $.ui.resolve(e)
