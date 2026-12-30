@@ -52,6 +52,8 @@ brew "git-delta"
 brew "glab"
 # Open source programming language to build simple/reliable/efficient software
 brew "go"
+# Tools and libraries to manipulate images in select formats
+brew "imagemagick"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
 # Network authentication protocol
