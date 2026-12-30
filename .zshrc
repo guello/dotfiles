@@ -31,6 +31,7 @@ plugins=(
   launchd
   lts
   mole
+  name-check
   npm-global
   plugin
   quarantine

@@ -1,0 +1,11 @@
+#compdef name-check
+
+_name-check() {
+  _arguments \
+    '--more[also check PyPI, crates.io, Docker Hub, Homebrew, JSR, and Bluesky]' \
+    '--domains[also check domains]::TLDs, separated by commas:_values -s , TLD ai app co com dev io net org run sh tools' \
+    '(- *)'{-h,--help}'[show the help]' \
+    '*:name: '
+}
+
+_name-check "$@"
