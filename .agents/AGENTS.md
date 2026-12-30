@@ -52,6 +52,8 @@ User requests override the repository rules, which override this file.
 - Scratch goes in the session scratch folder, else in `$TMPDIR`, never in a repository.
 - Only a file that must stay as a reference goes in the `.agents/tmp/` of the repository, with a `.gitignore` that holds `*`.
 - Runtimes come only from the `nodenv`, `pyenv`, and `rbenv` shims.
+- Before you pick a CLI, check the global tools in `~/.config/npm/package.json` and Homebrew.
+- When a tool names its successor, tell the user.
 - The editors are Neovim, the default, and Vim.
 
 ## Routing
