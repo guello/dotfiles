@@ -107,7 +107,7 @@ PATH = re.compile(r"^(?:\.{1,2}/)?(?:[\w.@-]+/)*[\w.-]+\.(?:md|mdc|sh|py|js|mjs|
 EXAMPLE = re.compile(
     r"\b(?:example|such as|e\.g\.|never|not|delete|remove|missing|rename|instead of|create)\b", re.IGNORECASE
 )
-RUN = re.compile(r"(?<![\w/.-])(npm|pnpm|yarn|bun)\s+(?:(?:--?[\w-]+(?:[= ][\w@./*-]+)?)\s+)*?(run\s+)?([a-z][\w:.-]*)")
+RUN = re.compile(r"(?<![\w/.-])(npm|pnpm|yarn|bun)\s+(?:(?:-[\w-]+(?:=[\w@./*-]+| [\w@./*][\w@./*-]*)?)\s+)*?(run\s+)?([a-z][\w:.-]*)")
 PROMPT = re.compile(r"^(\s*)(?:-\s+)?(?:prompt|custom_instructions|claude_args)\s*:\s*(.*)$")
 SECRET_PATH = re.compile(
     r"\.env(?!\.(?:example|sample|template))|\.pem\b|\.p12\b|id_(?:rsa|ed25519)|credentials|secrets?/|\.netrc|\.ssh/",

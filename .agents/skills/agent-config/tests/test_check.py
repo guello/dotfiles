@@ -54,6 +54,11 @@ class Check(unittest.TestCase):
         self.assertEqual((report["failures"], result.returncode), ([], 0))
         self.assertEqual({row["score"] for row in report["scores"].values()}, {10.0})
 
+    def test_a_long_option_list_does_not_hang(self):
+        self.write("AGENTS.md", f"# Demo\n\n- Run `npm --{' -- --' * 40}!` or `npm -{'-- -' * 40}!`.\n")
+        self.write("package.json", '{"scripts": {"build": "tsc"}}')
+        subprocess.run([sys.executable, str(SCRIPT), str(self.root), "--json"], capture_output=True, timeout=20)
+
     def test_broken_references_are_found(self):
         self.write("AGENTS.md", "# Demo\n\n- Run `npm run build`.\n- Read `docs/api.md`.\n")
         self.write("package.json", '{"scripts": {"test": "node --test"}}')
