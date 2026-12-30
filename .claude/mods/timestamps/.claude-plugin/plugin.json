@@ -1,0 +1,26 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "timestamps",
+  "version": "0.0.1",
+  "description": "Show the time of each message and reply, always or on hover",
+  "author": {
+    "name": "Gabriele Canepa"
+  },
+  "license": "MIT",
+  "userConfig": {
+    "visibility": {
+      "type": "string",
+      "title": "Visibility",
+      "description": "When the time shows. Always: for every message. Hover: only for the message under the pointer.",
+      "default": "always",
+      "options": ["always", "hover"]
+    },
+    "format": {
+      "type": "string",
+      "title": "Format",
+      "description": "How the time shows. Relative: 1 hour ago. Short: 2:30 PM, with the date for other days. Full: Wednesday, December 30, 2026 at 2:30 PM.",
+      "default": "short",
+      "options": ["relative", "short", "full"]
+    }
+  }
+}
