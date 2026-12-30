@@ -52,12 +52,13 @@ function extractRSCContent(html: string) {
   if (!html.includes('self.__next_f.push')) return null
 
   const chunkMap = new Map<string, string>()
-  const scriptRegex = /<script>self\.__next_f\.push\(\[1,"([\s\S]*?)"\]\)<\/script>/g
 
-  for (const match of html.matchAll(scriptRegex)) {
+  for (const part of html.split('<script>self.__next_f.push([1,"').slice(1)) {
+    const end = part.indexOf('"])</script>')
+    if (end === -1) continue
     let content: string
     try {
-      content = JSON.parse('"' + match[1] + '"')
+      content = JSON.parse('"' + part.slice(0, end) + '"')
     } catch {
       continue
     }
@@ -78,7 +79,7 @@ function extractRSCContent(html: string) {
 
   if (chunkMap.size === 0) return null
 
-  const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/)
+  const titleMatch = html.match(/<title[^<>]*>([^<]+)<\/title>/)
   const title = titleMatch?.[1]?.split('|')[0]?.trim() || ''
 
   const parsedCache = new Map<string, unknown>()

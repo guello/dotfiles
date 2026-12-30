@@ -154,3 +154,18 @@ test('revalidates redirected URLs and bounds redirects', async t => {
     /Too many redirects/
   )
 })
+
+test('reads a page with many unclosed tags in linear time', async t => {
+  const { tool } = await load()
+  const chunk = JSON.stringify('1:["$","p",null,{"children":"Page text"}]').slice(1, -1)
+  const push = '<script>self.__next_f.push([1,"'
+  network(t, [
+    {
+      headers: { 'content-type': 'text/html' },
+      body: `${push}${chunk}"])</script>${'<title'.repeat(40_000)}${push.repeat(20_000)}`,
+    },
+  ])
+  const start = performance.now()
+  await tool.execute('fetch-test', { url: 'https://public.example/' }).catch(() => {})
+  assert.ok(performance.now() - start < 2000)
+})
