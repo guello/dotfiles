@@ -1,0 +1,94 @@
+[
+  {
+    "query": "save this in my notes: brew cleanup --prune=all frees old downloads",
+    "should_trigger": true
+  },
+  {
+    "query": "save this as a prompt: Summarize the open PRs in this repo by risk, highest first.",
+    "should_trigger": true
+  },
+  {
+    "query": "what prompts do I have?",
+    "should_trigger": true
+  },
+  {
+    "query": "add 'renew passport' to my todo list",
+    "should_trigger": true
+  },
+  {
+    "query": "run my release-notes prompt for v2.3.0",
+    "should_trigger": true
+  },
+  {
+    "query": "save this article in my references: https://example.com",
+    "should_trigger": true
+  },
+  {
+    "query": "did I write anything down about postgres autovacuum in my notes?",
+    "should_trigger": true
+  },
+  {
+    "query": "archive my nginx-reload note",
+    "should_trigger": true
+  },
+  {
+    "query": "tick 'Book dentist' on my todo list",
+    "should_trigger": true
+  },
+  {
+    "query": "take a note: the build fails on Node 18 because of the fetch polyfill",
+    "should_trigger": true
+  },
+  {
+    "query": "remember this: I prefer pnpm over npm in every project",
+    "should_trigger": false
+  },
+  {
+    "query": "save this code to src/utils/date.ts: export const today = () => new Date().toISOString().slice(0, 10)",
+    "should_trigger": false
+  },
+  {
+    "query": "add a TODO comment in main.py to handle the timeout",
+    "should_trigger": false
+  },
+  {
+    "query": "write release notes for v2.3.0 from the git log",
+    "should_trigger": false
+  },
+  {
+    "query": "what are good prompt engineering techniques for system prompts?",
+    "should_trigger": false
+  },
+  {
+    "query": "add a references section to README.md that lists the libraries we use",
+    "should_trigger": false
+  },
+  {
+    "query": "save the editor settings to .zed/settings.json with tab_size 2",
+    "should_trigger": false
+  },
+  {
+    "query": "note that the API returns 429 when we exceed the limit, so add a retry with backoff to client.ts",
+    "should_trigger": false
+  },
+  {
+    "query": "recap my last meeting",
+    "should_trigger": true
+  },
+  {
+    "query": "what did we decide in the call with acme?",
+    "should_trigger": true
+  },
+  {
+    "query": "what is still pending for me from the last meeting?",
+    "should_trigger": true
+  },
+  {
+    "query": "what meetings do I have tomorrow?",
+    "should_trigger": false
+  },
+  {
+    "query": "schedule a call with Anna on Friday at 10",
+    "should_trigger": false
+  }
+]
