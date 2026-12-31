@@ -8,7 +8,8 @@ The format of each commit message and pull request title. A written rule or the 
 - Use a scope only when one noun names the affected area. Reuse a scope from the history of the default branch when one covers the change.
 - A new scope names a whole product area, never one feature, folder, or file path.
 - Do not repeat the type as the verb: `fix(parser): handle empty input`, not `fix(parser): fix empty input`.
-- Write an imperative summary in lower case, with no article and no final period. Keep the whole header within 72 characters.
+- Start the summary with a lowercase imperative verb, and keep the correct case of names and acronyms, such as `update GitHub CI`.
+- Use no article and no final period. Keep the whole header within 72 characters.
 - Name the effect for a changelog reader, not the implementation steps.
 - For a new component, write only `add <name> <kind>`, such as `add shell mod`. Put what it does in the body.
 - Never write a `(#123)` suffix.
