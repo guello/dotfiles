@@ -59,7 +59,8 @@ export async function* answerStep($: EngineInterface, e: TurnStepInput, run: Run
   let last: Message | undefined
 
   while (true) {
-    await waitFor($, run, () => run.events.length > 0)
+    await waitFor($, run, () => run.events.length > 0 || run.halted !== undefined)
+    if (run.halted !== undefined) return yield* failStep(e, run.halted, block, answer)
     const event = run.events.shift()
     if (!event) return yield* failStep(e, run.errors.trim() || 'it ended too early.', block, answer)
 

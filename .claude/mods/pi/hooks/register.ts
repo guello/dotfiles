@@ -1,15 +1,17 @@
 import type { EngineInterface, Register, TurnStepInput } from 'claude-code'
 
 import { AGENT_TYPE, MODEL_NAME, PI_MODEL, STEP_TOOLS, TOOL_NAMES } from './names'
-import { joinText, send, start, stop, waitFor, type Block, type Run } from './pi'
+import { halt, joinText, send, start, stop, waitFor, type Block, type Run } from './pi'
 import { registerRows, showModel } from './rows'
 import { answerStep, failStep } from './step'
 
 const DEFAULT_MODEL = 'router/auto'
 const EFFORT = /^(low|medium|high|xhigh|max)$/
 const OPTIONS = /^pi:(.*)(?:\n+|$)/
+const OPTION_LINE = /^pi:.*$/m
 const READ_ONLY = 'read-only'
 const PLAN_MODE = 'plan'
+const SEND_AGAIN = 'This turn could still write, so it ended. Send the message again.'
 const COMMAND = 'pi'
 const USAGE = 'Write a task, such as `/pi review the last commit`.'
 const REMOVE = '(sleep 1; claude rm "$0") >/dev/null 2>&1 &'
@@ -60,6 +62,11 @@ function parseOptions(text: string) {
   }
 }
 
+function findConflict(text: string, run: Run) {
+  const { isReadOnly, problem } = parseOptions(OPTION_LINE.exec(text)?.[0] ?? '')
+  return problem ?? (isReadOnly && !run.isReadOnly ? SEND_AGAIN : undefined)
+}
+
 async function isPlanning($: EngineInterface) {
   const state = await $.state.get({ plugin: 'engine', key: 'mode' }).catch(() => undefined)
   return !state?.value || state.value === PLAN_MODE
@@ -82,13 +89,15 @@ async function startRun($: EngineInterface, e: TurnStepInput) {
   const command = ['--session', e.agentId ? `${session}-${e.agentId}` : session, '--model', model]
   if (effort && model !== DEFAULT_MODEL) command.push('--effort', String(effort))
   if (isReadOnly) command.push('--read-only')
-  return start($, command, { message, images })
+  return start($, command, { message, images }, isReadOnly)
 }
 
 async function dispatch($: EngineInterface, task: string) {
   const { model, problem } = parseOptions(task)
   if (problem) return `Pi did not start. ${problem}`
-  const command = ['claude', '--bg', '--agent', AGENT_TYPE, ...(model ? ['--model', model] : [])]
+  const command = ['claude', '--bg', '--agent', AGENT_TYPE]
+  if (model) command.push('--model', model)
+  if (await isPlanning($)) command.push('--permission-mode', PLAN_MODE)
   const { exitCode, stdout, stderr } = await $.process.run([...command, '--', task], {
     timeoutMs: START_MS,
   })
@@ -156,12 +165,29 @@ export const register: Register = (on, options) => {
     return result.isError ? { deny: result.text } : { result: result.text }
   })
 
+  on('prompt.submit', async ($, e, next) => {
+    const run = e.turnId ? runs.get('') : undefined
+    const conflict = run && findConflict(e.text, run)
+    if (run && conflict) await halt($, run, conflict)
+    return next(e)
+  })
+
   on('session.append', async ($, e, next) => {
     const run = runs.get(e.agentId ?? '')
     if (run && e.message.name === QUEUED) {
       const message = joinText(e.message.content).replace(REMINDER_TAG, '').trim()
-      if (message) await send($, run, { type: 'steer', message })
+      const conflict = findConflict(message, run)
+      if (conflict) await halt($, run, conflict)
+      else if (message && !run.halted) await send($, run, { type: 'steer', message })
     }
+    return next(e)
+  })
+
+  on('state.set', { plugin: 'engine', key: 'mode' }, async ($, e, next) => {
+    if (e.value === PLAN_MODE)
+      await Promise.all(
+        [...runs.values()].filter(run => !run.isReadOnly).map(run => halt($, run, SEND_AGAIN))
+      )
     return next(e)
   })
 

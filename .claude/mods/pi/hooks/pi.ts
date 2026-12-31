@@ -55,6 +55,8 @@ export type Run = {
   notices: string
   results: Map<string, { text: string; isError: boolean }>
   isOver: boolean
+  isReadOnly: boolean
+  halted?: string
   model?: string
   reading?: Promise<void>
 }
@@ -145,7 +147,12 @@ export async function waitFor($: EngineInterface, run: Run, isReady: () => boole
   }
 }
 
-export async function start($: EngineInterface, options: string[], prompt: object) {
+export async function start(
+  $: EngineInterface,
+  options: string[],
+  prompt: object,
+  isReadOnly: boolean
+) {
   const { token } = await $.process.open({ argv: [...(await claudePi($)), 'rpc', ...options] })
   const run: Run = {
     token,
@@ -155,9 +162,15 @@ export async function start($: EngineInterface, options: string[], prompt: objec
     notices: '',
     results: new Map(),
     isOver: false,
+    isReadOnly,
   }
   await send($, run, { type: 'prompt', ...prompt })
   return run
+}
+
+export async function halt($: EngineInterface, run: Run, reason: string) {
+  run.halted ??= reason
+  await stop($, run)
 }
 
 export async function stop($: EngineInterface, run: Run) {

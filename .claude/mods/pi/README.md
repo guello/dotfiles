@@ -13,7 +13,7 @@ The mod is only the interface. The script of the [`claude-pi`](../../../.agents/
 
 The router of Pi picks the model and the effort. Claude Code names this choice `Pi`, the model of the agent file. To choose them, write a first line in the prompt, such as `pi: <provider/id> high read-only`. For a review, use the model `router/review`, which is never Claude and sets its own effort. Each part is optional, and an unknown word stops the run with an error.
 
-`read-only` leaves only the tools that read and search. It also works in a later message, and it stays on for the rest of the session. In plan mode, Pi is always read-only.
+`read-only` leaves only the tools that read and search. It also works in a later message, and it stays on for the rest of the session. In plan mode, Pi is always read-only, and so is a session that `/pi` starts there. When `read-only` or plan mode comes during a turn that can write, that turn ends, and you send the message again.
 
 ## Sessions
 
