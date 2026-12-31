@@ -45,5 +45,5 @@ Set `ZSH_THEME` in `.zshrc` to one of these names:
 ## Aliases and shortcuts
 
 - [`aliases.zsh`](aliases.zsh): `ls`, `ll`, `pn` for `pnpm`, and `te` for TextEdit.
-- [`directories.zsh`](directories.zsh): `~dev` for `~/Developer` and `~icloud` for iCloud Drive.
+- [`directories.zsh`](directories.zsh): `~dev` for `~/Developer`, `~notes` for `~/Documents/Notes`, and `~icloud` for iCloud Drive. To use other folders, export `XDG_PROJECTS_DIR` and `NOTES_DIR` in `/etc/zshenv`.
 - [`title.zsh`](title.zsh): shows the current folder in the title of the terminal.
