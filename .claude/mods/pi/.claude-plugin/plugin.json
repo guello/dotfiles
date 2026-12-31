@@ -1,0 +1,10 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "pi",
+  "version": "0.0.1",
+  "description": "Runs Pi in native background sessions and subagents",
+  "author": {
+    "name": "Gabriele Canepa"
+  },
+  "license": "MIT"
+}

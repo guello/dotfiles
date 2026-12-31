@@ -21,7 +21,8 @@ export default function (pi: ExtensionAPI) {
   }
 
   pi.on('before_agent_start', (event, ctx) => {
-    if (event.messageType !== 'user' || pending || !ctx.sessionManager.getSessionFile()) return
+    if (event.messageType !== 'user' || pending || ctx.mode === 'rpc') return
+    if (!ctx.sessionManager.getSessionFile()) return
     const prompt = event.prompt.trim()
     if (!canName(pi.getSessionName() ?? '', prompt)) return
     controller = new AbortController()

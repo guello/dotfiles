@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pi router",
+  "description": "Providers, models, and monthly limits of the router models.",
+  "type": "object",
+  "required": ["providers"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "providers": {
+      "description": "The providers in their order of use.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/provider" }
+    }
+  },
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "required": ["id", "limit", "models"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "The provider ID in Pi.",
+          "type": "string",
+          "minLength": 1
+        },
+        "limit": {
+          "description": "The use in one month at which the router stops with this provider. GitHub Copilot has a percentage. Each other provider has an amount in US dollars.",
+          "type": "object"
+        },
+        "classifier": {
+          "description": "The decision model that rates each task. A provider without one uses the classifier of the next provider.",
+          "type": "string",
+          "minLength": 1
+        },
+        "models": {
+          "description": "The model for each level of difficulty, as `model:effort`.",
+          "type": "object",
+          "required": ["default"],
+          "additionalProperties": false,
+          "properties": {
+            "default": {
+              "description": "The model for ordinary tasks and for each level that has no model.",
+              "$ref": "#/$defs/model"
+            },
+            "low": {
+              "description": "The model for small tasks.",
+              "$ref": "#/$defs/model"
+            },
+            "high": {
+              "description": "The model for hard tasks and reviews.",
+              "$ref": "#/$defs/model"
+            }
+          }
+        }
+      },
+      "if": { "properties": { "id": { "const": "github-copilot" } } },
+      "then": { "properties": { "limit": { "$ref": "#/$defs/percent" } } },
+      "else": { "properties": { "limit": { "$ref": "#/$defs/usd" } } }
+    },
+    "model": {
+      "type": "string",
+      "pattern": "^.+:(minimal|low|medium|high|xhigh|max)$"
+    },
+    "percent": {
+      "type": "object",
+      "required": ["percent"],
+      "additionalProperties": false,
+      "properties": {
+        "percent": {
+          "description": "The used part of the monthly quota.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "usd": {
+      "type": "object",
+      "required": ["usd"],
+      "additionalProperties": false,
+      "properties": {
+        "usd": {
+          "description": "The cost of the Pi sessions of this month.",
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

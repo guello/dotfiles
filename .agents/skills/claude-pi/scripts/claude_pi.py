@@ -4,22 +4,21 @@
 Usage:
   claude_pi.py quota
   claude_pi.py room
-  claude_pi.py ask pi <prompt> [--model PROVIDER/ID] [--effort E] [--dir PATH] [--read-only] [--session ID] [--name NAME] [--keep]
+  claude_pi.py ask pi <prompt> [--model PROVIDER/ID] [--effort E] [--dir PATH] [--read-only] [--session ID] [--name NAME]
   claude_pi.py ask claude <prompt> [--model M] [--effort E] [--dir PATH] [--read-only] [--session ID]
-  claude_pi.py start <prompt> [--model PROVIDER/ID] [--effort E] [--dir PATH] [--read-only] [--name NAME]
+  claude_pi.py rpc --session ID [--model PROVIDER/ID] [--effort E] [--read-only]
   claude_pi.py list
   claude_pi.py send <session> <message>
   claude_pi.py publish <file.html> [--title TITLE] [--url ARTIFACT_URL]
 
 A prompt or message of "-" comes from standard input. An answer ends with its model, cost, and session id.
-Pi runs in a background tab of the Rex session "pi". "ask" waits for the answer and closes the tab, except with --keep.
-"start" leaves the tab open and returns when Pi runs.
-"room" prints the services that router/auto can use, best first. A session is a name or an id.
+"ask" runs with no interface and waits for the answer. "rpc" gives an interface the control of one Pi session.
+"room" prints the services under their monthly limit, best first. A session is a name or an id.
+The limits are in router.json of the Pi agent folder. Without that file, no service has a limit, and Pi starts its own default model.
 Standard library only. Exit codes: 0 ok, 1 failed, 2 usage.
 """
 
 import argparse
-import fcntl
 import glob
 import json
 import os
@@ -42,18 +41,23 @@ READ_TIMEOUT = 600
 POLL_SECONDS = 2
 STOP_SECONDS = 10
 HOME = os.path.expanduser("~")
-PI_SESSIONS = os.path.join(HOME, ".pi", "agent", "sessions")
-PI_LIVE = os.path.join(HOME, ".pi", "agent", "live")
-PI_MODEL = "router/auto"
-INCLUDED = "github-copilot"
-INCLUDED_LIMIT = 90
-PAID_LIMITS = {"anthropic": 100, "openrouter": 20}
-REX_SESSION = "pi"
+PI_FOLDER = os.path.expanduser(os.environ.get("PI_CODING_AGENT_DIR") or os.path.join("~", ".pi", "agent"))
+PI_SESSIONS = os.path.join(PI_FOLDER, "sessions")
+PI_LIVE = os.path.join(PI_FOLDER, "live")
+PI_CONFIG = os.path.join(PI_FOLDER, "router.json")
+ROUTER_MODEL = "router/auto"
+COPILOT = "github-copilot"
 FREE_MODEL = re.compile(r"^openrouter/(.*:free|openrouter/free)$")
 SESSION_ID = re.compile(r"[\w.-]{8,}")
 READ_ONLY = {"pi": "read,grep,find,ls", "claude": "Read,Grep,Glob"}
 HARNESS_VARIABLE = re.compile(r"^(CLAUDECODE$|CLAUDE_(CODE_|PID$|EFFORT$|JOB_DIR$)|PI_|REX_BLOCK$|AGENT$|AI_AGENT$)")
-KEPT_VARIABLES = {"CLAUDE_CODE_PLUGIN_DIRS", "CLAUDE_CODE_SUBAGENT_MODEL", "CLAUDE_CONFIG_DIR"}
+KEPT_VARIABLES = {
+    "CLAUDE_CODE_PLUGIN_DIRS",
+    "CLAUDE_CODE_SUBAGENT_MODEL",
+    "CLAUDE_CONFIG_DIR",
+    "PI_CODING_AGENT_DIR",
+}
+BACKGROUND_ID = re.compile(r"\b[0-9a-f]{8}\b")
 ARTIFACT_URL = re.compile(r"https://claude\.ai/\S*artifact\S*")
 
 
@@ -76,7 +80,7 @@ def end(child):
             child.kill()
 
 
-def run(command, timeout=60, stdin="", cwd=None):
+def run(command, timeout=60, stdin="", cwd=None, warning=None):
     if not shutil.which(command[0]):
         raise Fail("%s is not installed." % command[0])
     pipe = subprocess.PIPE
@@ -89,6 +93,8 @@ def run(command, timeout=60, stdin="", cwd=None):
         end(child)
     if child.returncode:
         raise Fail("%s failed: %s" % (command[0], (error or out).strip()[-800:]))
+    if warning:
+        sys.stderr.writelines(line for line in error.splitlines(True) if line.startswith(warning))
     return out
 
 
@@ -114,6 +120,27 @@ def pi_replies(path):
                 yield record.get("timestamp") or "", message
 
 
+def read_limit(provider):
+    unit = "percent" if provider["id"] == COPILOT else "usd"
+    limit = provider["limit"].get(unit)
+    if len(provider["limit"]) != 1 or type(limit) not in (int, float) or not 0 <= limit < float("inf"):
+        raise ValueError("%s needs one limit, in %s" % (provider["id"], unit))
+    return limit
+
+
+def read_limits():
+    try:
+        with open(PI_CONFIG, encoding="utf-8") as handle:
+            limits = {provider["id"]: read_limit(provider) for provider in json.load(handle)["providers"]}
+    except FileNotFoundError:
+        return None
+    except (OSError, AttributeError, KeyError, TypeError, ValueError) as error:
+        raise Fail("the limits in %s are not valid: %s." % (PI_CONFIG, error)) from None
+    if not limits:
+        raise Fail("%s has no provider." % PI_CONFIG)
+    return limits
+
+
 def pi_spend():
     month = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     spend = {}
@@ -121,7 +148,7 @@ def pi_spend():
         if os.path.getmtime(path) < month.timestamp():
             continue
         for stamp, message in pi_replies(path):
-            if stamp >= month.strftime("%Y-%m-%d") and message.get("provider") != INCLUDED:
+            if stamp >= month.strftime("%Y-%m-%d") and message.get("provider") != COPILOT:
                 spend[message.get("provider")] = spend.get(message.get("provider"), 0) + cost(message)
     return {provider: total for provider, total in spend.items() if total}
 
@@ -165,7 +192,12 @@ def copilot_quota():
 
 def paid_quota():
     spend = pi_spend()
-    return ["%s: $%.2f of $%d this month" % (name, spend.get(name, 0), limit) for name, limit in PAID_LIMITS.items()]
+    limits = read_limits()
+    if limits is None:
+        rows = ["%s: $%.2f this month" % row for row in spend.items()]
+        return [*rows, "no limit, because %s does not exist" % PI_CONFIG]
+    paid = [(name, limit) for name, limit in limits.items() if name != COPILOT]
+    return ["%s: $%.2f of $%g this month" % (name, spend.get(name, 0), limit) for name, limit in paid]
 
 
 def cmd_quota(_):
@@ -186,14 +218,15 @@ def cmd_quota(_):
 
 
 def cmd_room(_):
+    limits = read_limits()
+    if limits is None:
+        raise Fail("%s does not exist." % PI_CONFIG)
     try:
         used = 100 - copilot_account()[1]["percent_remaining"]
     except (Fail, KeyError, TypeError, ValueError):
         used = 0
-    services = [INCLUDED] if used < INCLUDED_LIMIT else []
-    spend = pi_spend()
-    services += [name for name, limit in PAID_LIMITS.items() if spend.get(name, 0) < limit]
-    print("\n".join(services))
+    use = {**pi_spend(), COPILOT: used}
+    print("\n".join(name for name, limit in limits.items() if use.get(name, 0) < limit))
 
 
 def is_running(pid):
@@ -231,7 +264,8 @@ def claude_sessions():
 
 def sessions():
     own = os.environ.get("PI_SESSION_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
-    return [row for row in pi_sessions() + claude_sessions() if not own.startswith(row["id"])]
+    open_runs = [row for row in pi_sessions() if row.get("mode") != "rpc"]
+    return [row for row in open_runs + claude_sessions() if not own.startswith(row["id"])]
 
 
 def describe(row):
@@ -322,44 +356,27 @@ def pi_session(target):
 
 def check_model(model):
     if "/" not in model:
-        raise Fail('write the model as provider/id, such as "%s".' % PI_MODEL, 2)
+        raise Fail("write the model as provider/id. `pi --list-models` shows the models.", 2)
     if FREE_MODEL.match(model):
         raise Fail("free OpenRouter models can train on the prompt, which holds the private memory index.", 2)
     provider = model.split("/")[0]
-    if provider in (INCLUDED, PI_MODEL.split("/")[0]):
+    limits = read_limits()
+    if limits is None or provider in (COPILOT, ROUTER_MODEL.split("/")[0]):
         return
-    if provider not in PAID_LIMITS:
-        raise Fail("the services are %s." % ", ".join((INCLUDED, *PAID_LIMITS)), 2)
+    if provider not in limits:
+        raise Fail("the services are %s." % ", ".join(limits), 2)
     spent = pi_spend().get(provider, 0)
-    if spent >= PAID_LIMITS[provider]:
-        raise Fail("Pi spent $%.2f this month on %s, and the limit is $%d." % (spent, provider, PAID_LIMITS[provider]))
+    if spent >= limits[provider]:
+        raise Fail("Pi spent $%.2f this month on %s, and the limit is $%g." % (spent, provider, limits[provider]))
 
 
-def open_tab(where, command):
-    parent = "CLAUDE_PI_PARENT=" + os.environ.get("CLAUDE_CODE_SESSION_ID", "")
-    options = ["-c", where, "--env", parent, "--json", "--", "pi", *command]
-    os.makedirs(PI_LIVE, mode=0o700, exist_ok=True)
-    with open(os.path.join(PI_LIVE, ".lock"), "w", encoding="utf-8") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        rows = json.loads(run(["rex", "ls", "--json"]))["sessions"]
-        found = next((row["session_id"] for row in rows if row.get("label") == REX_SESSION), None)
-        if found:
-            return json.loads(run(["rex", "window", "new", "-s", found, "--focus=false", *options]))["block_ids"][0]
-        return json.loads(run(["rex", "new", REX_SESSION, *options]))["initial_windows"][0]["block_ids"][0]
-
-
-def rex_block(action, block):
-    command = ["rex", "block", action, block]
-    return subprocess.run(command, capture_output=True, env=clean_env(), check=False).returncode == 0
-
-
-def wait_for_pi(session, is_ready, block=None):
+def wait_for_pi(session, is_ready):
     deadline = time.monotonic() + ASK_TIMEOUT
     while time.monotonic() < deadline:
         state = pi_state(session)
         if state and is_ready(state):
             return state
-        if not state and not (block and rex_block("inspect", block)):
+        if not state:
             raise Fail("the Pi session %s ended too early." % session)
         time.sleep(0.5)
     raise Fail("Pi did not finish in %d seconds." % ASK_TIMEOUT)
@@ -369,17 +386,11 @@ def has_answered(runs):
     return lambda state: state["runs"] > runs and state["status"] == "idle"
 
 
-def ask_in_tab(session, args, command):
+def ask_new_run(session, args, options):
     started = datetime.now(timezone.utc).isoformat()
-    block = open_tab(folder(args), [*command, "--", args.text])
-    is_done = False
-    try:
-        path = wait_for_pi(session, has_answered(0), block)["file"]
-        is_done = True
-    finally:
-        if not (is_done and args.keep):
-            rex_block("close", block)
-    return [message for stamp, message in pi_replies(path) if stamp >= started], block if args.keep else None
+    command = ["env", "CLAUDE_PI_PARENT=" + os.environ.get("CLAUDE_CODE_SESSION_ID", ""), "pi", "-p", *options]
+    run([*command, "--", args.text], ASK_TIMEOUT, cwd=folder(args), warning="router: ")
+    return [message for stamp, message in pi_replies(pi_session(session)) if stamp >= started]
 
 
 def ask_open_session(state, args):
@@ -398,43 +409,47 @@ def task_name(args):
 
 
 def pi_options(args):
-    model = args.model or (None if args.session else PI_MODEL)
-    check_model(model or PI_MODEL)
+    default = None if args.session or read_limits() is None else ROUTER_MODEL
+    model = args.model or default
+    if model:
+        check_model(model)
     options = ["--model", model] if model else []
     options += ["--thinking", args.effort] if args.effort else []
     return options + (["--tools", READ_ONLY["pi"]] if args.read_only else [])
 
 
-def cmd_start(args):
-    args.text = prompt_text(args)
-    session = str(uuid.uuid4())
-    command = ["--session-id", session, *(["--name", task_name(args)] if args.name else []), *pi_options(args)]
-    block = open_tab(folder(args), [*command, "--", args.text])
-    wait_for_pi(session, bool, block)
-    print('Pi works on it in the Rex session "%s", tab %s, session %s' % (REX_SESSION, block, session))
+def cmd_rpc(args):
+    deadline = time.monotonic() + STOP_SECONDS
+    while pi_state(args.session):
+        if pi_state(args.session).get("mode") == "tui":
+            raise Fail("This session is open in another terminal. Continue there, or close it first.")
+        if time.monotonic() > deadline:
+            raise Fail("Pi still works on the last turn of this session.")
+        time.sleep(0.2)
+    command = ["pi", "--mode", "rpc", "--session-id", args.session, *pi_options(args)]
+    parent = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    os.execvpe("pi", command, {**clean_env(), "CLAUDE_PI_PARENT": parent})
 
 
 def ask_pi(args):
     path = pi_session(args.session) if args.session else None
     session = os.path.basename(path).split("_", 1)[1].removesuffix(".jsonl") if path else str(uuid.uuid4())
     state = path and pi_state(session)
-    block = None
     if state:
         replies = ask_open_session(state, args)
     else:
         target = ["--session", path] if path else ["--session-id", session, "--name", task_name(args)]
-        replies, block = ask_in_tab(session, args, [*target, *pi_options(args)])
+        replies = ask_new_run(session, args, [*target, *pi_options(args)])
     if not replies:
         raise Fail("Pi gave no answer.")
     last = replies[-1]
     effort = last.get("thinkingLevel") or "default"
-    note = "[%s/%s, effort %s, $%.4f, session %s%s]" % (
+    note = "[%s/%s, effort %s, $%.4f, session %s]" % (
         last.get("provider"),
         last.get("model"),
         effort,
         sum(map(cost, replies)),
         session,
-        ", tab %s" % block if block else "",
     )
     if last.get("stopReason") in ("error", "aborted"):
         raise Fail("%s %s" % (last.get("errorMessage") or "Pi stopped before the end.", note))
@@ -445,8 +460,6 @@ def ask_pi(args):
 
 
 def ask_claude(args):
-    if args.keep:
-        raise Fail("--keep works only with pi.", 2)
     command = ["claude", "-p", "--output-format", "json"]
     command += ["--resume", args.session] if args.session else []
     command += ["--model", args.model] if args.model else []
@@ -485,7 +498,7 @@ def cmd_publish(args):
         "If you cannot or must not publish it, write FAILED: and the reason to that file."
     ) % (json.dumps(page), target, title, json.dumps(result))
     started = run(["claude", "--bg", "--name", "claude-pi-publish", "--model", "haiku", "--", task], cwd=HOME)
-    match = re.search(r"\b[0-9a-f]{8}\b", started)
+    match = BACKGROUND_ID.search(started)
     try:
         deadline = time.monotonic() + PUBLISH_TIMEOUT
         text = ""
@@ -518,15 +531,16 @@ def arguments():
     ask = commands.add_parser("ask")
     ask.add_argument("harness", choices=("pi", "claude"))
     ask.add_argument("--session")
-    ask.add_argument("--keep", action="store_true")
+    ask.add_argument("text")
+    ask.add_argument("--name")
+    ask.add_argument("--dir", default=".")
     ask.set_defaults(run=cmd_ask)
-    start = commands.add_parser("start")
-    start.set_defaults(run=cmd_start, session=None)
-    for command in (ask, start):
-        command.add_argument("text")
-        for flag in ("--model", "--effort", "--name"):
+    rpc = commands.add_parser("rpc")
+    rpc.add_argument("--session", required=True)
+    rpc.set_defaults(run=cmd_rpc)
+    for command in (ask, rpc):
+        for flag in ("--model", "--effort"):
             command.add_argument(flag)
-        command.add_argument("--dir", default=".")
         command.add_argument("--read-only", action="store_true")
     publish = commands.add_parser("publish")
     publish.add_argument("file")

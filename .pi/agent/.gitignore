@@ -11,5 +11,7 @@
 !/pnpm-lock.yaml
 !/pnpm-workspace.yaml
 !/README.md
+!/router.json
+!/router.schema.json
 !/settings.json
 !/tsconfig.json
