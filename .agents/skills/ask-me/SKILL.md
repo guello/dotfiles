@@ -1,11 +1,11 @@
 ---
-name: question-me
-description: "Interviews the user about a loose idea until nothing is open, then commits to one final outcome. Use for /question-me, before any work on the idea starts."
+name: ask-me
+description: "Interviews the user about a loose idea until nothing is open, then commits to one final outcome. Use for /ask-me, before any work on the idea starts."
 disable-model-invocation: true
 argument-hint: "[idea]"
 ---
 
-# Question me
+# Ask me
 
 Turn a loose idea into one outcome that the user can defend and start on. You find the facts, and the user makes the decisions.
 
