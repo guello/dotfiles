@@ -47,6 +47,8 @@ The rows keep a fixed order: git, model, context bar, 5-hour usage, weekly usage
 | `usage`             | `true`, `false`                                                  | `true`       |
 | `burn_rate`         | `number`, `fire`, `off`                                          | `number`     |
 
+- `theme`: `mono` uses only bold and dim text, but the alerts stay colored.
+- `bar_style`: in the `mono` theme, `gradient` looks the same as `solid`. With `pacman-trail`, dots stay behind Pac-Man.
 - `git_diff`: shows the number of changed files after the branch.
 - `git_repo`: without a remote, the row shows the directory name. `off` hides the name, the icon, and the links, also the branch link.
 - `git_repo_icon`: shows the logo of GitHub, GitLab, or Bitbucket before the repository.

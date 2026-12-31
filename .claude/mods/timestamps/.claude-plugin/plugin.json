@@ -11,34 +11,34 @@
     "visibility": {
       "type": "string",
       "title": "Visibility",
-      "description": "When the time shows. On: for every message. Hover: only for the message under the pointer. Both: one format for every message, and another under the pointer. Off: never.",
+      "description": "\"both\": one format always, and another under the pointer.",
       "default": "on",
       "options": ["on", "hover", "both", "off"]
     },
     "format": {
       "type": "string",
       "title": "Format",
-      "description": "How the time shows. Auto: 5 minutes ago, 2:30 PM, then the date. Full date: 12/30/2026, 2:30:05 PM. Time: 2:30 PM, with the date for other days. Iso: 2026-12-30 14:30. Custom: your own pattern.",
+      "description": "\"auto\": 5 minutes ago, 2:30 PM, then the date.",
       "default": "auto",
       "options": ["auto", "full date", "time", "iso", "custom"]
     },
     "format_pattern": {
       "type": "string",
       "title": "Format pattern",
-      "description": "Pattern for the custom format, in strftime codes. %a %b %-d, %-I:%M %p gives Wed Dec 30, 2:30 PM.",
+      "description": "strftime codes, such as %-I:%M %p for 2:30 PM.",
       "default": "%a %b %-d, %-I:%M %p"
     },
     "hover_format": {
       "type": "string",
       "title": "Hover format",
-      "description": "How the time shows under the pointer. Auto: 5 minutes ago, 2:30 PM, then the date. Full date: 12/30/2026, 2:30:05 PM. Time: 2:30 PM, with the date for other days. Iso: 2026-12-30 14:30. Custom: your own pattern.",
+      "description": "\"auto\": 5 minutes ago, 2:30 PM, then the date.",
       "default": "full date",
       "options": ["auto", "full date", "time", "iso", "custom"]
     },
     "hover_format_pattern": {
       "type": "string",
       "title": "Hover format pattern",
-      "description": "Pattern for the custom format, in strftime codes. %a %b %-d, %-I:%M %p gives Wed Dec 30, 2:30 PM.",
+      "description": "strftime codes, such as %-I:%M %p for 2:30 PM.",
       "default": "%a %b %-d, %-I:%M %p"
     }
   }

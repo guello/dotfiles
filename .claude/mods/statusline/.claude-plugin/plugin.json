@@ -11,85 +11,85 @@
     "theme": {
       "type": "string",
       "title": "Theme",
-      "description": "Colors of the status line. Mono: only bold and dim text, but alerts stay colored.",
+      "description": "\"mono\": bold and dim text, with color only for alerts.",
       "default": "color",
       "options": ["color", "mono"]
     },
     "bar_style": {
       "type": "string",
       "title": "Bar style",
-      "description": "Fill of the context and usage bars. Gradient: looks like solid in the mono theme. Pacman-trail: dots stay behind Pac-Man.",
+      "description": "Fill of the context and usage bars.",
       "default": "solid",
       "options": ["solid", "dots", "braille", "gradient", "pacman", "pacman-trail"]
     },
     "git": {
       "type": "boolean",
       "title": "Git",
-      "description": "Show the repository, branch and changed files on the first row.",
+      "description": "Show the repository, branch, and changed files.",
       "default": true
     },
     "git_diff": {
       "type": "boolean",
       "title": "Git diff",
-      "description": "Show the number of changed files after the branch: + staged, ~ unstaged, - deleted.",
+      "description": "Show the number of changed files after the branch.",
       "default": true
     },
     "git_repo": {
       "type": "string",
       "title": "Git repo",
-      "description": "How the first row names the repository. Name: name only. Off: hide the name, the icon and the links. Without a remote, it shows the directory name.",
+      "description": "\"off\": also hides the icon and the links.",
       "default": "owner/repo",
       "options": ["owner/repo", "name", "off"]
     },
     "git_repo_icon": {
       "type": "boolean",
       "title": "Git repo icon",
-      "description": "Show the logo of GitHub, GitLab or Bitbucket before the repository. Needs a Nerd Font.",
+      "description": "Show the logo of the Git host. Needs a Nerd Font.",
       "default": true
     },
     "git_repo_links": {
       "type": "boolean",
       "title": "Git repo links",
-      "description": "Link the icon and the repository to the remote page, and a branch other than the default one to its own page.",
+      "description": "Link the repository and the branch to the remote.",
       "default": true
     },
     "effort": {
       "type": "string",
       "title": "Effort",
-      "description": "Show the effort level next to the model. Text: word only. Symbol: the model picker's glyph only. Full: symbol and word.",
+      "description": "Show the effort level next to the model.",
       "default": "text",
       "options": ["text", "symbol", "full", "off"]
     },
     "context": {
       "type": "string",
       "title": "Context",
-      "description": "Show how full the context window is. Tokens: token count after the model. Bar: a separate row with a bar.",
+      "description": "Show how full the context window is.",
       "default": "tokens",
       "options": ["tokens", "bar", "off"]
     },
     "context_alert": {
       "type": "string",
       "title": "Context alert",
-      "description": "Warn when the context window fills up. Color: color the token count. Symbol: add a colored ⚠. Both work in every theme.",
+      "description": "Warn when the context window fills up.",
       "default": "color",
       "options": ["color", "symbol", "off"]
     },
     "context_threshold": {
       "type": "string",
       "title": "Context threshold",
-      "description": "Percent of the context window, from 0 to 100, at which the context alert starts. Auto: 75% or 150k tokens, whichever comes first.",
+      "description": "Percent from 0 to 100. \"auto\": 75% or 150k tokens.",
       "default": "auto"
     },
     "usage": {
       "type": "boolean",
       "title": "Usage",
-      "description": "Show the 5-hour and weekly rate-limit rows.",
+      "description": "Show the 5-hour and weekly limits.",
       "default": true
     },
     "burn_rate": {
       "type": "string",
       "title": "Burn rate",
-      "description": "Show how fast each rate-limit window is being used. At 1.00x, it runs out right at its reset. Fire: also add 🔥 above 1.00x.",
+      "description": "At 1.00x, a limit runs out right at its reset.",
       "default": "number",
       "options": ["number", "fire", "off"]
     }
