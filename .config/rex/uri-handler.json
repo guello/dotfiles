@@ -1,0 +1,20 @@
+{
+  "modifier": "control",
+  "rules": [
+    {
+      "click": {
+        "command": "nvim +$2 $1"
+      },
+      "kinds": ["text"]
+    },
+    {
+      "kinds": ["*"]
+    },
+    {
+      "kinds": ["https", "http"],
+      "modifierClick": {
+        "app": "com.google.Chrome"
+      }
+    }
+  ]
+}
