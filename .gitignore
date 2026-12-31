@@ -7,7 +7,6 @@
 !/.config/btop/
 !/.config/gh/
 /.config/gh/hosts.yml
-!/.config/ghostty/
 !/.config/git/
 /.config/git/allowed_signers
 !/.config/commitlint/
