@@ -92,6 +92,7 @@ local function apply()
 end
 
 return {
+  { "folke/tokyonight.nvim", enabled = false },
   {
     "projekt0n/github-nvim-theme",
     lazy = false,
