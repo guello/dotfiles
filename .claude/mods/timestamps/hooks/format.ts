@@ -1,42 +1,63 @@
-export type Format = 'relative' | 'short' | 'full'
+import { strftime } from './strftime'
+
+export const FORMATS = ['auto', 'full date', 'time', 'iso', 'custom'] as const
+
+export type Format = { name: (typeof FORMATS)[number]; pattern: string }
 
 const MINUTE_MS = 60_000
 const HOUR_MS = 60 * MINUTE_MS
 const DAY_MS = 24 * HOUR_MS
-const MONTH_MS = 30 * DAY_MS
-const YEAR_MS = 365 * DAY_MS
+const WEEK_DAYS = 7
+const ISO_PATTERN = '%Y-%m-%d %H:%M'
 
-const time = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' })
-const dayTime = new Intl.DateTimeFormat(undefined, {
-  month: 'short',
+const monthDay = { month: 'short', day: 'numeric' } as const
+const hourMinute = { hour: 'numeric', minute: '2-digit' } as const
+const time = new Intl.DateTimeFormat(undefined, hourMinute)
+const day = new Intl.DateTimeFormat(undefined, monthDay)
+const dayYear = new Intl.DateTimeFormat(undefined, { ...monthDay, year: 'numeric' })
+const dayTime = new Intl.DateTimeFormat(undefined, { ...monthDay, ...hourMinute })
+const dayYearTime = new Intl.DateTimeFormat(undefined, {
+  ...monthDay,
+  year: 'numeric',
+  ...hourMinute,
+})
+const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'long' })
+const fullDate = new Intl.DateTimeFormat(undefined, {
+  year: 'numeric',
+  month: 'numeric',
   day: 'numeric',
   hour: 'numeric',
   minute: '2-digit',
+  second: '2-digit',
 })
-const yearTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-const fullTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'short' })
 const ago = new Intl.RelativeTimeFormat(undefined, { numeric: 'always' })
+const yesterday = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-1, 'day')
 
-function formatRelative(at: number, now: number) {
-  const age = now - at
+function daysBetween(from: Date, to: Date) {
+  const start = Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())
+  return (Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - start) / DAY_MS
+}
+
+function formatAuto(date: Date, now: Date) {
+  const age = now.getTime() - date.getTime()
   if (age < MINUTE_MS) return 'just now'
   if (age < HOUR_MS) return ago.format(-Math.floor(age / MINUTE_MS), 'minute')
-  if (age < DAY_MS) return ago.format(-Math.floor(age / HOUR_MS), 'hour')
-  if (age < MONTH_MS) return ago.format(-Math.floor(age / DAY_MS), 'day')
-  if (age < YEAR_MS) return ago.format(-Math.floor(age / MONTH_MS), 'month')
-  return ago.format(-Math.floor(age / YEAR_MS), 'year')
+  const days = daysBetween(date, now)
+  if (days === 0) return time.format(date)
+  if (days === 1) return `${yesterday} at ${time.format(date)}`
+  if (days < WEEK_DAYS) return `${weekday.format(date)} at ${time.format(date)}`
+  return (date.getFullYear() === now.getFullYear() ? day : dayYear).format(date)
 }
 
-function formatShort(at: number, now: number) {
+function formatShort(date: Date, now: Date) {
+  if (daysBetween(date, now) === 0) return time.format(date)
+  return (date.getFullYear() === now.getFullYear() ? dayTime : dayYearTime).format(date)
+}
+
+export function formatTime(at: number, now: number, { name, pattern }: Format) {
   const date = new Date(at)
-  const today = new Date(now)
-  if (date.toDateString() === today.toDateString()) return time.format(date)
-  const formatter = date.getFullYear() === today.getFullYear() ? dayTime : yearTime
-  return formatter.format(date)
-}
-
-export function formatTime(at: number, now: number, format: Format) {
-  if (format === 'relative') return formatRelative(at, now)
-  if (format === 'full') return fullTime.format(new Date(at))
-  return formatShort(at, now)
+  if (name === 'auto') return formatAuto(date, new Date(now))
+  if (name === 'time') return formatShort(date, new Date(now))
+  if (name === 'full date') return fullDate.format(date)
+  return strftime(date, name === 'iso' ? ISO_PATTERN : pattern)
 }
