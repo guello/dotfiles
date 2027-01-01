@@ -1,10 +1,14 @@
 #compdef name-check
 
 _name-check() {
+  local values='_values -s , check github github-app npm npm-create npm-org pypi crates docker homebrew jsr bluesky x instagram .ai .app .co .com .dev .io .net .org .run .sh .tools'
+
   _arguments \
-    '--more[also check PyPI, crates.io, Docker Hub, Homebrew, JSR, and Bluesky]' \
-    '--domains[also check domains]::TLDs, separated by commas:_values -s , TLD ai app co com dev io net org run sh tools' \
-    '(- *)'{-h,--help}'[show the help]' \
+    "(--all --add --skip)--only[run only the given checks]:checks:$values" \
+    "(--only)--add[run the given checks and the default ones]:checks:$values" \
+    "(--only)--skip[leave out the given checks]:checks:$values" \
+    '(--only)--all[run all checks except domains]' \
+    '(- *)'{-h,--help}'[show this help]' \
     '*:name: '
 }
 
