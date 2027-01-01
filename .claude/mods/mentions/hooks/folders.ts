@@ -1,6 +1,7 @@
 import type { EngineInterface } from 'claude-code'
 
 import type { Mentions } from './options.ts'
+import type { Described } from './shared.ts'
 import { expandPath, homeFolder, MAX_ROWS, pathMention, withoutCode } from './shared.ts'
 
 const REFERENCE = /(?<![^\s("'[])@"?([a-z][\w-]*):(@?[\w-]+(?:[./]@?[\w-]+)*)/gi
@@ -159,6 +160,16 @@ export async function suggestFolderItems(
   }))
 }
 
+export async function listItemNames(
+  $: EngineInterface,
+  name: string,
+  text: string,
+  mentions: Mentions
+) {
+  const rows = await suggestFolderItems($, name, text, mentions)
+  return rows.map(row => row.text.replace(/^@"?|"? ?$/g, ''))
+}
+
 export async function locateFile($: EngineInterface, mention: string, mentions: Mentions) {
   const [, name = '', text = ''] = /^([^:]*):([^#]*)/.exec(mention) ?? []
   const items = await findItems($, name.toLowerCase(), mentions)
@@ -170,16 +181,19 @@ export async function describeItems($: EngineInterface, text: string, mentions: 
   const references = new Map(
     [...withoutCode(text).matchAll(REFERENCE)].map(match => [match[0], match])
   )
-  const groups = await Promise.all(
-    [...references].map(async ([mention, [, name = '', target = '']]) => {
-      const found = findNamed(await findItems($, name.toLowerCase(), mentions), target)
-      return found
-        .filter(item => item.isFolder || found.length > 1)
-        .map(({ path, isFolder }) => {
-          const kind = isFolder ? 'folder' : 'file'
-          return `With ${mention} the user refers to the ${kind} ${JSON.stringify(path)}.`
-        })
-    })
-  )
-  return groups.flat()
+  const described: Described = { lines: [], missing: [] }
+  for (const [mention, [, name = '', target = '']] of references) {
+    const type = name.toLowerCase()
+    if (!mentions.patterns.has(type)) continue
+    const found = findNamed(await findItems($, type, mentions), target)
+    if (!found.length) described.missing.push(`@${type}:${target}`)
+    for (const { path, isFolder } of found) {
+      if (!isFolder && found.length === 1) continue
+      const kind = isFolder ? 'folder' : 'file'
+      described.lines.push(
+        `With ${mention} the user refers to the ${kind} ${JSON.stringify(path)}.`
+      )
+    }
+  }
+  return described
 }

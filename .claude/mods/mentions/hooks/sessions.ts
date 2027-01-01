@@ -1,5 +1,6 @@
 import type { EngineInterface } from 'claude-code'
 
+import type { Described } from './shared.ts'
 import { configFolder, elapsed, homeFolder, MAX_ROWS, withoutCode } from './shared.ts'
 
 const MARK = '@session:'
@@ -28,6 +29,7 @@ type LiveRecord = {
   updatedAt?: number
 }
 
+let runningNames: string[] = []
 let cache: { sessions: Session[]; readAt: number } | undefined
 
 async function locations($: EngineInterface) {
@@ -67,6 +69,15 @@ async function readLive($: EngineInterface, registry: string) {
         ]
       : []
   )
+}
+
+export async function refreshRunningNames($: EngineInterface) {
+  const { registry } = await locations($)
+  runningNames = (await readLive($, registry)).map(({ name }) => name.toLowerCase())
+}
+
+export function isRunningName(start: string) {
+  return runningNames.some(name => name.startsWith(start))
 }
 
 async function readPast($: EngineInterface, index: string) {
@@ -165,6 +176,13 @@ export async function listSessionNames($: EngineInterface, text: string) {
   return found.map(session => sessionMention(session, sessions))
 }
 
+export async function listEndedSessionNames($: EngineInterface, text: string) {
+  const query = text.toLowerCase()
+  const sessions = await readSessions($)
+  const ended = sessions.filter(({ pid, name }) => !pid && name.toLowerCase().includes(query))
+  return (await search($, ended, query)).map(session => sessionMention(session, sessions))
+}
+
 export async function suggestSessions($: EngineInterface, token: string, signal: AbortSignal) {
   const { home } = await locations($)
   const sessions = await cachedSessions($, signal)
@@ -220,14 +238,17 @@ export async function describeSessions($: EngineInterface, text: string) {
   const targets = new Set(
     [...withoutCode(text).matchAll(REFERENCE)].map(([, target = '']) => target)
   )
-  if (!targets.size) return []
+  const described: Described = { lines: [], missing: [] }
+  if (!targets.size) return described
   const sessions = await readSessions($)
-  const found: string[] = []
   for (const target of targets) {
+    const found: string[] = []
     for (const session of sessions) {
       if (!matches(session, target.toLowerCase()) || !(await withLastUse($, session))) continue
       found.push(await describe($, target, session))
     }
+    if (!found.length) described.missing.push(MARK + target)
+    described.lines.push(...found)
   }
-  return found
+  return described
 }

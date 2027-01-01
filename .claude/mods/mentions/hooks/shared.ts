@@ -4,6 +4,8 @@ const PLAIN_PATH = /^[\w./~@-]+$/
 
 export const MAX_ROWS = 8
 
+export type Described = { lines: string[]; missing: string[] }
+
 export async function homeFolder($: EngineInterface) {
   return (await $.env.get('HOME')) ?? ''
 }

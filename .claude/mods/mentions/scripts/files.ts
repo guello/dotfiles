@@ -4,6 +4,7 @@ import { existsSync, readdirSync } from 'node:fs'
 const MAX_BUFFER = 256 * 1024 * 1024
 const MAX_FOLDERS = 2000
 const MAX_FILES = 15
+const WEAK_SCORE = 4
 const SKIPPED = 'node_modules'
 
 function gitFiles() {
@@ -74,25 +75,29 @@ function score(path: string, query: string) {
   if (name.startsWith(query)) return 0
   if (name.includes(query)) return /[a-z0-9]/.test(name[name.indexOf(query) - 1] ?? '') ? 2 : 1
   if (text.includes(query)) return 3
-  return 4 + spread(text, query)
+  return WEAK_SCORE + spread(text, query)
 }
 
 export function findFiles(text: string) {
   const query = text.toLowerCase()
   const paths = projectPaths()
   if (!query) {
-    return paths
+    const files = paths
       .filter(path => /^[^/]+\/?$/.test(path))
       .sort((a, b) => Number(a.startsWith('.')) - Number(b.startsWith('.')) || a.localeCompare(b))
       .slice(0, MAX_FILES)
+    return { strong: files, weak: [] }
   }
-  return paths
+  const rows = paths
     .map(path => ({ path, score: score(path, query) }))
     .filter(row => row.score < Infinity)
     .sort(
       (a, b) => a.score - b.score || a.path.length - b.path.length || a.path.localeCompare(b.path)
     )
-    .map(row => row.path)
-    .filter((path, index) => index < MAX_FILES * 4 && existsSync(path))
+    .filter((row, index) => index < MAX_FILES * 4 && existsSync(row.path))
     .slice(0, MAX_FILES)
+  return {
+    strong: rows.filter(row => row.score < WEAK_SCORE).map(row => row.path),
+    weak: rows.filter(row => row.score >= WEAK_SCORE).map(row => row.path),
+  }
 }

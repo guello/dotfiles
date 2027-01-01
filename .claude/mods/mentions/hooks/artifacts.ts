@@ -1,5 +1,6 @@
 import type { EngineInterface } from 'claude-code'
 
+import type { Described } from './shared.ts'
 import { configFolder, elapsed, MAX_ROWS, withoutCode } from './shared.ts'
 
 const MARK = '@artifact:'
@@ -111,12 +112,17 @@ export async function describeArtifacts($: EngineInterface, text: string) {
   const mentions = new Map(
     [...withoutCode(text).matchAll(REFERENCE)].map(([mention, target = '']) => [mention, target])
   )
-  if (!mentions.size) return []
+  const described: Described = { lines: [], missing: [] }
+  if (!mentions.size) return described
   const known = await knownArtifacts($)
-  return [...mentions].flatMap(([mention, target]) =>
-    named(known, target).map(
-      ({ title, url }) =>
+  for (const [mention, target] of mentions) {
+    const found = named(known, target)
+    if (!found.length) described.missing.push(MARK + target)
+    for (const { title, url } of found) {
+      described.lines.push(
         `With ${mention} the user refers to the artifact ${JSON.stringify(title)}: ${url}`
-    )
-  )
+      )
+    }
+  }
+  return described
 }

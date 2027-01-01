@@ -8,12 +8,11 @@
   },
   "license": "MIT",
   "userConfig": {
-    "format": {
-      "type": "string",
-      "options": ["full", "short"],
-      "default": "full",
-      "title": "Format",
-      "description": "full writes @session:, and short writes @s:."
+    "show_types": {
+      "type": "boolean",
+      "default": true,
+      "title": "Show types in @ menu",
+      "description": "List types, such as @session:, above the files."
     }
   }
 }

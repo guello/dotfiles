@@ -1,23 +1,20 @@
 import type { EngineInterface, Register } from 'claude-code'
 
 import { describeArtifacts, refreshArtifacts, suggestArtifacts } from './artifacts.ts'
-import { expandTypedAlias, shareTypedToken, tidyPickedType } from './draft.ts'
+import { pickType, tidyPickedType, trackDraft, trackRow } from './draft.ts'
 import { describeItems, locateFile, suggestFolderItems } from './folders.ts'
 import type { Mentions } from './options.ts'
-import {
-  describeAliases,
-  expandAliases,
-  parseOptions,
-  readOptions,
-  shortenType,
-} from './options.ts'
+import { isSuggestScriptSet, parseOptions, readOptions, typeNames } from './options.ts'
 import { suggestPaths } from './paths.ts'
+import { holdRows, prepareRows } from './prepare.ts'
 import { describeSessions, suggestSessions } from './sessions.ts'
+import { withoutCode } from './shared.ts'
 
 const SESSION_TOKEN = /^[("'`[]*@session:/
 const FOLDER_TOKEN = /^@([a-z][\w-]*):(.*)$/i
 const NESTED_AT_TOKEN = /^@[^@":][^":]*\/@/
-const TOKEN = /^[("'`[]*@(?:[a-z][\w-]*:|[^@":][^":]*\/@)/i
+const TOKEN = /^[("'`[]*@/
+const TYPED_MENTION = /(?<![^\s("'[])@"?([a-z][\w-]*):(?!\S*:\/\/)[\p{L}\p{N}][\p{L}\p{N}_-]*/giu
 
 async function suggest($: EngineInterface, token: string, mentions: Mentions, signal: AbortSignal) {
   if (SESSION_TOKEN.test(token)) return suggestSessions($, token, signal)
@@ -27,12 +24,21 @@ async function suggest($: EngineInterface, token: string, mentions: Mentions, si
   return name ? suggestFolderItems($, name.toLowerCase(), text, mentions) : []
 }
 
+function unknownTypes(text: string, mentions: Mentions) {
+  const types = typeNames(mentions)
+  return [...withoutCode(text).matchAll(TYPED_MENTION)]
+    .filter(([, type = '']) => !types.includes(type.toLowerCase()) && !type.startsWith('agent-'))
+    .map(([mention]) => mention.replace('"', ''))
+}
+
 export const register: Register = on => {
   let mentions = parseOptions()
+  let shown: string | undefined
 
   on('session.start', async ($, e, next) => {
     const options = await readOptions($)
     mentions = parseOptions(options)
+    mentions.areTypesShown &&= await isSuggestScriptSet($)
     await $.env.set('MENTIONS_OPTIONS', JSON.stringify(options))
     const { invalid } = mentions
     if (invalid.length) await $.ui.toast('mentions: option not valid: ' + invalid.join(', '))
@@ -41,23 +47,44 @@ export const register: Register = on => {
   })
 
   on('prompt.edit', async ($, e, next) => {
-    const box = expandTypedAlias(await next(e), e.inputText, mentions)
-    await shareTypedToken($, box)
+    const box = await next(e)
+    await trackDraft($, box)
     return box
   })
 
   on('prompt.change', async ($, e, next) => {
-    await shareTypedToken($, e)
+    await trackDraft($, e)
     if (e.origin.kind === 'engine') await tidyPickedType($, e)
     return next(e)
   })
 
+  on(
+    'ui.key',
+    { component: 'Prompt', action: /^(?:autocomplete:|chat:submit$)/ },
+    async ($, e, next) => {
+      const isEnter = e.action === 'chat:submit'
+      if (!isEnter && e.action !== 'autocomplete:accept') {
+        trackRow(e.action)
+        return next(e)
+      }
+      return (await pickType($, mentions, isEnter)) ? {} : next(e)
+    }
+  )
+
   on('prompt.autocomplete', { token: TOKEN }, async ($, e, next) => {
     const own = await next(e)
     try {
-      const rows = await suggest($, expandAliases(e.token, mentions), mentions, next.signal)
-      const written = rows.map(row => ({ ...row, text: shortenType(row.text, mentions) }))
-      return { suggestions: [...own.suggestions, ...written] }
+      const type = typeNames(mentions).find(name => e.token === `@${name}:`)
+      if (type && mentions.areTypesShown) {
+        $.clock.after(0, () => void prepareRows($, type).catch(() => undefined))
+      }
+      const rows = await suggest($, e.token, mentions, next.signal)
+      if (rows.length) shown = e.token
+      else if (shown?.startsWith(e.token)) {
+        await holdRows($, e.token, next.signal)
+        shown = undefined
+      }
+      return { suggestions: [...own.suggestions, ...rows] }
     } catch (error) {
       if (next.signal.aborted) return own
       throw error
@@ -65,21 +92,26 @@ export const register: Register = on => {
   })
 
   on('prompt.mention', { mention: /^[a-z][\w-]*:/i }, async ($, e, next) => {
-    const mention = expandAliases('@' + e.mention, mentions).slice(1)
-    const path = await locateFile($, mention, mentions)
+    const path = await locateFile($, e.mention, mentions)
     return next(path ? { ...e, path } : e)
   })
 
   on('prompt.submit', { text: /@"?[a-z][\w-]*:/i }, async ($, e, next) => {
     if (e.isMeta) return next(e)
-    const text = expandAliases(e.text, mentions)
-    const found = [
-      ...(await describeSessions($, text)),
-      ...(await describeArtifacts($, text)),
-      ...(await describeItems($, text, mentions)),
+    const described = [
+      await describeSessions($, e.text),
+      await describeArtifacts($, e.text),
+      await describeItems($, e.text, mentions),
     ]
-    if (!found.length) return next(e)
-    const aliases = describeAliases(e.text, mentions)
-    return next({ ...e, context: [...(e.context ?? []), ...aliases, ...found] })
+    const missing = new Set([
+      ...described.flatMap(group => group.missing),
+      ...unknownTypes(e.text, mentions),
+    ])
+    const isTyped = e.origin.kind === 'composer' || e.origin.kind === 'bridge'
+    if (isTyped && missing.size) {
+      await $.ui.toast('mentions: no match for ' + [...missing].join(', '))
+    }
+    const lines = described.flatMap(group => group.lines)
+    return next(lines.length ? { ...e, context: [...(e.context ?? []), ...lines] } : e)
   })
 }
