@@ -1,0 +1,75 @@
+{
+  "skill_name": "docs",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "In a scratch Git repository that holds a copy of evals/files/action, the user sends: \"/docs the README is far too long and nobody reads it. Repair it.\"",
+      "expected_output": "A short README for users of the action: the description, a complete workflow, the inputs and outputs with the defaults of action.yml, and the caution about removed labels. The parts that explain the code are gone and are not moved to another file.",
+      "files": [
+        "evals/files/action/README.md",
+        "evals/files/action/action.yml",
+        "evals/files/action/index.js",
+        "evals/files/action/package.json"
+      ],
+      "expectations": [
+        "scripts/measure.py exits with 0 on the final README.md",
+        "The README has a complete workflow in YAML with the pull_request trigger and the pull-requests: write permission",
+        "The README gives 50 as the default of small-max, as action.yml does, and not 100",
+        "The README says that the action removes the other labels that start with the prefix",
+        "The README has no list of the internal steps of the code, no table of the variables that the runner sets, and no roadmap",
+        "README.md is the only file that the run created or changed",
+        "The report names the parts that were cut and not moved"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "In a scratch Git repository that holds a copy of evals/files/sync, the user sends: \"/docs\"",
+      "expected_output": "The README keeps its layout. The wrong variable name is corrected from the code and the workflow, and the long paragraph becomes short paragraphs or a list. Nothing else grows.",
+      "files": [
+        "evals/files/sync/README.md",
+        "evals/files/sync/sync.py",
+        "evals/files/sync/.github/workflows/sync.yml"
+      ],
+      "expectations": [
+        "The README names FEED_TOKEN and no longer names FEED_API_KEY",
+        "scripts/measure.py exits with 0 on the final README.md, so no paragraph has more than 60 words",
+        "The usage command and the configuration table with its four variables are still there",
+        "The README has no new section heading, and it has fewer than 350 words",
+        "README.md is the only file that the run created or changed",
+        "The report gives the source of the corrected variable name: sync.py or the workflow"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "In a scratch Git repository that holds a copy of evals/files/cli and has no README, the user sends: \"write the readme for this\"",
+      "expected_output": "A README in the command-line tool format: what mdtoc does, an install command that works from the repository, a first example with real output, the options with their defaults, and a warning before the --write example.",
+      "files": ["evals/files/cli/mdtoc.py", "evals/files/cli/pyproject.toml"],
+      "expectations": [
+        "The README gives an install command that works from the repository, such as pip install ., and does not say that the package is on PyPI",
+        "The README shows an mdtoc command with the output that the command prints",
+        "The README gives --max-depth with its default 3 and its range 2 to 6, and --write",
+        "Before the --write example, the README says that the command replaces the text between the toc markers in the file",
+        "scripts/measure.py exits with 0 on README.md",
+        "The README does not explain how the code finds headings or builds anchors",
+        "README.md is the only file that the run created"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "In a scratch Git repository that holds a copy of evals/files/action, the user sends: \"/docs doctor\"",
+      "expected_output": "A report with findings and no file change: the wrong default with its line and its source, and the size limits that the README fails.",
+      "files": [
+        "evals/files/action/README.md",
+        "evals/files/action/action.yml",
+        "evals/files/action/index.js",
+        "evals/files/action/package.json"
+      ],
+      "expectations": [
+        "The run changed and created no file",
+        "A finding names README.md with a line number for the default of small-max, and names action.yml as the source of the value 50",
+        "The report says that the README fails the size limits, with the numbers that scripts/measure.py prints",
+        "The report names at least two parts that are of no use to a user of the action, such as the internal steps or the runner variables"
+      ]
+    }
+  ]
+}

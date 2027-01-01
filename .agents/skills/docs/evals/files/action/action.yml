@@ -1,0 +1,26 @@
+name: PR Size Label
+description: Adds a size label to a pull request from the number of changed lines.
+
+inputs:
+  token:
+    description: Token that reads the pull request and writes its labels.
+    default: ${{ github.token }}
+  small-max:
+    description: Largest number of changed lines for the `small` label.
+    default: "50"
+  large-min:
+    description: Smallest number of changed lines for the `large` label.
+    default: "500"
+  prefix:
+    description: Prefix of the label names.
+    default: size/
+
+outputs:
+  size:
+    description: The size of the pull request, `small`, `medium`, or `large`.
+  lines:
+    description: The number of added and deleted lines.
+
+runs:
+  using: node24
+  main: index.js

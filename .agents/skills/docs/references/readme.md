@@ -14,30 +14,40 @@ Find the project type, then use its format. Each format lists the sections in or
 
 ### Size
 
-- Keep it to what a reader needs to start. Move a long reference or guide to `docs/` and link to it.
+- `scripts/measure.py` of the skill prints the size limits of a README and tells which one fails.
+- The limits count prose. Code blocks and tables do not count, so never cut an example or a lookup table to pass.
+- To pass, cut what explains the code, what repeats another section, and what only a rare case needs.
+- Never move text to another doc to pass. When a guide that the reader needs does not fit, name it in the report.
 - Add a table of contents only above about 100 lines. GitHub already shows an outline.
+
+### Content
+
+- Put only the name, the description, and the requirements before the first example.
+- Give one complete example for each main use. The reader can paste it with no other part of the README.
+- For a variant of one use, show only the lines that differ, and say where they go.
 - Add a badge only when it reports a live state that the reader uses, such as CI or the published version.
 - When a contributing guide exists, link to it and write no setup, build, or test steps for contributors.
+- With no contributing guide, give contributors only the install command, the check command, and a rule that the checks do not catch.
 - Leave out a value that each release changes, such as the current version number.
 
 ## Project type
 
 Decide from evidence. When two types match, start with the one whose reader comes first, then add the sections of the other.
 
-| Evidence | Type |
-| --- | --- |
-| A manifest that exports code and can be published | [Library](#library) |
-| `bin`, `[project.scripts]`, `cmd/`, an argument parser | [Command-line tool](#command-line-tool) |
-| A server or app entry point, `Dockerfile`, migrations | [Application or service](#application-or-service) |
-| `action.yml` | [GitHub Action](#github-action) |
-| Workspaces, or more than one published package | [Monorepo](#monorepo) |
-| UI components, tokens, Storybook | [Design system](#design-system) |
-| A manifest for a host app: `contributes`, `manifest.json`, `plugin.json` | [Plugin or extension](#plugin-or-extension) |
-| An installer that links or copies files into the home folder | [Dotfiles](#dotfiles) |
-| Training or analysis scripts, notebooks, result files | [Data or ML](#data-or-ml) |
-| No license file, with an owner team or a deploy to the team's platform | [Internal](#internal) |
-| A site generator and mostly Markdown | [Documentation site](#documentation-site) |
-| One or two scripts and no manifest | [Small script](#small-script) |
+| Evidence                                                                 | Type                                              |
+| ------------------------------------------------------------------------ | ------------------------------------------------- |
+| A manifest that exports code and can be published                        | [Library](#library)                               |
+| `bin`, `[project.scripts]`, `cmd/`, an argument parser                   | [Command-line tool](#command-line-tool)           |
+| A server or app entry point, `Dockerfile`, migrations                    | [Application or service](#application-or-service) |
+| `action.yml`                                                             | [GitHub Action](#github-action)                   |
+| Workspaces, or more than one published package                           | [Monorepo](#monorepo)                             |
+| UI components, tokens, Storybook                                         | [Design system](#design-system)                   |
+| A manifest for a host app: `contributes`, `manifest.json`, `plugin.json` | [Plugin or extension](#plugin-or-extension)       |
+| An installer that links or copies files into the home folder             | [Dotfiles](#dotfiles)                             |
+| Training or analysis scripts, notebooks, result files                    | [Data or ML](#data-or-ml)                         |
+| No license file, with an owner team or a deploy to the team's platform   | [Internal](#internal)                             |
+| A site generator and mostly Markdown                                     | [Documentation site](#documentation-site)         |
+| One or two scripts and no manifest                                       | [Small script](#small-script)                     |
 
 ## Library
 
@@ -65,12 +75,13 @@ Description, screenshot, quick start, configuration, deploy, upgrade, docs, lice
 
 ## GitHub Action
 
-Description, a complete workflow, inputs, outputs, permissions, environment variables, license.
+Description, a complete workflow, inputs, outputs, permissions, license.
 
 - Use `owner/repo@<tag>` with the newest major tag from `git tag`, and set `permissions` in the example.
 - Copy each input from `action.yml`: name, required, default, effect. Read the code for the accepted format.
-- List each environment variable that the code reads, also one that looks internal.
-- Say what the action changes or deletes with the default inputs.
+- Give a complete workflow for each mode that has its own permissions or its own result.
+- List an environment variable only when the user sets it. Leave out the variables that the runner sets.
+- Say what the action changes, replaces, or deletes with the default inputs, and what the reader can lose.
 
 ## Monorepo
 

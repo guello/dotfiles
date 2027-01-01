@@ -1,0 +1,79 @@
+[
+  { "query": "/docs", "should_trigger": true },
+  {
+    "query": "/docs doctor before I tag v2, I think the install section is stale",
+    "should_trigger": true
+  },
+  {
+    "query": "the readme in this repo was written by an agent and it's 400 lines of filler. cut it down to what a user actually needs",
+    "should_trigger": true
+  },
+  {
+    "query": "we open source this CLI next week and there is no README yet. write one, the entry point is in cmd/root.go",
+    "should_trigger": true
+  },
+  {
+    "query": "new joiners keep asking how to run the api locally. can you add a CONTRIBUTING.md with the setup and the test commands",
+    "should_trigger": true
+  },
+  {
+    "query": "we renamed three env vars in the last sprint (see config/env.ts). make sure the docs folder and the readme still match the code",
+    "should_trigger": true
+  },
+  {
+    "query": "start a CHANGELOG for this package from the git tags, keep a changelog style",
+    "should_trigger": true
+  },
+  {
+    "query": "on-call got paged twice for the queue backlog and nobody knew what to do. write a runbook for it in docs/runbooks",
+    "should_trigger": true
+  },
+  {
+    "query": "the npm page of our package shows a broken image and half the links 404, fix the package readme",
+    "should_trigger": true
+  },
+  {
+    "query": "audit the documentation of this monorepo and tell me what is missing or wrong, don't change anything yet",
+    "should_trigger": true
+  },
+  {
+    "query": "add JSDoc comments to the exported functions in src/client.ts",
+    "should_trigger": false
+  },
+  {
+    "query": "update AGENTS.md so the agents stop using npm in this repo, we moved to pnpm",
+    "should_trigger": false
+  },
+  {
+    "query": "explain to me how the retry logic in worker/queue.py works, I just joined the team",
+    "should_trigger": false
+  },
+  {
+    "query": "write the commit message and the PR description for the changes on this branch",
+    "should_trigger": false
+  },
+  {
+    "query": "the docs site build fails on vercel with a MDX parse error in pages/guide.mdx line 40, find out why",
+    "should_trigger": false
+  },
+  {
+    "query": "draft a blog post that announces version 3 of our SDK, friendly tone, about 600 words",
+    "should_trigger": false
+  },
+  {
+    "query": "look up in the Next.js docs how the cache directive works in the version we have installed",
+    "should_trigger": false
+  },
+  {
+    "query": "generate an OpenAPI spec from the routes in app/api and put it in openapi.yaml",
+    "should_trigger": false
+  },
+  {
+    "query": "restyle the sidebar of our docusaurus site, the active link needs more contrast",
+    "should_trigger": false
+  },
+  {
+    "query": "save a note with the steps we used to rotate the staging database password",
+    "should_trigger": false
+  }
+]

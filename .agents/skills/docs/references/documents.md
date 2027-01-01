@@ -2,15 +2,15 @@
 
 ## Choose by the need of the reader
 
-| The reader wants to | Write | Title |
-| --- | --- | --- |
-| Learn by doing, with no experience | Tutorial | The result: "Build a ..." |
-| Finish one task | How-to guide | The task: "Restore a snapshot" |
-| Look up a fact | Reference | The thing: "Configuration" |
-| Understand a choice or a design | Explanation | The topic: "How retries work" |
-| Stop an alert or an incident | Runbook | The name of the alert |
-| Know why a decision was made | Decision record | The decision |
-| See what changed in a version | Changelog or release notes | The version |
+| The reader wants to                | Write                      | Title                          |
+| ---------------------------------- | -------------------------- | ------------------------------ |
+| Learn by doing, with no experience | Tutorial                   | The result: "Build a ..."      |
+| Finish one task                    | How-to guide               | The task: "Restore a snapshot" |
+| Look up a fact                     | Reference                  | The thing: "Configuration"     |
+| Understand a choice or a design    | Explanation                | The topic: "How retries work"  |
+| Stop an alert or an incident       | Runbook                    | The name of the alert          |
+| Know why a decision was made       | Decision record            | The decision                   |
+| See what changed in a version      | Changelog or release notes | The version                    |
 
 Keep one type in each page. Link to the others.
 

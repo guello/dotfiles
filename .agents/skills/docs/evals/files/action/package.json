@@ -1,0 +1,9 @@
+{
+  "name": "pr-size-label",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check index.js"
+  }
+}
