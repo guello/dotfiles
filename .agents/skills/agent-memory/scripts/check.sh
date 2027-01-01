@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Check an agent memory folder for the memory-review skill: the MEMORY.md
+# Check an agent memory folder for the agent-memory skill: the MEMORY.md
 # index, the frontmatter and links of each note, merge leftovers, clash files,
 # exact duplicates, and the age of each note. Prints one finding per line.
 #

@@ -135,7 +135,7 @@ Claude Code and Pi share their memory in a private Git repository. Clone it:
 git clone git@github.com:<owner>/<repository>.git ~/.agents/memory
 ```
 
-The [`sync-memory` hook](/.agents/hooks/sync-memory.sh) synchronizes the notes at session start and end.
+The hooks of the [`agent-memory` skill](/.agents/skills/agent-memory) synchronize the notes at session start and end.
 
 ### Cloud agents
 

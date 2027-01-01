@@ -1,15 +1,16 @@
 import { readFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { HOOKS_DIR } from './guards.ts'
 import { hookOutput, runHook } from './run-hook.ts'
 
+const SYNC_SCRIPT = join(homedir(), '.agents/skills/agent-memory/scripts/sync.sh')
 const TIMEOUT = 5000
 const INDEX_LINES = 200
 const INDEX_BYTES = 25 * 1024
 const DASH = String.fromCodePoint(0x2014)
 
 function sync(command: 'start' | 'path' | 'end', cwd: string, reviewCommand = '') {
-  return runHook(join(HOOKS_DIR, 'sync-memory.sh'), {
+  return runHook(SYNC_SCRIPT, {
     args: [command],
     cwd,
     env: reviewCommand ? { MEMORY_REVIEW_COMMAND: reviewCommand } : undefined,

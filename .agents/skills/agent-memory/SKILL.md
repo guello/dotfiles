@@ -1,10 +1,11 @@
 ---
-name: memory-review
-description: "Reviews agent memory: deletes notes that a check proves stale, asks about the rest, and compacts the MEMORY.md index. Use for /memory-review or to review, clean, verify, prune, or compact memory."
-argument-hint: "[--check | --ask] [--all]"
+name: agent-memory
+description: "Checks, cleans, and syncs agent memory: deletes notes that a check proves stale, asks about the rest, compacts the MEMORY.md index, and sets up the private Git store."
+disable-model-invocation: true
+argument-hint: "[doctor|review|trim] [--all]"
 ---
 
-# Memory review
+# Agent memory
 
 Keep memory true and small. Delete what a check proves stale, ask the user about what only the user can confirm, and keep the rest. Then compact the index.
 
@@ -12,23 +13,36 @@ The memory folder holds `MEMORY.md`, the index that loads into each session, and
 
 A note has the frontmatter `name`, `description`, and `metadata.type`: `user`, `feedback`, `project`, or `reference`.
 
-## Modes
+## Commands
 
-- No argument: review the memory of the current project, apply the changes, and report.
-- `--check`: classify and report the plan. Write nothing.
-- `--all`: review each project folder of the store. With no store, say that only the current project is reachable, and review it.
-- `--ask`: do the same review, then confirm each statement of each note with the user. See Ask mode.
+| Command  | Work                                                                                                                                |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| none     | Check the notes of the current project, apply the changes, and report. Set up the store when it is missing                          |
+| `doctor` | Check the store and the notes, and report the plan. Write nothing                                                                   |
+| `review` | Do the same check, then ask the user about each statement that no check can settle, and before each deletion. See [Review](#review) |
+| `trim`   | Make the index and the notes smaller, and let the user choose what stays. See [Trim](#trim)                                         |
+
+- `--all`: work on each project folder of the store. With no store, say that only the current project is reachable, and work on it.
+
+## Store
+
+The store is a private Git repository that holds the memory of each project. Session hooks link each project to it and sync it.
+
+- Run `sh <skill-dir>/scripts/sync.sh status`, where `<skill-dir>` is the folder of this file. Report each problem that it prints.
+- When the store is not a Git clone, or no session hook runs `sync.sh`, read [setup.md](references/setup.md). Under `doctor`, `review`, and `trim`, only report what is missing.
+- When the user wants no store, work on the plain memory folder.
 
 ## Locate
 
 - Use the memory folder that the system prompt names. When it names none, stop and say so.
 - Never guess the folder of another project.
-- Run `sh <skill-dir>/scripts/check.sh <memory-dir>`, where `<skill-dir>` is the folder of this file.
+- Run `sh <skill-dir>/scripts/check.sh <memory-dir>`.
 - The `git:` line gives the store, its `HEAD`, and the path of the memory folder in it. `git: none` is a plain folder with no history.
 - In a store, a project folder is each folder of the store that holds a `MEMORY.md`.
 
 ## Check findings
 
+- Under `doctor`, only report these findings.
 - `cap`, `limit`, `long`, `missing`, `frontmatter`, `type`, `key`, `conflict`, `clash`, `link`, and `same` make the script exit 1. Fix each one.
 - `key` and `repeat` are leftovers of a merge between two machines. Keep the value that the live state confirms, else ask.
 - `clash` is a `*.local.md` file from a link conflict. Merge it into its main note, then delete it.
@@ -64,11 +78,11 @@ Give each note one class:
 - Never delete a profile, preference, feedback, decision, person, or plan note that no check contradicts.
 - Never de-index a note that changed in the last 30 days.
 - Leave each index entry whose path starts with `team/` as it is.
-- Write only inside the memory folders. Never run a Git command that writes history, and never push: the session hooks sync the store.
+- Write only inside the memory folders. Never run a Git command that writes history, and never push: the session hooks sync the store. Only the setup runs `sync.sh sync`.
 
 ## Apply
 
-Skip Apply, Index, and Ask in `--check`.
+Skip Apply, Index, and Ask under `doctor`.
 
 - In a store, delete a proven-stale note at once when `check.sh` does not list it as `uncommitted`. Git history is the undo.
 - In a plain folder, or for an `uncommitted` note, name each candidate with its proof. Delete it only after explicit approval in the same turn.
@@ -102,10 +116,11 @@ Ask about them:
 - With no question tool, list the notes as open questions and change nothing.
 - Apply each answer. Then write today's date as `metadata.reviewed` in the frontmatter of each kept or updated note.
 
-## Ask mode
+## Review
 
-With `--ask`, these steps replace the choice of notes and the question form of Ask. The age of a `metadata.reviewed` date does not matter.
+Under `review`, these steps replace the choice of notes and the question form of Ask. The age of a `metadata.reviewed` date does not matter.
 
+- Ask before you delete a note, also when a check proves it stale. Give the proof.
 - List in a scratch file each statement that only the user can confirm. Leave out what a check settled, and the record of a past event.
 - First ask about each statement that a check, a newer note, or the loaded instructions contradict. Quote both sides, and ask which one holds.
 - Then ask about all the others, note by note, with the oldest `metadata.reviewed` date first.
@@ -116,11 +131,22 @@ With `--ask`, these steps replace the choice of notes and the question form of A
 - When the last statement of a note has its answer, apply the answers and write its `metadata.reviewed` date. A stopped run can then continue.
 - End only when each statement has an answer or the user stops. Many rounds are no reason to stop.
 
+## Trim
+
+Under `trim`, these steps replace Apply and Index. Do not verify each note, and do not repair findings.
+
+- Show in one list each index hook to shorten, each set of notes to merge, and each note to de-index. Add each note that no future session needs.
+- Give for each item its reason and the tokens that it saves, the largest saving first. Give the total before and after.
+- Ask with multi-select questions which items must stay as they are. Each item with no mark is approved.
+- Ask about a note of type `user` or `feedback` on its own, and delete it only when the user chooses deletion. Do the same for a note in a plain folder and for an `uncommitted` note.
+- Apply the approved items, then run `check.sh` again.
+
 ## Report
 
+- The problems of the store, from `sync.sh status`.
 - The `index` line of `check.sh` before and after.
 - The notes per class, by file name.
 - Each deleted file with its proof, and the restore command with the values of the `git:` line: `git -C <store> checkout <head> -- <path>/<file>`.
-- The open questions, and after `--ask` the notes that the user did not confirm.
+- The open questions, and after `review` the notes that the user did not confirm.
 - For each promoted note, the check, the repository, and the file that holds it.
 - The distance to the 500-token target. Say plainly when merge and de-index cannot reach it.

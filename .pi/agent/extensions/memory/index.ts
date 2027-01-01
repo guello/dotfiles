@@ -6,7 +6,7 @@ export default function (pi: ExtensionAPI) {
 
   pi.on('session_start', async (_event, ctx) => {
     section = undefined
-    const message = await startMemory(ctx.cwd, '/skill:memory-review')
+    const message = await startMemory(ctx.cwd, '/skill:agent-memory')
     if (message && ctx.hasUI) ctx.ui.notify(message, 'warning')
     else if (message) console.warn(message)
     section = await memorySection(ctx.cwd)

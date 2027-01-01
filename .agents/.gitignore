@@ -1,3 +1,4 @@
+/memory/
 /plans/
 /cloud/
 /skills/*
@@ -8,10 +9,10 @@
 !/skills/docs/
 !/skills/find-root-cause/
 !/skills/handoff/
-!/skills/memory-review/
 !/skills/notes/
 !/skills/ask-me/
 !/skills/claude-pi/
 !/skills/session-history/
 !/skills/social-reader/
 !/skills/agent-config/
+!/skills/agent-memory/
