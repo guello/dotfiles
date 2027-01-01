@@ -1,6 +1,6 @@
 # Project scaffold
 
-The procedure for bootstrapping agentic docs in a repository with little or no agentic surface. Loaded in Phase 3 when wiring is missing.
+The procedure for bootstrapping agentic docs in a repository with little or no agentic surface. Loaded in Phase 3 of [audit.md](audit.md) when wiring is missing.
 
 The target layout lives in [agentic-architecture.md](agentic-architecture.md) under "Standard project wiring"; this file owns the procedure only.
 
@@ -99,6 +99,6 @@ Work in this order:
 
 ## After scaffolding
 
-Run the Phase 4 verification on everything created, `loads.py` included, and report each harness that showed the new files.
+Run the Phase 4 verification of [audit.md](audit.md) on everything created, `loads.py` included, and report each harness that showed the new files.
 
 Confirm with `git check-ignore` that runtime paths are ignored while tracked assets are not.

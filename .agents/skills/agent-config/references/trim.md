@@ -18,8 +18,7 @@ Never list a line that guards secrets, deletes, history, payments, or permission
 1. Show the candidates in one list: file, quoted line, reason, and tokens saved. Put files that load in each session first, then the largest saving.
 2. Give the total of tokens before and after.
 3. Ask with multi-select questions which lines must stay, and quote one line in each option. An unmarked line is a deletion.
-4. With `--check`, stop after the list.
 
 ## Apply
 
-Do the steps in the Apply section of [confirm.md](confirm.md). Then report the tokens before and after, and the lines that stayed.
+Do the steps in the Apply section of [review.md](review.md). Then report the tokens before and after, and the lines that stayed.

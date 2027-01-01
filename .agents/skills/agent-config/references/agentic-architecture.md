@@ -1,6 +1,6 @@
 # Agentic architecture review
 
-The rubric for reviewing how a repository's agentic files are designed and organized. Loaded in Phase 0.
+The rubric for reviewing how a repository's agentic files are designed and organized. Loaded in Phase 0 of [audit.md](audit.md).
 
 ## Contents
 

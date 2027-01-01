@@ -1,4 +1,4 @@
-# Confirm the preferences
+# Review the preferences
 
 An audit proves facts and routes. Only the user can say that a preference still holds, so ask about each one.
 
@@ -29,7 +29,7 @@ Do not audit, score, or compress anything in this mode. Change only what the use
 
 ## Structure
 
-Do this step only with no path or with `user`, after the last statement, because deletions change which files are necessary.
+Do this step only with no path or with `--global`, after the last statement, because deletions change which files are necessary.
 
 1. Show the current tree of the files in scope, without managed skills and generated files.
 2. Show the tree that you propose, with a reason for each file or folder to move, rename, merge, split, or delete. With nothing to improve, say so.
@@ -47,4 +47,4 @@ Do this step only with no path or with `user`, after the last statement, because
 
 - Each changed or deleted statement, with its file, the old value, and the new value.
 - Each wrong fact, with its proof.
-- The files that the user confirmed in full, and the files that are left. Name the command that continues with one of them: `/agent-config <path> --ask`.
+- The files that the user confirmed in full, and the files that are left. Name the command that continues with one of them: `/agent-config review <path>`.
