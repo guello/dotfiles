@@ -1,4 +1,5 @@
 {
+  "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
   "name": "shell",
   "version": "0.0.1",
   "description": "Run a shell command without passing the output to Claude",

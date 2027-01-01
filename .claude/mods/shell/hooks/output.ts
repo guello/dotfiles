@@ -7,9 +7,9 @@ const ECHO_BACKGROUND = 'bashMessageBackgroundColor'
 const NO_OUTPUT = '(Bash completed with no output)'
 const NO_OUTPUT_FAILED = '(No output)'
 const EXIT = 'Exit code '
-const PROMPT = '$ '
+const LANGUAGE = 'output'
 const STORED = /^<bash-(stdout|stderr)>([\s\S]*)<\/bash-\1>$/
-const FENCED = /^\n?(`{3,})\n([\s\S]*)\n\1(\nExit code \d+)?$/
+const FENCED = /^\n?(`{3,})output\n([\s\S]*)\n\1(\nExit code \d+)?$/
 const SGR = /\x1b\[([\d;]*)m/
 const ALL_SGR = /\x1b\[[\d;]*m/g
 const OTHER_ESCAPES = /\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[[\d;?]*[A-Za-ln-z]|\x1b[^[\]]/g
@@ -106,41 +106,43 @@ export function stored(exitCode: number, stdout: string, stderr: string) {
   )
 }
 
-export function plain(exitCode: number, stdout: string, stderr: string, command: string) {
-  const body =
+export function plain(exitCode: number, stdout: string, stderr: string) {
+  const output =
     joined(stdout, stderr)
       .replace(/\r\n/g, '\n')
       .replace(OTHER_ESCAPES, '')
       .replace(ALL_SGR, '')
       .replace(CONTROLS, '') || (exitCode === 0 ? NO_OUTPUT : NO_OUTPUT_FAILED)
-  const output = PROMPT + command.replace(/\s*\n\s*/g, ' ') + '\n' + body
   const longest = Math.max(0, ...Array.from(output.matchAll(/`+/g), match => match[0].length))
   const fence = '`'.repeat(Math.max(3, longest + 1))
   return (
-    '\n' + fence + '\n' + output + '\n' + fence + (exitCode === 0 ? '' : '\n' + EXIT + exitCode)
+    '\n' +
+    fence +
+    LANGUAGE +
+    '\n' +
+    output +
+    '\n' +
+    fence +
+    (exitCode === 0 ? '' : '\n' + EXIT + exitCode)
   )
 }
 
 function parse(text: string) {
   const [, stream, rich] = STORED.exec(text) ?? []
   if (stream && rich !== undefined) return { output: rich, isError: stream === 'stderr' }
-  const [whole, , body, exit] = FENCED.exec(text) ?? []
-  if (!whole || !body?.startsWith(PROMPT)) return null
-  const lineEnd = body.indexOf('\n')
-  if (lineEnd < 0) return null
-  const output = body.slice(lineEnd + 1)
-  const command = body.slice(PROMPT.length, lineEnd)
-  return { output, command, isError: exit !== undefined && output !== NO_OUTPUT_FAILED }
+  const [, , output, exit] = FENCED.exec(text) ?? []
+  if (output === undefined) return null
+  return { output, isError: exit !== undefined && output !== NO_OUTPUT_FAILED }
 }
 
 export function draw(
   { Box, Text }: Pick<ClientElements, 'Box' | 'Text'>,
-  text: string
+  text: string,
+  command?: string
 ): RenderElement | null {
   const parsed = parse(text)
   if (!parsed) return null
   const { output, isError } = parsed
-  const command = 'command' in parsed ? parsed.command : undefined
   const base: Style = isError ? { color: 'error' } : { dimColor: true }
   const children: RenderChildren = segments(output, base, isError ? base : {}).map(
     ({ text, style }) => Text({ ...style, children: text })

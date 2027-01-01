@@ -1,30 +1,29 @@
 # Claude Code shell
 
-Claude Code mod that runs a shell command and shows its output to the user only, also while running.
+Claude Code mod that runs a shell command and shows its output to the user only.
 
 ## Usage
 
 - `/sh <command>`: runs `<command>` as `!<command>` does, and draws the output under `⎿` with the colors of `!`.
 - `!!<command>`: type `!` twice, then the command, then Enter. It runs as `/sh` does and draws as a `!` row, with `!!` as its mark.
-- After the second `!`, the box holds only the command and the hint reads `!! for shell mode (no context)`. Backspace in an empty box goes back to `!`.
-- The hint and the `!!` mark of a row have the `bashBorder` color of `!`, so they follow the theme.
 
-When you send `/sh` from another client, such as the web or the desktop app, it answers in a code block without colors.
-The block starts with `$ <command>`, and `Exit code N` follows a failure.
-
-The command runs while Claude works. Its output does not go to the model, and it starts no turn.
+The output of `/sh` and `!!` does not go to the model, and it starts no turn. While Claude works, `!!` in the terminal runs at once. `/sh` waits for the end of the answer, because Claude Code sends the output of a command that runs during an answer to the model.
 
 - The command runs in `$SHELL` in the session directory.
 - The mod loads the latest shell snapshot of Claude Code first, so aliases, functions, and `PATH` are the same as for `!`.
 - The timeout is `BASH_DEFAULT_TIMEOUT_MS`, or 2 minutes, and 10 minutes at most.
 
+### Phone, web, and desktop app
+
+Over Remote Control, use `/sh <command>`. Claude sees neither the command nor the output. `!` and `!!` work only in the terminal: from another client, Claude gets them as a normal message.
+
+The output shows in a code block without colors, and `Exit code N` follows a failure.
+
 ## Limitations
 
 - A `cd` lasts for that command only. The session directory, `!`, and the Bash tool of Claude do not move.
-- The output shows when the command ends. It does not stream. Until then, the hint line ends with `running <command>`.
-- Over Remote Control, Claude Code stores the `/sh` row without its arguments and sends its output to the model. Treat that output as context.
+- The output shows when the command ends. It does not stream. After 300 ms, the hint line ends with `running <command>` until the command ends.
+- The mod removes the command from the stored `/sh` row, because Claude can read that row. The terminal shows the command above the output, and the colors, until the session restarts.
+- The phone, web, and desktop app do not show a `!!` command that you run in the terminal. They show `/sh`, but only its output.
+- Claude Code puts `shell: ` before the output. The mod removes it from the stored row.
 - The command gets no input. An interactive program reads end of file.
-- A `!!` command goes into the prompt history with a zero-width marker. Recalled, it shows as `! <command>` with the `!!` hint and runs as `!!`.
-- The mod appends the entry to `history.jsonl` in the format Claude Code uses now. A change of that format breaks this step without an error.
-- After a recalled `!!` entry runs, the next Up goes to the entry before it, not to the one that ran. No mod hook resets the history position.
-- The mode mark at the left of the box stays a pink `!`. No mod hook draws it or sets its color.
