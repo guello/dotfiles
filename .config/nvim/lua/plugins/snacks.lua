@@ -51,6 +51,28 @@ local function file_colored_by_git_status(item, picker)
   return chunks
 end
 
+local explorer_root
+
+local function explorer_with_fresh_git_status(opts, ctx)
+  if ctx.filter.cwd ~= explorer_root then
+    explorer_root = ctx.filter.cwd
+    require("snacks.explorer.git").refresh(explorer_root)
+  end
+  return require("snacks.picker.source.explorer").explorer(opts, ctx)
+end
+
+local home = vim.fs.normalize("~")
+local notes = home .. "/.notes"
+
+local function with_notes_at_home(source)
+  return function(opts, ctx)
+    if not opts.dirs and ctx.filter.cwd == home and vim.uv.fs_stat(notes) then
+      opts = setmetatable({ dirs = { home, notes } }, { __index = opts })
+    end
+    return require("snacks.picker.source." .. source)[source](opts, ctx)
+  end
+end
+
 local mode_names =
   { v = "visual", x = "visual", s = "select", o = "operator", i = "insert", c = "command", t = "terminal" }
 
@@ -129,6 +151,7 @@ return {
       },
       sources = {
         explorer = {
+          finder = explorer_with_fresh_git_status,
           hidden = true,
           ignored = true,
           exclude = { ".DS_Store", ".localized", ".*_history" },
@@ -152,7 +175,8 @@ return {
             },
           },
         },
-        files = quick_open,
+        files = { layout = quick_open.layout, finder = with_notes_at_home("files") },
+        grep = { finder = with_notes_at_home("grep") },
         buffers = quick_open,
         recent = quick_open,
         smart = quick_open,

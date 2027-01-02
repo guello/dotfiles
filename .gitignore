@@ -24,6 +24,7 @@
 !/.config/nodenv/
 !/.config/npm/
 !/.config/nvim/
+/.config/nvim/cheatsheet.txt
 !/.config/rex/
 /.config/rex/ssh_config
 !/.config/rubocop/

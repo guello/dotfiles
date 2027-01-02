@@ -101,6 +101,15 @@ end
 
 Snacks.keymap.set("n", "<leader>cp", toggle_github_preview, { ft = "markdown", desc = "GitHub Preview" })
 
+-- Search in files
+vim.keymap.set("n", "<leader>sf", function()
+  require("grug-far").open({
+    transient = true,
+    windowCreationCommand = "topleft 60vsplit",
+    engines = { ripgrep = { extraArgs = "--context=1 --smart-case" } },
+  })
+end, { desc = "Search in Files" })
+
 -- Cheatsheet
 vim.keymap.set("n", "<leader>k", function()
   require("config.cheatsheet").toggle()

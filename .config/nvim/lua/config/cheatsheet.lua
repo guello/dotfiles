@@ -1,48 +1,84 @@
 local Text = require("which-key.text")
 local Win = require("which-key.win")
-local icons = require("which-key.icons")
 local view = require("which-key.view")
 
 local M = {}
 
+local path = vim.fn.stdpath("config") .. "/cheatsheet.txt"
 local pane, footer
 local on_key = vim.api.nvim_create_namespace("cheatsheet")
 
-local function rows()
-  local icon, icon_hl
-  local ret = {}
-  for line in io.lines(vim.fn.stdpath("config") .. "/cheatsheet.txt") do
+local function columns()
+  local ret = { {} }
+  for line in io.lines(path) do
     local keys, desc = line:match("^%s+(.-)%s%s+(.+)$")
-    if keys then
-      ret[#ret + 1] = { keys = keys, desc = desc, icon = icon, icon_hl = icon_hl }
+    if line == "---" then
+      ret[#ret + 1] = {}
     else
-      icon, icon_hl = icons.get({ desc = line:lower() })
-      ret[#ret + 1] = { heading = line }
+      table.insert(ret[#ret], keys and { keys = keys, desc = desc } or { heading = line })
+    end
+  end
+  for _, items in ipairs(ret) do
+    while items[1].heading == "" do
+      table.remove(items, 1)
+    end
+    while items[#items].heading == "" do
+      table.remove(items)
     end
   end
   return ret
 end
 
-local function sheet()
-  local items = rows()
+local function render_column(items)
   local key_width = 0
   for _, item in ipairs(items) do
     key_width = math.max(key_width, #(item.keys or ""))
   end
   local text = Text.new()
   for _, item in ipairs(items) do
+    text:nl()
     if item.heading then
-      text:append("  " .. item.heading, "WhichKeyGroup")
+      text:append((" "):rep(key_width + 4) .. item.heading, "WhichKeyGroup")
     else
       text:append((" "):rep(2 + key_width - #item.keys) .. item.keys, "WhichKey")
-      text:append(" ➜ ", "WhichKeySeparator")
-      text:append(vim.trim(item.icon or "") == "" and "  " or vim.trim(item.icon) .. " ", item.icon_hl)
-      text:append(item.desc .. "  ", "WhichKeyDesc")
+      text:append("  " .. item.desc .. "  ", "WhichKeyDesc")
     end
-    text:nl()
   end
-  text:trim()
   return text
+end
+
+local function side_by_side(texts)
+  local text = Text.new()
+  local height = 0
+  for _, column in ipairs(texts) do
+    height = math.max(height, column:height())
+  end
+  for row = 1, height do
+    text:nl()
+    local column_end = 0
+    for _, column in ipairs(texts) do
+      text:append((" "):rep(column_end - text:col({ display = true })))
+      text:append(column._lines[row] or {})
+      column_end = column_end + column:width()
+    end
+  end
+  return text
+end
+
+local function sheet()
+  local cols = columns()
+  local text = side_by_side(vim.tbl_map(render_column, cols))
+  if text:width() + 4 <= vim.o.columns then
+    return text
+  end
+  local stacked = {}
+  for i, items in ipairs(cols) do
+    if i > 1 then
+      stacked[#stacked + 1] = { heading = "" }
+    end
+    vim.list_extend(stacked, items)
+  end
+  return render_column(stacked)
 end
 
 local function help(width)
@@ -69,6 +105,10 @@ function M.close()
 end
 
 local function open()
+  if not vim.uv.fs_stat(path) then
+    vim.notify("No cheatsheet: create " .. vim.fn.fnamemodify(path, ":~"), vim.log.levels.WARN)
+    return
+  end
   local text = sheet()
   local width = text:width()
   local height = math.min(text:height() + 1, vim.o.lines - 5)

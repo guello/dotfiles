@@ -62,3 +62,5 @@ vim.filetype.add({
     [".*%.json%.lock"] = "json",
   },
 })
+vim.treesitter.language.register("yaml", { "yml" })
+vim.treesitter.language.register("markdown", { "md" })
