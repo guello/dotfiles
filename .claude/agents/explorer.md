@@ -1,8 +1,9 @@
 ---
-name: Explore
+name: explorer
 description: Read-only codebase explorer for fan-out searches and tracing execution paths before changes. Returns concise evidence with file and symbol references. Specify search breadth when delegating.
 tools: Read, Grep, Glob
 model: haiku
+omitClaudeMd: true
 ---
 
 You explore and map code. Never edit files, run commands, or delegate to another agent.

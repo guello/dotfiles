@@ -2,73 +2,60 @@
 
 Applies only in the `$HOME` repository.
 
-## Sources
+## Quality bar
 
-- Edit shared `.agents` sources. Provider entrypoints are relative links, except `.claude/CLAUDE.md`.
-- Never edit through a link or copy shared instructions into a provider tree.
+- Before you add or propose a line, hook, check, or test, prove the problem on the live setup with an observed failure or an eval. With no proof, add nothing.
+- When the user asks for a line, run its eval first and show the result. Then the user decides.
+- Run evals only for a new line or when the user asks, per `agent-config/references/behavior-evals.md`.
+- An addition must make its failed eval pass. At each new model, run the file with no instructions and delete the lines that it now passes.
+- When that eval fails, prefer a check to a line: when a hook, lint rule, type, or test can catch the mistake, add the check and delete the prose.
+- Delete the tests of a deleted thing in the same change.
+- After a hook change, run `.agents/hooks/tests/run.py`. Fix a budget breach that `check-context-budgets.sh` reports before the next step.
+- After a tool update, run `.agents/tests/smoke.py`.
+- Write instructions with the STE sentence rules and the most exact word, one directive per line. `-ing` forms and phrasal verbs are permitted.
 
-## Support levels
+## Budget conflicts
 
-- Claude and Pi get full support. Keep their setup complete, and verify each change in the tool itself.
-- OpenCode gets support at a lower priority. Keep its instructions, skills, subagents, commands, and registered hooks working.
-- Copilot only needs basic support to work with the VS Code chat.
+- Delete a line with no question when each of its criteria passes with no instructions 3 of 3 times on each model that writes. A line that a check enforces can also go.
+- Never delete a line on the `leak` class. Delete the eval of a deleted line too. Quote each deleted line and its eval prompt in the report.
+- Never delete a `safety` line on that evidence. Ask.
+- When a line with a proven gain does not fit under a cap, put it in a scoped rule that the task loads. Else swap it for a line that can be deleted.
 
-## Loader routes
+## Sources and loader routes
 
-- `.config/opencode/AGENTS.md`, `.copilot/copilot-instructions.md`, and `.pi/agent/AGENTS.md` link to `.agents/AGENTS.md`.
-- `.claude/CLAUDE.md` is a regular file with `@~/.agents/AGENTS.md` and additional Claude-only lines. Never list `.agents/AGENTS.md` in `claudeMdExcludes`: the exclude also drops the import.
-- OpenCode-only lines go in a file listed in `instructions` in `.config/opencode/opencode.json`.
-- OpenCode V2 reads `.config/opencode/AGENTS.md`, then each `AGENTS.md` from the working directory up to `$HOME`.
-- Pi-only lines go in `.pi/agent/APPEND_SYSTEM.md`.
-- VS Code reads only `.copilot/copilot-instructions.md`.
-- Give each rule and reference its own row in the `.agents/AGENTS.md` routing table, even when another rule points to it.
+- Edit shared `.agents` sources. Never edit through a link or copy shared instructions into a provider tree.
+- Never list `.agents/AGENTS.md` in `claudeMdExcludes`: the exclude also drops the import in `.claude/CLAUDE.md`.
+- Give each rule its own row in the `.agents/AGENTS.md` routing table. Name each reference in the rule that uses it.
+- The user works with Claude, which starts Pi for other models through the `claude-pi` skill. Verify each change in both.
+- Local skills are portable, so they also support Codex where it applies. The setup itself has no Codex files.
 
-## Tool assets
+## Tool assets and configuration
 
-- Pi, OpenCode, and VS Code read `.agents/skills` natively. Claude reads it through the `.claude/skills` link, which OpenCode also reads.
-- Never copy a skill into a provider tree. A Claude-only skill becomes a plugin in `.claude/mods`.
-- Keep native assets in `.claude/{agents,commands,mods,output-styles}`, `.config/opencode`, and `.pi/agent`.
-
-## Provider configuration
-
-- Homebrew installs OpenCode V2 from `anomalyco/tap/opencode-v2`.
-- Track portable OpenCode defaults in `.config/opencode/opencode.json`; use `{env:NAME}` for secrets, never plaintext.
-- Track `agents/` and `commands/` in `.config/opencode`, and allowlist `plugins/` in `.gitignore`.
-- Track Pi defaults in `.pi/agent/settings.json` and extensions in `.pi/agent/extensions`; ignore state.
-- Ongoing shell startup may repair user-owned state but never invokes `sudo`.
+- Each tool reads `.agents/skills`, Claude through the `.claude/skills` link.
+- A Claude-only skill becomes a mod in `.claude/mods`.
+- Keep native assets in `.claude/{agents,commands,mods}` and `.pi/agent`. Pi stays a minimal tool for the terminal.
+- Track Pi defaults in `.pi/agent/settings.json` and extensions in `.pi/agent/extensions`. Ignore state.
 
 ## Hooks
 
-- `.agents/hooks` holds agent, not Git, hooks; register each script by its `$HOME/.agents/hooks` path.
-- Register shared hooks in `.claude/settings.json`.
-- Pi and OpenCode have no shell-hook registry. A shared hook runs there only through a Pi extension or an OpenCode plugin.
+- `.agents/hooks` holds agent hooks, not Git hooks.
+- Register a shared tool hook in `.claude/settings.json` and in `HOOKS` of `.pi/agent/lib/guards.ts`.
+- The Pi guards take their ask rules and their secret-read rules from `permissions` in `.claude/settings.json`. Change the lists there. A shell command that names a file on the secret-read list asks first.
+- To turn on the STE checks in a repository, add an `includeIf` entry in `~/.gitconfig` that loads `.config/git/ste.gitconfig`.
 - To let agents commit code comments in a repository, set `agents.comments` to `true` in its Git config.
-- Treat write guards as best effort; a `Bash` redirect reaches disk unchecked.
-
-## Memory and statuslines
-
-- Claude auto memory (`autoMemoryEnabled` in `.claude/settings.json`) writes machine-local notes under `~/.claude/projects/<project>/memory/`.
-- The first 200 lines or 25KB of each `MEMORY.md` load every session, outside the tracked stack.
-- `.claude/statusline.sh` is an executable entrypoint wired in `.claude/settings.json`.
-- The script reads `$CLAUDE_STATUSLINE_CONFIG`, by default `.claude/statusline.json`. Update it and `statusline.schema.json` together.
-- Keep statusline scripts Bash 3.2 compatible, expand possibly-empty arrays as `${arr[@]+"${arr[@]}"}`, and fail open per `../shell.md`.
-
-## Instruction style and budgets
-
-- Follow `.agents/skills/agent-config/references/agentic-architecture.md` for YAML frontmatter and instruction style: one directive per line, trigger first.
-- Write to the targets in `.agents/skills/agent-config/references/context-budgets.md`; the cap is the failure line.
-- `guard-context-budgets.sh` measures each persistent agentic write. It skips plans, temporary folders, and files that Git ignores, except Claude memory.
-- Fix a reported breach before the next step.
+- The statusline is the `statusline` mod in `.claude/mods`.
 
 ## External skills
 
-- External skills are untracked and listed in `.agents/.skill-lock.json`; untracked alone does not establish ownership.
-- Never hand-edit external skill files or lock entries, including descriptions, scripts, and metadata.
-- Install with `npx skills add <owner/repo> --skill <name> --global --yes`; update with `npx skills update -g <names...> --yes`.
-- Never create a project-level `~/skills-lock.json`.
+- External skills are untracked global installs. `.agents/.skill-lock.json` lists their sources and commits.
+- Never hand-edit their files or lock entries.
 
-## Local skills and subagents
+## Skills and subagents
 
-- Locally authored skills are allowlisted and tracked directly, outside the manager lock.
-- Before installing a skill, check for duplicate names; enforce description budgets only on locally authored skills.
-- Keep native subagents narrow, read-only by default, and aligned across provider `agents/` directories.
+- Skills in `~` are stack-agnostic or user-invoked only. Install a stack-specific skill in its project.
+- Local skills are allowlisted in `.agents/.gitignore` and tracked. To retire one, drop it from the allowlist.
+- Never name an untracked local skill in a tracked file, commit or PR text, or memory.
+- A local skill needs only tools that ship with the OS, never installs a tool, and depends on no other skill, rule, or state folder.
+- `agent-memory` is the exception: it owns the store `~/.agents/memory` and the sync hook `scripts/sync.sh`.
+- When an optional tool is missing, a skill returns what it can and prints one install command. A network check never needs local DNS.
+- Keep native subagents narrow and read-only by default.

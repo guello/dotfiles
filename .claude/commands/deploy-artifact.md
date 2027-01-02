@@ -34,7 +34,9 @@ Put a page online for this request: $ARGUMENTS
 - Run `cf auth whoami`. With no login, ask the user to run `! cf auth login`, and stop.
 - Run `cf workers deployments list --worker <worker>`. When it finds the Worker, this deploy is an update.
 - Make sure that the name servers of the domain are at Cloudflare. If they are not, stop.
-- Find the A, AAAA, and CNAME records of the address at `1.1.1.1`, and open the address. Write down what is there now.
+- Find the A, AAAA, and CNAME records of the address with `curl` at `https://cloudflare-dns.com/dns-query`. Never use `dig`.
+- When a record exists, open the address and write down what is there now. When none exists, do not open it before the deploy.
+- A router can keep the answer for an address with no record, and then the new site does not open for 30 minutes.
 - Never skip this check. Without a terminal, `cf` replaces the DNS records and the site of an address and does not ask.
 
 ## Ask, then deploy
