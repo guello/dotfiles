@@ -1,29 +1,162 @@
 # guello/dotfiles
 
-Portable, version-controlled macOS setup including tools for Zsh, Homebrew, SSH, Node.js, AI agents, and more.
+Portable, version-controlled macOS setup.
 
 > [!WARNING]
 > This setup is highly opinionated. Fork it, read it, and remove what you do not want or need. Use everything at your own risk.
 
-## What is inside
+## Features
 
-- **[Tracked home folder](/.gitignore)**: the root `.gitignore` ignores everything but the allowed paths.
-- **[Homebrew](/.config/homebrew/Brewfile)**: one managed, synchronized Brewfile for formulae, casks, and App Store apps.
-- **[Zsh](/.config/zsh)**: Oh My Zsh setup with custom plugins and themes.
-- **[Runtimes](/.config/zsh/plugins/lts)**: Node.js, Python, and Ruby managed with nodenv, pyenv, and rbenv.
-- **[npm](/.config/npm/package.json)**: a tracked `package.json` for global packages. Each new Node.js version that nodenv installs gets the same packages.
-- **[Git](/.config/git)**: signed commits, `delta` diffs, checks before each push.
-- **[AI agents](/.agents)**: one set of instructions, skills, and hooks for Claude Code and Pi.
-- **Editors**: [Neovim](/.config/nvim), the default, and [Vim](/.config/vim).
-- **Terminal**: [Rex](/.config/rex) and [lazygit](/.config/lazygit).
-- **[Launch agents](/.config/launchd)**: jobs that macOS starts at login or on a schedule.
+- **[Tracked home directory](/.gitignore)**: the root `.gitignore` ignores everything but what is manually allowed.
+- **[Homebrew](/.config/homebrew/Brewfile)**: one managed Brewfile for formulae, casks, and App Store apps.
+- **[Zsh](/.config/zsh)**: custom Oh My Zsh setup with enhanced plugins, functions, and themes.
+- **[Runtimes](/.config/zsh/plugins/lts)**: managed Node.js, Python, and Ruby installations.
+- **[npm](/.config/npm/package.json)**: one `package.json` to track and auto-install global packages with each new Node.js version.
+- **[Git](/.config/git)**: signed commits, `delta` diffs, checks and guards before each push.
+- **[AI agents](/.agents)**: set of instructions, skills, and hooks for Claude Code and Pi.
+- **[Launch agents](/.config/launchd)**: useful jobs starting at login or on a schedule.
+- **[Editor](/.config/nvim)**: Neovim and [lazygit](/.config/lazygit).
+- **[Terminal](/.config/rex)**: Rex with custom key bindings and modes.
+
+## Architecture
+
+```sh
+~
+├── .agents/
+│   ├── hooks/
+│   │   ├── check-commit-question  # require the commit skill
+│   │   ├── check-context-budgets  # report agent files that are too long
+│   │   ├── check-new-test         # verify if a new test is necessary
+│   │   ├── check-package-manager  # block wrong package managers
+│   │   ├── check-question         # ask with question tools only
+│   │   ├── check-subagent-model   # require a model for general subagents
+│   │   ├── check-writing          # block text that breaks writing rules
+│   │   ├── format-edited-file     # format edited file
+│   │   └── name-session           # auto assign a short kebab-case name
+│   ├── rules/
+│   │   ├── dotfiles/              # this repository
+│   │   ├── browser                # browser work and ui
+│   │   ├── cloud                  # claude cloud instructions and jobs
+│   │   ├── comparisons            # products, libraries, tools
+│   │   ├── design                 # interfaces and visual styles
+│   │   ├── github                 # issues and pull requests
+│   │   ├── motion                 # animations
+│   │   ├── sentry                 # sentry
+│   │   ├── shell                  # shell scripts and containers
+│   │   ├── typescript             # typescript, react, next.js
+│   │   └── vercel                 # vercel cli
+│   ├── skills/
+│   │   ├── agent-config/          # set up and audit agent configuration
+│   │   ├── agent-memory/          # clean the memory and sync it
+│   │   ├── ask-me/                # question an idea until it is clear
+│   │   ├── claude-pi/             # run models through pi
+│   │   ├── commit/                # split and commit changes
+│   │   ├── docs/                  # write and audit documentation
+│   │   ├── find-root-cause/       # prove the cause of a bug before the fix
+│   │   ├── notes/                 # save and find notes, prompts, and tasks
+│   │   ├── session-history/       # search and read past sessions
+│   │   └── social-reader/         # read posts and discussions
+│   └── AGENTS.md
+├── .claude/
+│   ├── agents/
+│   │   ├── code-reviewer          # review finished changes
+│   │   ├── explorer               # explore code
+│   │   └── pi                     # run a task through pi
+│   ├── commands/
+│   │   ├── deploy-artifact        # publish an artifact to cloudflare
+│   │   ├── dispatch               # run a task in a separate session
+│   │   └── spawn                  # run a subagent
+│   └── mods/
+│       ├── artifact-controls/     # switch the variants of an artifact
+│       ├── attach/                # move a remote session to the background
+│       ├── checklist/             # build checklist artifacts
+│       ├── delete/                # delete a session and its data
+│       ├── mentions/              # mention sessions, artifacts, folders
+│       ├── pi/                    # use pi in background sessions and subagents
+│       ├── shell/                 # run a command without context
+│       ├── statusline/            # show git, model, context, and limits
+│       ├── timestamps/            # show the time of each message
+│       ├── typescript-lsp/        # enhanced typescript language server
+│       └── web/                   # open the session on claude.ai
+├── .config/
+│   ├── agent-browser/
+│   ├── btop/
+│   ├── commitlint/
+│   ├── git/
+│   │   ├── hooks/
+│   │   │   ├── audit-lockfile     # block known vulnerabilities
+│   │   │   ├── check-autosquash   # block fixup and squash commits
+│   │   │   ├── check-comments     # block new code comments by agents
+│   │   │   ├── check-workflows    # lint github workflows
+│   │   │   ├── commit-msg         # check the commit message
+│   │   │   └── pre-push           # check scripts, format, paths, and secrets
+│   ├── hex/
+│   ├── homebrew/
+│   ├── launchd/
+│   │   ├── claude-jobs-prune      # delete old claude code job folders
+│   │   ├── claude-remote-control  # control claude code from another device
+│   │   └── ssh-add                # load the ssh key at login
+│   ├── lazygit/
+│   ├── mole/
+│   ├── nodenv/
+│   ├── npm/
+│   ├── nvim/
+│   ├── rex/
+│   ├── rubocop/
+│   ├── terminal-browser/
+│   ├── vim/
+│   └── zsh/
+│       ├── functions/
+│       │   ├── ask                # ask a model one quick question
+│       │   ├── compinit           # start completions faster
+│       │   ├── lss                # show the size of each subfolder
+│       │   ├── mkdircd            # create a folder and go to it
+│       │   └── rmm                # delete all folders with a name
+│       ├── plugins/
+│       │   ├── brewfile/          # keep the brewfile in sync
+│       │   ├── completions/       # cache completions of other tools
+│       │   ├── git-shortcuts/     # short alias for each git alias
+│       │   ├── google/            # search google
+│       │   ├── launchd/           # install and repair launch agents
+│       │   ├── lts/               # install the latest runtimes
+│       │   ├── mole/              # docker cleanup and app uninstalls
+│       │   ├── name-check/        # check if a project name is free
+│       │   ├── npm-global/        # record global npm packages
+│       │   ├── plugin/            # load and update zsh plugins
+│       │   └── quarantine/        # manage the macos quarantine attribute
+│       ├── themes/
+│       │   ├── host               # user, host, and folder
+│       │   ├── shell              # zsh version only
+│       │   └── squanchy           # git, runtimes, and updates (active)
+│       ├── aliases                # short commands
+│       ├── directories            # short folder names, such as ~dev
+│       └── title                  # current folder in the terminal title
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── agent_task             # task for a coding agent
+│   │   ├── bug_report             # something does not work
+│   │   ├── config                 # allow blank issues
+│   │   └── maintenance            # updates and refactoring
+│   └── workflows/
+│       ├── codeql                 # security scan
+│       └── update-skills          # weekly check for skill updates
+└── .pi/agent/
+    └── extensions/
+        ├── guards/                # run the shared hooks and permissions
+        ├── inbox/                 # messages between sessions
+        ├── memory/                # load and sync the shared memory
+        ├── name-session/          # give each session a short name
+        ├── router/                # pick a model by task and quota
+        ├── web-fetch/             # read a web page, pdf, or json file
+        └── ask-user-question      # ask with choices
+```
 
 ## Installation
 
 Choose one mode:
 
-- **Upstream**: your home folder becomes a Git repository that tracks this one, so `git pull` gets my changes.
-- **Single**: you copy the files one time, all or only some areas. Your home folder gets no Git repository and no updates.
+- **Upstream**: the home folder becomes a Git repository and `git pull` gets the changes.
+- **Single**: the files are copied once, all or only some areas. The home folder gets no Git repository and no updates.
 
 ### With an agent
 
@@ -33,7 +166,7 @@ Send the following to your coding agent:
 Follow https://raw.githubusercontent.com/guello/dotfiles/main/.github/INSTALL.md.
 ```
 
-The agent follows [INSTALL.md](INSTALL.md) to compare the repository with your Mac and changes nothing before you approve its plan.
+The agent follows [INSTALL.md](INSTALL.md) to compare the repository with the current machine and proposes a plan.
 
 ### Manual setup
 
@@ -165,7 +298,7 @@ Then open Hex, download the speech model, connect the calendar, and add your nam
 `Downloads`, `Movies`, `Music`, and `Pictures` are in iCloud Drive. Photos, Music, TV, and iMovie libraries are in `~/Library`.
 
 > [!CAUTION]
-> This snippet replaces the folders with a symbolic link, make a backup first. The terminal needs Full Disk Access, in `System Settings > Privacy & Security`.
+> This snippet replaces each folder with a symbolic link. Make a backup first. The terminal needs Full Disk Access, in `System Settings > Privacy & Security`.
 
 <details>
 <summary>Show the snippet</summary>
