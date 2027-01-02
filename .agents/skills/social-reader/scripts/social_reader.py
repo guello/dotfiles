@@ -47,8 +47,8 @@ def public_host(host):
         found = [item[4][0].split("%")[0] for item in socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)]
     except OSError as error:
         if proxied:
-            return ""  # Only the proxy can resolve names here.
-        raise Fail("cannot resolve '%s': %s" % (host, error))
+            return ""
+        raise Fail("cannot resolve '%s': %s" % (host, error)) from None
     if not found or any(not ipaddress.ip_address(address).is_global for address in found):
         raise Fail("'%s' does not resolve to a public address." % host, EXIT_USAGE)
     return "" if proxied else sorted(found, key=lambda address: ":" in address)[0]
@@ -60,9 +60,9 @@ def as_dict(value):
 
 def run_tool(cmd, timeout, data=None):
     try:
-        return subprocess.run(cmd, input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+        return subprocess.run(cmd, input=data, capture_output=True, timeout=timeout)
     except subprocess.TimeoutExpired:
-        raise Fail("%s did not finish in %d seconds" % (os.path.basename(cmd[0]), timeout))
+        raise Fail("%s did not finish in %d seconds" % (os.path.basename(cmd[0]), timeout)) from None
 
 
 def last_line(proc):
@@ -75,7 +75,19 @@ def http(url, headers=None, data=None, timeout=25, pin=None):
     headers = dict(headers or {})
     curl = shutil.which("curl")
     if curl:
-        cmd = [curl, "-q", "-sS", "-g", "--compressed", "-m", str(timeout), "-A", UA, "-w", "\n%{http_code} %{redirect_url}"]
+        cmd = [
+            curl,
+            "-q",
+            "-sS",
+            "-g",
+            "--compressed",
+            "-m",
+            str(timeout),
+            "-A",
+            UA,
+            "-w",
+            "\n%{http_code} %{redirect_url}",
+        ]
         cmd += ["--proto", "=https", "--max-filesize", "30000000"]
         if pin is None:
             cmd += ["-L", "--proto-redir", "=https", "--max-redirs", "5"]
@@ -84,10 +96,10 @@ def http(url, headers=None, data=None, timeout=25, pin=None):
         if headers:
             cmd += ["-H", "@-"]
         if data is not None:
-            cmd += ["--data-binary", data]
+            cmd += ["--data-raw", data]
         cmd.append(url)
         lines = "".join("%s: %s\n" % pair for pair in headers.items())
-        proc = subprocess.run(cmd, input=lines.encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        proc = subprocess.run(cmd, input=lines.encode(), capture_output=True)
         if proc.returncode != 0:
             reason = proc.stderr.decode("utf-8", "replace").strip() or "curl exit %d" % proc.returncode
             raise Fail("network error for %s: %s" % (urlparse(url).netloc, reason))
@@ -127,8 +139,10 @@ def http(url, headers=None, data=None, timeout=25, pin=None):
             raw, status, found = response.read(), response.status, response.headers
     except urllib.error.HTTPError as error:
         raw, status, found = error.read(), error.code, error.headers
-    except Exception as error:
-        raise Fail("network error for %s: %s (install curl if Python has no TLS support)" % (urlparse(url).netloc, error))
+    except Exception as error:  # noqa: BLE001
+        raise Fail(
+            "network error for %s: %s (install curl if Python has no TLS support)" % (urlparse(url).netloc, error)
+        ) from None
     if found.get("Content-Encoding") == "gzip":
         raw = gzip.decompress(raw)
     return status, raw.decode("utf-8", "replace"), found.get("Location") or ""
@@ -174,6 +188,8 @@ class _Text(HTMLParser):
             self.out.append("\n")
         elif tag == "li":
             self.out.append("\n- ")
+        elif tag in ("td", "th"):
+            self.out.append(" | ")
         elif tag == "pre":
             self.pre += 1
             self.out.append("\n\n```\n")
@@ -239,7 +255,7 @@ def epoch(value):
 
 
 def stats(*pairs):
-    return ", ".join("{:,} {}".format(value, label) for value, label in pairs if isinstance(value, int))
+    return ", ".join(f"{value:,} {label}" for value, label in pairs if isinstance(value, int))
 
 
 def count_nodes(nodes):
@@ -334,7 +350,9 @@ def read_x(match, args):
             unique.append(reply)
     flat = unique
     for reply in flat:
-        by_id[reply.get("id")] = node(fx_handle(reply), epoch(reply.get("created_timestamp")), fx_stats(reply), fx_body(reply))
+        by_id[reply.get("id")] = node(
+            fx_handle(reply), epoch(reply.get("created_timestamp")), fx_stats(reply), fx_body(reply)
+        )
     for reply in flat:
         parent = by_id.get(as_dict(reply.get("replying_to")).get("status"))
         (parent["replies"] if parent else roots).append(by_id[reply.get("id")])
@@ -356,7 +374,11 @@ def read_x(match, args):
         "date": epoch(status.get("created_timestamp")),
         "stats": fx_stats(status),
         "reader": "FxEmbed (api.fxtwitter.com)",
-        "images": [photo.get("url") for post in (thread if len(thread) > 1 else [status]) for photo in (post.get("media") or {}).get("photos") or []],
+        "images": [
+            photo.get("url")
+            for post in (thread if len(thread) > 1 else [status])
+            for photo in (post.get("media") or {}).get("photos") or []
+        ],
         "body": body,
         "replies": roots,
         "reply_total": status.get("replies"),
@@ -373,14 +395,18 @@ def read_x_fallback(sid, handle, error):
     parts += [media_line(item) for item in data.get("media_extended") or []]
     quoted = data.get("qrt")
     if quoted:
-        parts.append("Quoted post by @%s:\n%s" % (quoted.get("user_screen_name") or "unknown", quoted.get("text") or ""))
+        parts.append(
+            "Quoted post by @%s:\n%s" % (quoted.get("user_screen_name") or "unknown", quoted.get("text") or "")
+        )
     notes = ["FxEmbed failed (%s). The vxtwitter fallback gives no replies and only a preview of an X Article." % error]
     return {
         "title": "Post by @%s" % (data.get("user_screen_name") or handle),
         "url": data.get("tweetURL") or "https://x.com/i/status/" + sid,
         "author": "%s (@%s)" % (data.get("user_name") or "", data.get("user_screen_name") or handle),
         "date": epoch(data.get("date_epoch")),
-        "stats": stats((data.get("likes"), "likes"), (data.get("retweets"), "reposts"), (data.get("replies"), "replies")),
+        "stats": stats(
+            (data.get("likes"), "likes"), (data.get("retweets"), "reposts"), (data.get("replies"), "replies")
+        ),
         "reader": "vxtwitter fallback (api.vxtwitter.com)",
         "body": "\n\n".join(part for part in parts if part),
         "replies": [],
@@ -403,12 +429,17 @@ def bsky_body(post):
     quoted = embed.get("record") or {}
     quoted = quoted.get("record") or quoted
     if (quoted.get("value") or {}).get("text"):
-        parts.append("Quoted post by @%s:\n%s" % ((quoted.get("author") or {}).get("handle") or "unknown", quoted["value"]["text"]))
+        parts.append(
+            "Quoted post by @%s:\n%s"
+            % ((quoted.get("author") or {}).get("handle") or "unknown", quoted["value"]["text"])
+        )
     return "\n\n".join(part for part in parts if part)
 
 
 def bsky_stats(post):
-    return stats((post.get("likeCount"), "likes"), (post.get("repostCount"), "reposts"), (post.get("replyCount"), "replies"))
+    return stats(
+        (post.get("likeCount"), "likes"), (post.get("repostCount"), "reposts"), (post.get("replyCount"), "replies")
+    )
 
 
 def bsky_node(view):
@@ -454,7 +485,9 @@ def read_bsky(match, args):
         "date": root["date"],
         "stats": root["stats"],
         "reader": "Bluesky public API (public.api.bsky.app)",
-        "images": [image.get("fullsize") for image in embed.get("images") or (embed.get("media") or {}).get("images") or []],
+        "images": [
+            image.get("fullsize") for image in embed.get("images") or (embed.get("media") or {}).get("images") or []
+        ],
         "body": root["body"],
         "replies": root["replies"],
         "reply_total": post.get("replyCount"),
@@ -500,11 +533,26 @@ def gh_rest(path):
     if gh:
         proc = run_tool([gh, "api", path], 40)
         if proc.returncode == 0:
-            return json.loads(proc.stdout.decode("utf-8", "replace"))
+            return gh_json(proc)
+        if not re.search(r"auth|log ?in|401|credential", last_line(proc), re.I):
+            raise Fail("GitHub API failed: %s" % last_line(proc))
     headers = {"Accept": "application/vnd.github+json"}
     if gh_token():
         headers["Authorization"] = "Bearer " + gh_token()
     return get_json("https://api.github.com/" + path, headers=headers, what="GitHub")
+
+
+def gh_json(proc):
+    try:
+        return json.loads(proc.stdout.decode("utf-8", "replace"))
+    except ValueError:
+        raise Fail("GitHub returned data that is not JSON.") from None
+
+
+def graphql_data(body):
+    if body.get("errors") and not body.get("data"):
+        raise Fail("GitHub GraphQL failed: %s" % (body["errors"][0].get("message") or "unknown error"))
+    return body.get("data") or {}
 
 
 def gh_graphql(query, variables):
@@ -513,13 +561,16 @@ def gh_graphql(query, variables):
     if gh:
         proc = run_tool([gh, "api", "graphql", "--input", "-"], 40, payload.encode())
         if proc.returncode == 0:
-            return json.loads(proc.stdout.decode("utf-8", "replace")).get("data") or {}
+            return graphql_data(gh_json(proc))
         if not re.search(r"auth|log ?in|401|credential", last_line(proc), re.I):
             raise Fail("GitHub GraphQL failed: %s" % last_line(proc))
     if gh_token():
         headers = {"Authorization": "Bearer " + gh_token(), "Content-Type": "application/json"}
-        return get_json("https://api.github.com/graphql", headers=headers, data=payload, what="GitHub").get("data") or {}
-    raise Fail("GitHub Discussions need the gh CLI signed in (gh auth login) or a GH_TOKEN or GITHUB_TOKEN variable.", EXIT_TOOL)
+        return graphql_data(get_json("https://api.github.com/graphql", headers=headers, data=payload, what="GitHub"))
+    raise Fail(
+        "GitHub Discussions need the gh CLI signed in (gh auth login) or a GH_TOKEN or GITHUB_TOKEN variable.",
+        EXIT_TOOL,
+    )
 
 
 def gh_login(obj):
@@ -535,14 +586,15 @@ replies(first:20){totalCount nodes{body createdAt author{login}}}}}}}}"""
 def read_github(match, args):
     owner, repo, kind, number = match.group("owner"), match.group("repo"), match.group("kind"), match.group("id")
     if owner in (".", "..", "orgs") or repo in (".", ".."):
-        raise Fail("Not a repository link. For an organization discussion, use its repository discussion URL.", EXIT_USAGE)
+        raise Fail(
+            "Not a repository link. For an organization discussion, use its repository discussion URL.", EXIT_USAGE
+        )
     if kind == "discussions":
         return read_github_discussion(owner, repo, int(number))
     base = "repos/%s/%s/issues/%s" % (owner, repo, number)
-    # With a token, fetch the first comments page while the issue loads. Without one, keep the 60 requests an hour.
-    early = shutil.which("gh") or gh_token()
+    authenticated = shutil.which("gh") or gh_token()
     with ThreadPoolExecutor(max_workers=1) as pool:
-        first = pool.submit(gh_rest, base + "/comments?per_page=100&page=1") if early else None
+        first = pool.submit(gh_rest, base + "/comments?per_page=100&page=1") if authenticated else None
         issue = gh_rest(base)
     comments, page = [], 1
     while len(comments) < (issue.get("comments") or 0) and page <= 3:
@@ -551,12 +603,14 @@ def read_github(match, args):
             break
         comments += batch
         page += 1
-    # GitHub counts deleted and hidden comments, so trust the count only when paging stopped early.
-    total = max(len(comments), issue.get("comments") or 0) if page > 3 else len(comments)
+    hit_page_cap = page > 3
+    total = max(len(comments), issue.get("comments") or 0) if hit_page_cap else len(comments)
     wanted = args.replies if args.replies is not None else 20
     notes = []
     if len(comments) > wanted:
-        ranked = sorted(comments, key=lambda c: (-((c.get("reactions") or {}).get("total_count") or 0), -c["id"]))[:wanted]
+        ranked = sorted(comments, key=lambda c: (-((c.get("reactions") or {}).get("total_count") or 0), -c["id"]))[
+            :wanted
+        ]
         keep = set(c["id"] for c in ranked)
         notes.append("Comments shown are the %d with the most reactions, in time order." % wanted)
         comments = [c for c in comments if c["id"] in keep]
@@ -580,7 +634,9 @@ def read_github(match, args):
     labels = ", ".join(label.get("name") or "" for label in issue.get("labels") or [])
     if labels:
         notes.append("Labels: " + labels)
-    summary = stats(((issue.get("reactions") or {}).get("total_count"), "reactions"), (issue.get("comments"), "comments"))
+    summary = stats(
+        ((issue.get("reactions") or {}).get("total_count"), "reactions"), (issue.get("comments"), "comments")
+    )
     return {
         "title": "%s #%s: %s" % ("PR" if is_pull else "Issue", number, issue.get("title") or ""),
         "url": issue.get("html_url") or "https://github.com/%s/%s/%s/%s" % (owner, repo, kind, number),
@@ -609,7 +665,9 @@ def read_github_discussion(owner, repo, number):
         label = stats((comment.get("upvoteCount"), "upvotes"))
         if comment.get("isAnswer"):
             label = "ACCEPTED ANSWER, " + label
-        replies.append(node(gh_login(comment.get("author")), iso(comment.get("createdAt")), label, comment.get("body"), children))
+        replies.append(
+            node(gh_login(comment.get("author")), iso(comment.get("createdAt")), label, comment.get("body"), children)
+        )
     total = (discussion.get("comments") or {}).get("totalCount")
     category = (discussion.get("category") or {}).get("name") or ""
     answered = "answered" if discussion.get("answer") else "unanswered"
@@ -618,7 +676,9 @@ def read_github_discussion(owner, repo, number):
         "url": discussion.get("url"),
         "author": gh_login(discussion.get("author")),
         "date": iso(discussion.get("createdAt")),
-        "stats": ", ".join(p for p in [category, answered, stats((discussion.get("upvoteCount"), "upvotes"), (total, "comments"))] if p),
+        "stats": ", ".join(
+            p for p in [category, answered, stats((discussion.get("upvoteCount"), "upvotes"), (total, "comments"))] if p
+        ),
         "reader": "GitHub GraphQL API",
         "body": discussion.get("body") or "",
         "replies": replies,
@@ -645,7 +705,15 @@ def read_stackexchange(match, args):
         ident = str(found[0]["question_id"])
     wanted = args.replies if args.replies is not None else 5
     with ThreadPoolExecutor(max_workers=1) as pool:
-        later = pool.submit(se_get, "questions/%s/answers" % ident, site, filter="withbody", sort="votes", order="desc", pagesize=max(1, min(wanted, 100)))
+        later = pool.submit(
+            se_get,
+            "questions/%s/answers" % ident,
+            site,
+            filter="withbody",
+            sort="votes",
+            order="desc",
+            pagesize=max(1, min(wanted, 100)),
+        )
         questions = se_get("questions/" + ident, site, filter="withbody").get("items") or []
     if not questions:
         raise Fail("Stack Exchange returned no question %s on %s" % (ident, site))
@@ -667,7 +735,11 @@ def read_stackexchange(match, args):
         "url": question.get("link"),
         "author": html.unescape((question.get("owner") or {}).get("display_name") or ""),
         "date": epoch(question.get("creation_date")),
-        "stats": stats((question.get("score"), "score"), (question.get("view_count"), "views"), (question.get("answer_count"), "answers")),
+        "stats": stats(
+            (question.get("score"), "score"),
+            (question.get("view_count"), "views"),
+            (question.get("answer_count"), "answers"),
+        ),
         "reader": "Stack Exchange API (api.stackexchange.com)",
         "body": to_text(question.get("body")),
         "replies": replies,
@@ -689,7 +761,7 @@ def read_discourse(match, args):
     try:
         topic = get_json("%s/t/%s.json" % (base, topic_id), what=match.group("host"), guard=True)
     except Fail as error:
-        raise Fail("%s. This reader needs a public Discourse forum." % str(error).rstrip("."), error.code)
+        raise Fail("%s. This reader needs a public Discourse forum." % str(error).rstrip("."), error.code) from None
     stream = topic.get("post_stream") or {}
     posts = list(stream.get("posts") or [])
     if not posts:
@@ -713,7 +785,14 @@ def read_discourse(match, args):
         if post.get("post_number") == accepted:
             label = "ACCEPTED ANSWER, " + label
         likes = stats((discourse_likes(post), "likes"))
-        replies.append(node("@" + (post.get("username") or "unknown"), iso(post.get("created_at")), ", ".join(p for p in [label, likes] if p), to_text(post.get("cooked"))))
+        replies.append(
+            node(
+                "@" + (post.get("username") or "unknown"),
+                iso(post.get("created_at")),
+                ", ".join(p for p in [label, likes] if p),
+                to_text(post.get("cooked")),
+            )
+        )
     notes = []
     tags = [tag.get("name") if isinstance(tag, dict) else tag for tag in topic.get("tags") or []]
     if tags:
@@ -726,7 +805,9 @@ def read_discourse(match, args):
         "url": "%s/t/%s/%s" % (base, topic.get("slug") or "topic", topic_id),
         "author": "@" + (first.get("username") or "unknown"),
         "date": iso(topic.get("created_at")),
-        "stats": stats((topic.get("posts_count"), "posts"), (topic.get("views"), "views"), (topic.get("like_count"), "likes")),
+        "stats": stats(
+            (topic.get("posts_count"), "posts"), (topic.get("views"), "views"), (topic.get("like_count"), "likes")
+        ),
         "reader": "Discourse JSON (%s)" % match.group("host"),
         "body": to_text(first.get("cooked")),
         "replies": replies,
@@ -777,11 +858,15 @@ def transcript_text(events):
 
 def caption_track(info, lang):
     manual, auto = info.get("subtitles") or {}, info.get("automatic_captions") or {}
-    choices = [(manual, key, "manual captions") for key in [lang] + sorted(k for k in manual if k.startswith(lang + "-"))]
+    choices = [
+        (manual, key, "manual captions") for key in [lang] + sorted(k for k in manual if k.startswith(lang + "-"))
+    ]
     choices += [(auto, key, "auto-generated captions") for key in (lang + "-orig", lang)]
     for tracks, key, label in choices:
         for entry in tracks.get(key) or []:
             if entry.get("ext") == "json3" and str(entry.get("url") or "").startswith("https://"):
+                if tracks is auto and key == lang and any(k.endswith("-orig") and k != lang + "-orig" for k in auto):
+                    label = "auto-translated captions"
                 return key, label, entry["url"]
     return None
 
@@ -789,7 +874,14 @@ def caption_track(info, lang):
 def read_youtube(match, args):
     video = match.group("id")
     url = "https://www.youtube.com/watch?v=" + video
-    doc = {"title": "YouTube video " + video, "url": url, "reader": "YouTube oEmbed", "body": "", "replies": [], "notes": []}
+    doc = {
+        "title": "YouTube video " + video,
+        "url": url,
+        "reader": "YouTube oEmbed",
+        "body": "",
+        "replies": [],
+        "notes": [],
+    }
     try:
         meta = get_json("https://www.youtube.com/oembed?format=json&url=" + quote(url, safe=""), what="YouTube oEmbed")
         doc.update({"title": meta.get("title") or doc["title"], "author": meta.get("author_name") or ""})
@@ -797,22 +889,40 @@ def read_youtube(match, args):
         doc["notes"].append("No oEmbed metadata: %s" % error)
     tool = find_ytdlp()
     if not tool:
-        doc["notes"].append("No transcript: yt-dlp is not installed. Ask the user before you install it: %s" % ytdlp_hint())
+        doc["notes"].append(
+            "No transcript: yt-dlp is not installed. Ask the user before you install it: %s" % ytdlp_hint()
+        )
         doc["exit"] = EXIT_TOOL
         return doc
     lang = (args.lang or "en").strip()
-    proc = run_tool(tool + ["--ignore-config", "-J", "--skip-download", "--ignore-no-formats-error", "--no-playlist", "--no-warnings", "--socket-timeout", "15", url], 120)
+    proc = run_tool(
+        tool
+        + [
+            "--ignore-config",
+            "-J",
+            "--skip-download",
+            "--ignore-no-formats-error",
+            "--no-playlist",
+            "--no-warnings",
+            "--socket-timeout",
+            "15",
+            url,
+        ],
+        120,
+    )
     try:
         info = json.loads(proc.stdout.decode("utf-8", "replace"))
     except ValueError:
-        raise Fail("yt-dlp failed: %s" % last_line(proc))
+        raise Fail("yt-dlp failed: %s" % last_line(proc)) from None
     date = info.get("upload_date") or ""
     doc.update(
         {
             "title": info.get("title") or doc["title"],
             "author": info.get("channel") or info.get("uploader") or doc.get("author") or "",
             "date": "%s-%s-%s" % (date[:4], date[4:6], date[6:8]) if len(date) == 8 else "",
-            "stats": stats((info.get("view_count"), "views"), (info.get("like_count"), "likes"), (info.get("duration"), "seconds")),
+            "stats": stats(
+                (info.get("view_count"), "views"), (info.get("like_count"), "likes"), (info.get("duration"), "seconds")
+            ),
             "reader": "yt-dlp",
         }
     )
@@ -820,29 +930,46 @@ def read_youtube(match, args):
     track = caption_track(info, lang)
     if track:
         captions = get_json(track[2], what="YouTube captions")
-        parts.append("## Transcript (%s, %s)\n\n%s" % (track[0], track[1], transcript_text(captions.get("events") or [])))
+        parts.append(
+            "## Transcript (%s, %s)\n\n%s" % (track[0], track[1], transcript_text(captions.get("events") or []))
+        )
         doc["body"] = "\n\n".join(parts)
         return doc
     doc["body"] = "\n\n".join(parts)
     manual = sorted(key for key in info.get("subtitles") or {} if key != "live_chat")
     originals = sorted(key for key in info.get("automatic_captions") or {} if key.endswith("-orig"))
-    doc["notes"].append("No transcript in '%s'. Languages with captions: %s. Retry with --lang <code>." % (lang, ", ".join(manual + originals) or "none"))
+    doc["notes"].append(
+        "No transcript in '%s'. Languages with captions: %s. Retry with --lang <code>."
+        % (lang, ", ".join(manual + originals) or "none")
+    )
     doc["exit"] = EXIT_FETCH
     return doc
 
 
 def read_reddit(match, args):
-    raise Fail("Reddit blocks automated readers and has no open API. Ask the user to paste the thread. Do not use mirrors, archives, or proxies.", EXIT_USAGE)
+    raise Fail(
+        "Reddit blocks automated readers and has no open API. Ask the user to paste the thread. Do not use mirrors, archives, or proxies.",
+        EXIT_USAGE,
+    )
 
 
 SE_HOSTS = r"(?:[a-z0-9-]+\.)*(?:stackoverflow\.com|stackexchange\.com|superuser\.com|serverfault\.com|askubuntu\.com|mathoverflow\.net|stackapps\.com)"
 ROUTES = [
-    (r"(?:mobile\.)?(?:x|twitter|fxtwitter|vxtwitter|fixupx|fixvx)\.com/(?:(?P<user>[A-Za-z0-9_]+)|i/web|i)/(?:status|statuses|article)/(?P<id>\d+)", read_x),
+    (
+        r"(?:mobile\.)?(?:x|twitter|fxtwitter|vxtwitter|fixupx|fixvx)\.com/(?:(?P<user>[A-Za-z0-9_]+)|i/web)/(?:status|statuses|article)/(?P<id>\d+)",
+        read_x,
+    ),
     (r"bsky\.app/profile/(?P<user>[^/?#]+)/post/(?P<id>[A-Za-z0-9]+)", read_bsky),
     (r"news\.ycombinator\.com/item\?(?:.*&)?id=(?P<id>\d+)", read_hn),
-    (r"github\.com/(?P<owner>[A-Za-z0-9_.-]+)/(?P<repo>[A-Za-z0-9_.-]+)/(?P<kind>issues|pull|discussions)/(?P<id>\d+)", read_github),
+    (
+        r"github\.com/(?P<owner>[A-Za-z0-9_.-]+)/(?P<repo>[A-Za-z0-9_.-]+)/(?P<kind>issues|pull|discussions)/(?P<id>\d+)",
+        read_github,
+    ),
     (r"(?P<host>%s)/(?P<kind>questions|q|a)/(?P<id>\d+)" % SE_HOSTS, read_stackexchange),
-    (r"(?:(?:(?:m|music)\.)?youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/)|youtu\.be/)(?P<id>[A-Za-z0-9_-]{11})", read_youtube),
+    (
+        r"(?:(?:(?:m|music)\.)?youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/)|youtu\.be/)(?P<id>[A-Za-z0-9_-]{11})",
+        read_youtube,
+    ),
     (r"(?:[a-z0-9-]+\.)?(?:reddit\.com|redd\.it)/", read_reddit),
     (r"(?P<host>[^/?#]+)/t/(?:[^/?#]*[^/?#\d][^/?#]*/)?(?P<id>\d+)(?:[/?#]|$)", read_discourse),
 ]
@@ -879,7 +1006,13 @@ def reply_lines(item, depth, max_depth, reply_chars, shown):
 def render(doc, args):
     limit = args.max_chars
     head = [NOTICE, "", "# " + (doc.get("title") or "Untitled"), ""]
-    for label, key in (("Source", "url"), ("Author", "author"), ("Date (UTC)", "date"), ("Stats", "stats"), ("Reader", "reader")):
+    for label, key in (
+        ("Source", "url"),
+        ("Author", "author"),
+        ("Date (UTC)", "date"),
+        ("Stats", "stats"),
+        ("Reader", "reader"),
+    ):
         if doc.get(key):
             head.append("- %s: %s" % (label, doc[key]))
     head += ["- Note: " + note for note in doc.get("notes") or []]
@@ -892,7 +1025,7 @@ def render(doc, args):
     total = max(doc.get("reply_total") or 0, count_nodes(replies))
     shown = 0
     if replies and wanted > 0:
-        text += "\n\n## Replies\n"
+        text = text.rstrip("\n") + "\n\n## Replies\n"
         for item in replies[:wanted]:
             tally = [0]
             block = "\n" + "\n".join(reply_lines(item, 0, max_depth, reply_chars, tally))
@@ -927,11 +1060,22 @@ def search_hn(args):
 
 
 def search_stackexchange(args):
-    data = se_get("search/advanced", args.site or "stackoverflow", q=" ".join(args.query), sort="relevance", order="desc", pagesize=args.limit)
+    data = se_get(
+        "search/advanced",
+        args.site or "stackoverflow",
+        q=" ".join(args.query),
+        sort="relevance",
+        order="desc",
+        pagesize=args.limit,
+    )
     rows = []
     for item in data.get("items") or []:
         flag = "answered" if item.get("is_answered") else "unanswered"
-        meta = "%s | %s | %s" % (stats((item.get("score"), "score"), (item.get("answer_count"), "answers")), flag, epoch(item.get("creation_date")))
+        meta = "%s | %s | %s" % (
+            stats((item.get("score"), "score"), (item.get("answer_count"), "answers")),
+            flag,
+            epoch(item.get("creation_date")),
+        )
         rows.append((html.unescape(item.get("title") or ""), item.get("link"), meta))
     return "Stack Exchange (%s)" % (args.site or "stackoverflow"), None, rows
 
@@ -947,14 +1091,26 @@ def search_github(args):
         found = gh_graphql(DISCUSSION_SEARCH, {"q": query, "n": args.limit}).get("search") or {}
         for item in found.get("nodes") or []:
             state = "answered" if item.get("answer") else "unanswered"
-            counts = stats((item.get("upvoteCount"), "upvotes"), ((item.get("comments") or {}).get("totalCount"), "comments"))
-            rows.append((item.get("title"), item.get("url"), "%s | %s | %s" % (counts, state, iso(item.get("createdAt")))))
+            counts = stats(
+                (item.get("upvoteCount"), "upvotes"), ((item.get("comments") or {}).get("totalCount"), "comments")
+            )
+            rows.append(
+                (item.get("title"), item.get("url"), "%s | %s | %s" % (counts, state, iso(item.get("createdAt"))))
+            )
         return "GitHub Discussions", found.get("discussionCount"), rows
     data = gh_rest("search/issues?" + urlencode({"q": query, "per_page": args.limit}))
     for item in data.get("items") or []:
         kind = "PR" if "pull_request" in item else "issue"
-        counts = stats((item.get("comments"), "comments"), ((item.get("reactions") or {}).get("total_count"), "reactions"))
-        rows.append((item.get("title"), item.get("html_url"), "%s, %s | %s | %s" % (kind, item.get("state"), counts, iso(item.get("created_at")))))
+        counts = stats(
+            (item.get("comments"), "comments"), ((item.get("reactions") or {}).get("total_count"), "reactions")
+        )
+        rows.append(
+            (
+                item.get("title"),
+                item.get("html_url"),
+                "%s, %s | %s | %s" % (kind, item.get("state"), counts, iso(item.get("created_at"))),
+            )
+        )
     return "GitHub issues and PRs", data.get("total_count"), rows
 
 
@@ -968,9 +1124,18 @@ def search_discourse(args):
         blurbs.setdefault(post.get("topic_id"), post.get("blurb") or "")
     rows = []
     for topic in (data.get("topics") or [])[: args.limit]:
-        meta = "%s | %s" % (stats((topic.get("posts_count"), "posts"), (topic.get("like_count"), "likes")), iso(topic.get("created_at")))
+        meta = "%s | %s" % (
+            stats((topic.get("posts_count"), "posts"), (topic.get("like_count"), "likes")),
+            iso(topic.get("created_at")),
+        )
         blurb = clip(blurbs.get(topic.get("id")) or "", 200)
-        rows.append((topic.get("title"), "https://%s/t/%s/%s" % (host, topic.get("slug"), topic.get("id")), meta + ("\n   " + blurb if blurb else "")))
+        rows.append(
+            (
+                topic.get("title"),
+                "https://%s/t/%s/%s" % (host, topic.get("slug"), topic.get("id")),
+                meta + ("\n   " + blurb if blurb else ""),
+            )
+        )
     return "Discourse (%s)" % host, None, rows
 
 
@@ -987,7 +1152,12 @@ def search_youtube(args):
         except ValueError:
             continue
         seconds = int(item.get("duration") or 0)
-        meta = "%s | %d:%02d | %s" % (item.get("channel") or "", seconds // 60, seconds % 60, stats((item.get("view_count"), "views")))
+        meta = "%s | %d:%02d | %s" % (
+            item.get("channel") or "",
+            seconds // 60,
+            seconds % 60,
+            stats((item.get("view_count"), "views")),
+        )
         rows.append((item.get("title"), "https://www.youtube.com/watch?v=%s" % item.get("id"), meta))
     if not rows and proc.returncode != 0:
         raise Fail("yt-dlp failed: %s" % last_line(proc))
@@ -1009,14 +1179,20 @@ def run_search(args):
     if site == "reddit":
         read_reddit(None, args)
     if site in NO_SEARCH:
-        raise Fail("%s has no free search API. Use your web search tool, then read each result URL with the read command." % NO_SEARCH[site], EXIT_USAGE)
+        raise Fail(
+            "%s has no free search API. Use your web search tool, then read each result URL with the read command."
+            % NO_SEARCH[site],
+            EXIT_USAGE,
+        )
     if site not in SEARCHERS:
         raise Fail("Unknown search site '%s'. Choose one of: %s." % (site, ", ".join(sorted(SEARCHERS))), EXIT_USAGE)
     name, total, rows = SEARCHERS[site](args)
     if args.json:
-        print(json.dumps({"notice": NOTICE, "results": [{"title": t, "url": u, "meta": m} for t, u, m in rows]}, indent=2))
+        print(
+            json.dumps({"notice": NOTICE, "results": [{"title": t, "url": u, "meta": m} for t, u, m in rows]}, indent=2)
+        )
         return 0
-    counted = "%d of %s results" % (len(rows), "{:,}".format(total)) if isinstance(total, int) else "%d results" % len(rows)
+    counted = "%d of %s results" % (len(rows), f"{total:,}") if isinstance(total, int) else "%d results" % len(rows)
     print("%s\n\n# %s search: %s (%s)\n" % (NOTICE, name, " ".join(args.query), counted))
     for index, (title, link, meta) in enumerate(rows, 1):
         print("%d. %s\n   %s\n   %s" % (index, title, link, meta))
@@ -1058,31 +1234,33 @@ def save_images(doc):
     def one(pair):
         index, url = pair
         media = re.match(r"https://pbs\.twimg\.com/media/([\w-]+)", url)
-        if media:  # A medium JPEG stays readable at a third of the original's size.
+        if media:
             url = "https://pbs.twimg.com/media/%s?format=jpg&name=medium" % media.group(1)
         elif url.startswith("https://cdn.bsky.app/") and not re.search(r"@\w+$", url):
-            url += "@jpeg"  # Bluesky serves WebP unless the link names a format.
+            url += "@jpeg"
         kind = re.search(r"(?:\.|format=|@)(png|jpe?g|webp|gif)\b", url)
         path = os.path.join(folder, "%d.%s" % (index, kind.group(1) if kind else "jpg"))
         try:
             if save_file(url, path):
                 return path
-            os.remove(path)  # A failed download can leave a part of the file.
-        except Exception:
+            os.remove(path)
+        except Exception:  # noqa: BLE001
             pass
         return None
 
     try:
         with ThreadPoolExecutor(max_workers=10) as pool:
             files = [path for path in pool.map(one, enumerate(urls, 1)) if path]
-    except Exception:
+    except Exception:  # noqa: BLE001
         files = []
     if not files:
         shutil.rmtree(folder, ignore_errors=True)
     else:
         doc["image_files"] = files
         count = "%d" % len(files) if len(files) == len(urls) else "%d of %d" % (len(files), len(urls))
-        doc.setdefault("notes", []).append("Images: %s saved in %s. Open the files to see them, in post order." % (count, folder))
+        doc.setdefault("notes", []).append(
+            "Images: %s saved in %s. Open the files to see them, in post order." % (count, folder)
+        )
     return doc
 
 
@@ -1093,8 +1271,13 @@ def read_one(url, args):
         return save_images(reader(match, args))
     except Fail as error:
         return {"title": "Not read: " + url, "url": url, "error": str(error), "exit": error.code}
-    except Exception as error:
-        return {"title": "Not read: " + url, "url": url, "error": "unexpected %s: %s" % (type(error).__name__, error), "exit": EXIT_FETCH}
+    except Exception as error:  # noqa: BLE001
+        return {
+            "title": "Not read: " + url,
+            "url": url,
+            "error": "unexpected %s: %s" % (type(error).__name__, error),
+            "exit": EXIT_FETCH,
+        }
 
 
 def share(needs, limit):
@@ -1147,15 +1330,23 @@ def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
-    parser = argparse.ArgumentParser(prog="social_reader.py", description="Read and search posts, threads, and transcripts on community sites.")
+    parser = argparse.ArgumentParser(
+        prog="social_reader.py", description="Read and search posts, threads, and transcripts on community sites."
+    )
     commands = parser.add_subparsers(dest="command")
     sites = "Sites: X, Bluesky, Hacker News, GitHub issues, pull requests and discussions, Stack Exchange, Discourse forums, YouTube."
-    read = commands.add_parser("read", help="print one post, thread, question, topic, or transcript as Markdown", description=sites)
-    read.add_argument("urls", nargs="+", metavar="url", help="one or more links; several are read in parallel and share --max-chars")
+    read = commands.add_parser(
+        "read", help="print one post, thread, question, topic, or transcript as Markdown", description=sites
+    )
+    read.add_argument(
+        "urls", nargs="+", metavar="url", help="one or more links; several are read in parallel and share --max-chars"
+    )
     read.add_argument("--replies", type=count, help="top-level replies to print (default 20, Stack Exchange 5)")
     read.add_argument("--depth", type=count, help="reply nesting depth (default 3)")
     read.add_argument("--reply-chars", type=count, help="characters to print for each reply")
-    read.add_argument("--max-chars", type=count, default=24000, help="total output budget, 0 for no limit (default 24000)")
+    read.add_argument(
+        "--max-chars", type=count, default=24000, help="total output budget, 0 for no limit (default 24000)"
+    )
     read.add_argument("--lang", help="transcript language code for YouTube (default en)")
     read.add_argument("--json", action="store_true", help="print the normalized data as JSON")
     search = commands.add_parser("search", help="search one site: hn, stackexchange, github, discourse, youtube")
@@ -1166,7 +1357,9 @@ def main(argv=None):
     search.add_argument("--comments", action="store_true", help="hn only: search comments, not stories")
     search.add_argument("--site", help="stackexchange only: site name such as superuser (default stackoverflow)")
     search.add_argument("--repo", help="github only: owner/name")
-    search.add_argument("--discussions", action="store_true", help="github only: search Discussions (needs gh or GH_TOKEN)")
+    search.add_argument(
+        "--discussions", action="store_true", help="github only: search Discussions (needs gh or GH_TOKEN)"
+    )
     search.add_argument("--host", help="discourse only: forum host such as forum.cursor.com")
     search.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -1178,7 +1371,12 @@ def main(argv=None):
     except Fail as error:
         sys.stderr.write("social-reader: %s\n" % error)
         return error.code
-    except Exception as error:
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 1
+    except KeyboardInterrupt:
+        return 130
+    except Exception as error:  # noqa: BLE001
         sys.stderr.write("social-reader: unexpected %s: %s\n" % (type(error).__name__, error))
         return EXIT_FETCH
 
