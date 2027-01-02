@@ -107,7 +107,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.agents/hooks/autoname-session.sh",
+            "command": "$HOME/.agents/hooks/name-session.sh",
             "timeout": 20
           }
         ]
@@ -135,16 +135,16 @@
         ]
       },
       {
-        "matcher": "Edit|Write|MultiEdit",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.agents/hooks/guard-committed-writing.sh",
+            "command": "$HOME/.agents/hooks/check-writing.sh",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "$HOME/.agents/hooks/guard-managed-files.sh",
+            "command": "$HOME/.agents/hooks/check-new-test.sh",
             "timeout": 5
           }
         ]
@@ -154,12 +154,32 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.agents/hooks/guard-committed-writing.sh",
+            "command": "$HOME/.agents/hooks/check-writing.sh",
+            "if": "Bash(*git*)",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "$HOME/.agents/hooks/guard-remote-execution.sh",
+            "command": "$HOME/.agents/hooks/check-writing.sh",
+            "if": "Bash(*gh *)",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.agents/hooks/check-package-manager.sh",
+            "if": "Bash(*npm*)",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.agents/hooks/check-package-manager.sh",
+            "if": "Bash(*yarn*)",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.agents/hooks/check-package-manager.sh",
+            "if": "Bash(*bun*)",
             "timeout": 5
           }
         ]
@@ -167,7 +187,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
@@ -176,7 +196,7 @@
           },
           {
             "type": "command",
-            "command": "$HOME/.agents/hooks/guard-context-budgets.sh",
+            "command": "$HOME/.agents/hooks/check-context-budgets.sh",
             "timeout": 10
           }
         ]
