@@ -135,7 +135,13 @@ return {
         { section = "startup" },
       },
     },
-    lazygit = { win = { width = 0, height = 0 } },
+    lazygit = {
+      theme = {
+        selectedLineBgColor = { bg = "SnacksPickerListCursorLine" },
+        unstagedChangesColor = { fg = "SnacksPickerGitStatusDeleted" },
+      },
+      win = { width = 0, height = 0 },
+    },
     notifier = { top_down = false },
     picker = {
       icons = {

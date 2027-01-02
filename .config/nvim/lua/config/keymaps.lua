@@ -114,3 +114,12 @@ end, { desc = "Search in Files" })
 vim.keymap.set("n", "<leader>k", function()
   require("config.cheatsheet").toggle()
 end, { desc = "Cheatsheet" })
+
+-- Lazygit
+vim.keymap.set("n", "<leader>gg", function()
+  require("config.lazygit").open(LazyVim.root.git())
+end, { desc = "Lazygit (Root Dir)" })
+
+vim.keymap.set("n", "<leader>gG", function()
+  require("config.lazygit").open(vim.fn.getcwd())
+end, { desc = "Lazygit (cwd)" })

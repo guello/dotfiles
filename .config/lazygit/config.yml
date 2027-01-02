@@ -2,17 +2,19 @@ os:
   editPreset: nvim
 
 gui:
-  splitDiff: always
   nerdFontsVersion: 3
   filterMode: fuzzy
   showDivergenceFromBaseBranch: arrowAndNumber
-  showNumstatInFilesView: true
+  showRootItemInFileTree: false
+  shrinkSidePanelsToContent: true
+  sidePanels:
+    - [files, worktrees]
+    - [branches, remotes, tags]
+    - [commits, reflog, stash]
 
 git:
   diffRenderers:
     - name: delta
-      command: delta --paging=never --width={{width}} {{if gt .width 160}}--side-by-side{{end}}
+      command: delta --{{colorScheme}} --features=claude-{{colorScheme}} --paging=never --width={{width}}
     - name: delta (side by side)
-      command: delta --dark --paging=never --side-by-side --width={{width}}
-    - type: rawGit
-      name: git
+      command: delta --{{colorScheme}} --features=claude-{{colorScheme}} --paging=never --side-by-side --width={{width}}

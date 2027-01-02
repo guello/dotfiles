@@ -60,6 +60,46 @@
 [delta]
   navigate = true
   line-numbers = true
+[delta "claude-light"]
+  syntax-theme = GitHub
+  inspect-raw-lines = false
+  keep-plus-minus-markers = true
+  zero-style = syntax
+  plus-style = "syntax #dcffdc"
+  plus-emph-style = "syntax #b2ffb2"
+  minus-style = "#333333 #ffdcdc"
+  minus-emph-style = "#333333 #ffc7c7"
+  file-modified-label = ""
+  file-style = "#1f2328 bold"
+  file-decoration-style = "#d0d7de ul"
+  hunk-header-style = omit
+  line-numbers-left-format = "{nm:>4} "
+  line-numbers-right-format = "{np:>4} "
+  line-numbers-left-style = line
+  line-numbers-right-style = line
+  line-numbers-zero-style = "#5f5f5f"
+  line-numbers-plus-style = "#146e2d #dcffdc"
+  line-numbers-minus-style = "#b91523 #ffdcdc"
+[delta "claude-dark"]
+  syntax-theme = Monokai Extended
+  inspect-raw-lines = false
+  keep-plus-minus-markers = true
+  zero-style = syntax
+  plus-style = "syntax #022800"
+  plus-emph-style = "syntax #044700"
+  minus-style = "#f8f8f2 #3d0100"
+  minus-emph-style = "#f8f8f2 #5c0200"
+  file-modified-label = ""
+  file-style = "#e6edf3 bold"
+  file-decoration-style = "#30363d ul"
+  hunk-header-style = omit
+  line-numbers-left-format = "{nm:>4} "
+  line-numbers-right-format = "{np:>4} "
+  line-numbers-left-style = line
+  line-numbers-right-style = line
+  line-numbers-zero-style = "#a8a8a8"
+  line-numbers-plus-style = "#78e178 #022800"
+  line-numbers-minus-style = "#e17373 #3d0100"
 [column]
   ui = auto
 [color "branch"]
