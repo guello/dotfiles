@@ -1,7 +1,7 @@
 export LANG=en_US.UTF-8
 export XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-~/.config}
+[[ -S $SSH_AUTH_SOCK ]] || export SSH_AUTH_SOCK=$(launchctl getenv SSH_AUTH_SOCK)
 
-# Editor
 if [[ -n $SSH_CONNECTION ]]; then
   export EDITOR='vim'
 else

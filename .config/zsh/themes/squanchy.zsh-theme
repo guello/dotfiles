@@ -165,7 +165,7 @@ _git_segment() {
   flags+=${deleted}${modified}${untracked}
   [[ -n $flags ]] && flags+="%{$reset_color%}"
 
-  local segment="%F{#b45f43}${_GIT_BRANCH}${ref}%f${flags}"
+  local segment="%F{209}${_GIT_BRANCH}${ref}%f${flags}"
   local icon
   _git_remote_icon icon
   if [[ -n $icon ]]; then

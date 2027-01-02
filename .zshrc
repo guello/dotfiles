@@ -7,7 +7,7 @@ ZSH_THEME=squanchy
 ZSH_COMPDUMP=${XDG_CACHE_HOME:-~/.cache}/zsh/zcompdump-$ZSH_VERSION
 [[ -d ${ZSH_COMPDUMP:h} ]] || mkdir -p ${ZSH_COMPDUMP:h}
 ZSH_DISABLE_COMPFIX=true
-autoload -Uz $ZSH_CUSTOM/functions/*(N.:t)
+autoload -Uz $ZSH_CUSTOM/functions/*(N.)
 
 HIST_STAMPS=yyyy-mm-dd
 zle_highlight+=(paste:none)
