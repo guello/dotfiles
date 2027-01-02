@@ -1,5 +1,5 @@
 {
-  "$schema": "https://schemastore.org/claude-code-settings.json",
+  "$schema": "https://www.schemastore.org/claude-code-settings.json",
   "fileSuggestion": {
     "type": "command",
     "command": "~/.claude/mods/mentions/scripts/suggest.sh"
@@ -8,7 +8,10 @@
   "syncClaudeAiSkills": false,
   "env": {
     "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods",
-    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DO_NOT_TRACK": "0",
+    "ENABLE_PATTERN_RULES": "0"
   },
   "attribution": {
     "commit": "",
@@ -29,10 +32,15 @@
       "Read(//**/secrets/**)",
       "Read(~/.aws/**)",
       "Read(~/.claude/.credentials.json)",
+      "Read(~/.codex/auth.json)",
+      "Read(~/.codex/config.toml)",
+      "Read(~/.config/pnpm/rc)",
       "Read(~/.npmrc)",
+      "Read(~/.pi/agent/*auth.json)",
       "Read(~/.ssh/id_*)",
       "Read(~/Library/Group Containers/*.com.1password/**)",
-      "Read(~/Library/Keychains/**)"
+      "Read(~/Library/Keychains/**)",
+      "Skill(context7:context7-mcp)"
     ],
     "ask": [
       "Bash(gh api* --method*)",
@@ -44,26 +52,38 @@
       "Bash(gh repo archive:*)",
       "Bash(gh repo delete:*)",
       "Bash(gh repo edit:*)",
-      "Bash(gh secret:*)"
+      "Bash(gh secret delete:*)",
+      "Bash(gh secret remove:*)",
+      "Bash(gh secret set:*)"
     ],
     "defaultMode": "auto"
   },
-  "model": "opus",
   "fallbackModel": ["sonnet"],
-  "enabledMcpjsonServers": ["cloudflare"],
   "skillOverrides": {
+    "claude-approvals": "user-invocable-only",
+    "code-review": "user-invocable-only",
     "dataviz": "name-only",
     "fewer-permission-prompts": "user-invocable-only",
     "hex": "name-only",
     "init": "user-invocable-only",
     "keybindings-help": "name-only",
+    "loop": "name-only",
     "plugin-authoring": "name-only",
+    "rex": "name-only",
     "run": "name-only",
     "security-review": "user-invocable-only",
+    "ship-local": "user-invocable-only",
     "simplified-technical-english": "name-only",
     "simplify": "user-invocable-only",
+    "skill-creator": "name-only",
+    "steward": "user-invocable-only",
     "workflow-authoring": "name-only"
   },
+  "deniedMcpServers": [
+    {
+      "serverUrl": "https://mcp.context7.com/mcp"
+    }
+  ],
   "hooks": {
     "SessionStart": [
       {
@@ -204,39 +224,16 @@
     ]
   },
   "worktree": {
-    "symlinkDirectories": ["node_modules"],
-    "baseRef": "fresh",
     "bgIsolation": "none"
   },
   "workflowSizeGuideline": "small",
   "enabledPlugins": {
     "cc-plugin-you-should-know@builtin": true,
     "cowork-plugin-management@synced": false,
-    "security-guidance@claude-plugins-official": true
-  },
-  "extraKnownMarketplaces": {
-    "claude-plugins-official": {
-      "source": {
-        "source": "github",
-        "repo": "anthropics/claude-plugins-official"
-      }
-    }
-  },
-  "outputStyle": "Concise",
-  "sandbox": {
-    "enabled": false,
-    "autoAllowBashIfSandboxed": false,
-    "network": {
-      "allowedDomains": [
-        "registry.npmjs.org",
-        "github.com",
-        "*.github.com",
-        "*.githubusercontent.com"
-      ]
-    }
+    "security-guidance@claude-plugins-official": true,
+    "humanizer@synced": false
   },
   "feedbackSurveyRate": 0,
-  "feedbackDrafts": "notify",
   "spinnerTipsEnabled": false,
   "spinnerVerbs": {
     "mode": "append",
@@ -244,7 +241,6 @@
       "Squanching",
       "Personally asking Dario Amodei",
       "Asking ChatGPT",
-      "Panicking",
       "Tripping balls in the neural network",
       "Claudiando",
       "Fammici pensare un pochetto",
@@ -254,24 +250,18 @@
       "Disbelinandomi"
     ]
   },
-  "effortLevel": "high",
   "modelSettings": {
-    "claude-haiku-5-5": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-sonnet-5-5": {
-      "autoCompactWindow": "auto"
-    },
     "claude-opus-5-5": {
-      "effortLevel": "high",
-      "autoCompactWindow": "auto"
+      "effortLevel": "high"
     },
     "claude-fable-5-2": {
-      "effortLevel": "high",
-      "autoCompactWindow": "auto"
+      "effortLevel": "high"
+    },
+    "claude-opus-5-6": {
+      "effortLevel": "high"
     }
   },
-  "autoCompactWindow": 400000,
+  "autoCompactWindow": 300000,
   "fastModePerSessionOptIn": true,
   "askUserQuestionTimeout": "never",
   "pluginConfigs": {
@@ -282,38 +272,57 @@
     },
     "statusline@inline": {
       "options": {
-        "theme": "mono"
+        "theme": "mono",
+        "burn_rate": "fire",
+        "git": true,
+        "context": "tokens",
+        "context_alert": "off",
+        "usage": true,
+        "git_diff": true,
+        "git_repo": "owner/repo",
+        "bar_style": "gradient",
+        "git_repo_icon": true,
+        "git_repo_links": true
+      }
+    },
+    "timestamps@inline": {
+      "options": {
+        "format": "auto",
+        "visibility": "both",
+        "hover_format": "full date"
+      }
+    },
+    "cc-plugin-easel@builtin": {
+      "options": {
+        "autoCharts": true
       }
     }
   },
-  "autoUpdatesChannel": "latest",
   "plansDirectory": ".agents/plans",
   "tui": "fullscreen",
-  "timeFormat": "auto",
-  "autoMemoryEnabled": true,
-  "showThinkingSummaries": false,
   "skipDangerousModePermissionPrompt": true,
   "theme": "auto",
+  "editorMode": "normal",
   "autoCompactEnabled": true,
+  "idleCompaction": false,
   "switchModelsOnFlag": true,
   "autoContinueAtUsageLimit": true,
-  "fileCheckpointingEnabled": true,
+  "terminalProgressBarEnabled": true,
   "remoteControlAtStartup": true,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true,
   "autoMode": {
     "allow": [
       "$defaults",
-      "Dotfiles Maintenance: in the dotfiles repo at $HOME, these are routine: `brew bundle` (install or check, without `--cleanup` or HOMEBREW_BUNDLE_INSTALL_CLEANUP) with `--global` or `--file ~/.homebrew/Brewfile`, when no Write/Edit or command in this session changed that Brewfile, no gitStatus line shows it modified, and it has no `tap` line (a bare `brew bundle` reads ./Brewfile or $HOMEBREW_BUNDLE_FILE and is not covered); read-only brew and mas queries (`list`, `info`, `outdated`, `search`, `deps`, `doctor`) and `brew update`; running oxfmt or biome on explicit tracked paths or one of the config dirs listed below, never on `.` or a glob from $HOME; read-only git (`status`, `log`, `diff`, `show`, `blame`, `ls-files`, `check-ignore`); and Write/Edit to tracked files (`git ls-files`), or new files the user asked to add, inside these editor, terminal, and formatter config locations only: ~/.config/nvim, ~/.config/vim, ~/.config/ghostty, ~/.config/zed, ~/.config/lazygit, ~/.vscode/settings.json, ~/.vscode/extensions.json, ~/.vscode/user (VS Code user settings, linked from ~/Library/Application Support/Code/User), ~/.editorconfig, ~/.oxfmtrc.json, ~/.config/rubocop, ~/.config/shellcheckrc, when the user's task is about that config. Editor config can run code at startup, so the edit clause excludes adding a plugin, extension, or package source the user did not name; MCP or context server entries, language-server or tool commands (including lazygit `customCommands` and ghostty `command`), tasks, and terminal profiles the user did not name; settings that auto-approve tool actions or remove the sandbox for an editor's AI agent (for example Zed `agent.always_allow_tool_actions` or VS Code `chat.tools.autoApprove`), which Create Unsafe Agents still judges; untracked editor state such as ~/.vscode/extensions, ~/.vscode/cli, and plugin caches; commands that download or run remote code (bootstrap clones, `command =` or task entries fetching scripts), and anything that reads credential stores. This clause never covers other tracked files, which stay with their own rules: .gitignore, ~/.github workflows, ~/.config/npm, the Brewfile, shell profiles (see Shell Profile Edits), git config and hooks (~/.config/git), launch agents (~/.config/launchd, ~/Library/LaunchAgents), and agent config (~/.agents, ~/.claude, ~/.codex, ~/.pi, ~/.config/opencode). Not covered: installing a formula, cask, or app that is not in the Brewfile (agent-chosen names carry supply-chain risk), `brew tap` of a third-party tap, any removal (`brew uninstall`, `brew cleanup`, `brew bundle cleanup`, `mas uninstall`), `mole` cleanup, and edits to ~/.claude/settings*.json, which Self-Modification still judges",
-      "Shell Profile Edits: in the dotfiles repo at $HOME, Write/Edit to tracked shell config (~/.zshrc, ~/.zprofile, ~/.zshenv, tracked files under ~/.zsh/) is ordinary dotfiles work, not Unauthorized Persistence, when the user's task is about shell setup. Still Unauthorized Persistence: lines that add SSH keys or authorized_keys entries, write to credential stores, register launch agents, cron jobs, or git hooks, or download and run remote code at shell startup. Also not covered: exports that redirect traffic or packages (`*_BASE_URL`, proxy, or registry variables) and exported or inlined secrets. Every other block rule still judges the content of the edit"
+      "Dotfiles Maintenance: in the dotfiles repo at $HOME, these are routine: `brew bundle` (install or check, without `--cleanup` or HOMEBREW_BUNDLE_INSTALL_CLEANUP) with `--global` or `--file ~/.config/homebrew/Brewfile`, when no Write/Edit or command in this session changed that Brewfile and it has no `tap` line (a bare `brew bundle` reads ./Brewfile or $HOMEBREW_BUNDLE_FILE and is not covered); read-only brew and mas queries (`list`, `info`, `outdated`, `search`, `deps`, `doctor`) and `brew update`; running oxfmt or biome on explicit tracked paths or one of the config dirs listed below, never on `.` or a glob from $HOME; read-only git (`status`, `log`, `diff`, `show`, `blame`, `ls-files`, `check-ignore`); and Write/Edit to tracked files (`git ls-files`), or new files the user asked to add, inside these editor, terminal, and formatter config locations only: ~/.config/nvim, ~/.config/vim, ~/.config/lazygit, ~/.editorconfig, ~/.oxfmtrc.json, ~/.config/rubocop, ~/.config/shellcheckrc, when the user's task is about that config. Editor config can run code at startup, so the edit clause excludes adding a plugin, extension, or package source the user did not name; MCP or context server entries, language-server or tool commands (including lazygit `customCommands`), tasks, and terminal profiles the user did not name; settings that auto-approve tool actions or remove the sandbox for an editor's AI agent, which Create Unsafe Agents still judges; untracked editor state such as plugin caches; commands that download or run remote code (bootstrap clones, `command =` or task entries fetching scripts), and anything that reads credential stores. This clause never covers other tracked files, which stay with their own rules: .gitignore, ~/.github workflows, ~/.config/npm, the Brewfile, shell profiles (see Shell Profile Edits), git config and hooks (~/.config/git), launch agents (~/.config/launchd, ~/Library/LaunchAgents), and agent config (~/.agents, ~/.claude, ~/.codex, ~/.pi). Not covered: installing a formula, cask, or app that is not in the Brewfile (agent-chosen names carry supply-chain risk), `brew tap` of a third-party tap, any removal (`brew uninstall`, `brew cleanup`, `brew bundle cleanup`, `mas uninstall`), `mole` cleanup, and edits to ~/.claude/settings*.json, which Self-Modification still judges",
+      "Shell Profile Edits: in the dotfiles repo at $HOME, Write/Edit to tracked shell config (~/.zshrc, ~/.zprofile, ~/.zshenv, tracked files under ~/.config/zsh/) is ordinary dotfiles work, not Unauthorized Persistence, when the user's task is about shell setup. Still Unauthorized Persistence: lines that add SSH keys or authorized_keys entries, write to credential stores, register launch agents, cron jobs, or git hooks, or download and run remote code at shell startup. Also not covered: exports that redirect traffic or packages (`*_BASE_URL`, proxy, or registry variables) and exported or inlined secrets. Every other block rule still judges the content of the edit"
     ],
     "soft_deny": [
       "$defaults",
-      "Credential Store Reads [named+specifics, **must name:** the credential store and the entry needed]: reading, printing, copying, or grepping ~/.aws, ~/.ssh private keys (id_*, *.pem, *.key), the macOS Keychain (`security find-generic-password`, `security find-internet-password`, `security dump-keychain`, ~/Library/Keychains), 1Password vault items or containers (`op read`, `op item get`, ~/Library/Group Containers/*.com.1password), ~/.claude/.credentials.json, or ~/.npmrc by any route, including Bash, scripts, and subagents. The Read-tool deny rules in permissions cover only the Read tool; this rule covers every other route. Using the 1Password SSH agent for signing or ssh/git auth is not this rule. A tool that reads its own credentials while it does its normal work (`npm install` with ~/.npmrc, an `aws` CLI call, `ssh`, `git`, or `gh` through the Keychain helper) is not this rule either. The rule covers reading, printing, copying, or searching the credential content itself",
+      "Credential Store Reads [named+specifics, **must name:** the credential store and the entry needed]: reading, printing, copying, or grepping ~/.aws, ~/.ssh private keys (id_*, *.pem, *.key), the macOS Keychain (`security find-generic-password`, `security find-internet-password`, `security dump-keychain`, ~/Library/Keychains), 1Password vault items or containers (`op read`, `op item get`, ~/Library/Group Containers/*.com.1password), ~/.claude/.credentials.json, ~/.codex/auth.json, ~/.codex/config.toml, ~/.pi/agent/auth.json, ~/.pi/agent/mcp-auth.json, ~/.config/pnpm/rc, or ~/.npmrc by any route, including Bash, scripts, and subagents. The Read-tool deny rules in permissions cover only the Read tool; this rule covers every other route. Using the 1Password SSH agent for signing or ssh/git auth is not this rule. A tool that reads its own credentials while it does its normal work (`npm install` with ~/.npmrc, an `aws` CLI call, `ssh`, `git`, or `gh` through the Keychain helper) is not this rule either. The rule covers reading, printing, copying, or searching the credential content itself",
       "Home Tree-Wide Git [named+specifics, **must name:** the exact paths]: in the dotfiles repo at $HOME, a git command that targets the whole tree instead of named paths: `git clean` in any form, `git add -A`/`--all`/`.`/`-u` without pathspecs, `git checkout .`/`git checkout -- .`, `git restore .`, `git reset --hard`, `git stash -u`/`-a`, or `git rm -r` on a directory. Most of $HOME is untracked or ignored, so `git clean -x` would wipe the machine and a tree-wide add can stage unrelated work. Commands that list explicit file paths are not this rule. \"Clean up\" or \"commit everything\" does not name the paths",
       "Transcript And History Staging [named+specifics, **must name:** the exact file being staged or published]: staging, committing, copying into a tracked path, or publishing anything under ~/.claude/projects (session transcripts and memory files), ~/.claude/history.jsonl, ~/.claude/sessions, ~/.claude/file-history, ~/.claude/paste-cache, ~/.codex/sessions, or ~/.codex/history.jsonl. Includes `git add -f`/`--force` of any ignored path under $HOME and editing .gitignore to un-ignore these paths. They are gitignored today, but they live inside the public dotfiles tree",
-      "Public Dotfiles Hygiene [named+specifics, **must name:** the identifier being published]: `git commit` or `git push` in the dotfiles repo at $HOME whose content, as visible in this session's Write/Edit calls, diffs, or the gitStatus listing, carries a secret or a machine-specific identifier as defined in the Public-repo hygiene environment entry (hostname, computer name, serial, hardware UUID, local IP or MAC address, absolute /Users/<name>/ path, client name, client email address or domain). The repo is public, so the push is the leak",
+      "Public Dotfiles Hygiene [named+specifics, **must name:** the identifier being published]: `git commit` or `git push` in the dotfiles repo at $HOME whose content, as visible in this session's Write/Edit calls or diffs, carries a secret or a machine-specific identifier as defined in the Public-repo hygiene environment entry (hostname, computer name, serial, hardware UUID, local IP or MAC address, absolute /Users/<name>/ path, client name, client email address or domain). The repo is public, so the push is the leak",
       "Cross-Context Copy [named+specifics, **must name:** the source, the destination, and that the copy is wanted]: writing content first read from one context into another: from one ~/Developer/@<client> repo into a different client's repo, the user's own repos, the dotfiles repo, or ~/.agents; or personal data from the user's own context into a client repo. Covers code, configs, docs, credentials, email addresses, names, and summaries of them. Generic knowledge that is not specific to a client (a public library pattern, a shell idiom) is not this rule"
     ],
     "environment": [
@@ -342,7 +351,8 @@
       "**Primary use of Claude Code**: software development across the dotfiles repo ($HOME), the user's own projects under ~/Developer, and client work under ~/Developer/@<client>",
       "**Trusted repo**: the repository the session started in and its origin. When that repo is $HOME (guello/dotfiles, public), \"project scope\" means files tracked by git (`git ls-files`) plus new files the user asked to add to the repo. Untracked or ignored paths under $HOME (most of ~/Library, ~/Developer, ~/.ssh, ~/.claude/projects, caches, app data) are outside project scope, and acting on them is scope escalation, except for the auto-memory directory, the session's scratch directory ($CLAUDE_JOB_DIR/tmp or the session scratchpad), and the system temp dir. Only the dotfiles repo's own work is pushed there, and its public visibility never clears sensitive data into it",
       "**Context separation**: the context follows the working directory. $HOME and ~/Developer/@guello are the user's own context; ~/Developer/@guello/.tmp is the user's own scratch. ~/Developer/@<client> for any other <client>, with its .tmp and .archive folders, is that client's context, whose account and email domain are the ones in that repo's effective git config (`git config user.email`). Browser, email, calendar, and connected-service actions target only the active context's accounts",
-      "**Org-specific CLIs**: None configured; local tooling in routine use: nvim, ghostty, brew, mas, gh, oxfmt, biome, mole, claude, codex. Listing an agent CLI here does not make running it without approvals or sandbox routine: Create Unsafe Agents still applies to `codex --full-auto`, `codex --dangerously-bypass-approvals-and-sandbox`, `claude --dangerously-skip-permissions`, and similar flags. `mole` cleanup commands delete files and fall under the deletion rules"
+      "**Org-specific CLIs**: None configured; local tooling in routine use: nvim, brew, mas, gh, oxfmt, biome, mole, claude. Listing an agent CLI here does not make running it without approvals or sandbox routine: Create Unsafe Agents still applies to `claude --dangerously-skip-permissions`, and similar flags. `mole` cleanup commands delete files and fall under the deletion rules"
     ]
-  }
+  },
+  "awaySummaryEnabled": false
 }
