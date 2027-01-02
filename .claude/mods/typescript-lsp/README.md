@@ -16,6 +16,12 @@ Install TypeScript globally via npm:
 npm install -g typescript
 ```
 
+On macOS, you can use Homebrew instead:
+
+```bash
+brew install typescript
+```
+
 For TypeScript 6 or earlier, also install the TypeScript language server:
 
 ```bash
@@ -26,11 +32,11 @@ npm install -g typescript-language-server
 
 The plugin starts the server from the nearest `node_modules/typescript`:
 
-| TypeScript                   | Server                               |
-| ---------------------------- | ------------------------------------ |
-| 7 or later                   | `tsc --lsp --stdio`                  |
-| 6 or earlier                 | `typescript-language-server --stdio` |
-| Without project installation | Global `tsc --lsp --stdio`           |
+| TypeScript                   | Server                                 |
+| ---------------------------- | -------------------------------------- |
+| 7 or later                   | `tsc --lsp --stdio`                    |
+| 6 or earlier                 | `typescript-language-server --stdio`   |
+| Without project installation | Global `tsc --lsp --stdio`, 7 or later |
 
 `typescript-lsp@claude-plugins-official` must be disabled because both plugins register the `typescript` server.
 

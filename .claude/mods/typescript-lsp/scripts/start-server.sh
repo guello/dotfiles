@@ -10,7 +10,11 @@ set -euo pipefail
 
 require() {
   if ! command -v "$1" >/dev/null 2>&1; then
-    printf 'typescript-lsp: %s not found, run "npm install -g %s"\n' "$1" "$2" >&2
+    local hint="\"npm install -g $2\""
+    if [[ "$OSTYPE" == darwin* ]]; then
+      hint="\"brew install $2\" or $hint"
+    fi
+    printf 'typescript-lsp: %s not found, run %s\n' "$1" "$hint" >&2
     exit 127
   fi
 }

@@ -1,4 +1,5 @@
 {
+  "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
   "name": "checklist",
   "version": "0.0.1",
   "description": "Publish and update synced checklist pages on claude.ai",
