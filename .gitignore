@@ -30,7 +30,6 @@
 !/.config/rubocop/
 !/.config/terminal-browser/
 !/.config/vim/
-!/.config/vscode/
 !/.config/zsh/
 /.config/zsh/plugins/zsh-*/
 !/.config/.bunfig.toml
