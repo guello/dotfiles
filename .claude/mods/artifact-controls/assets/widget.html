@@ -1,0 +1,636 @@
+<style id="artifact-controls-style">
+  [data-variant][hidden] {
+    display: none !important;
+  }
+  iframe[data-variant] {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  artifact-controls {
+    --skin: light-dark(#fff, #303030);
+    --edge: light-dark(#e3e3e3, #474747);
+    --ring: light-dark(#fff, #0b0b0b);
+    --ink: light-dark(rgb(0 0 0/0.9), rgb(255 255 255/0.93));
+    --soft: light-dark(rgb(0 0 0/0.6), rgb(255 255 255/0.57));
+    --hint: light-dark(rgb(0 0 0/0.537), rgb(255 255 255/0.455));
+    --line: light-dark(rgb(0 0 0/0.08), rgb(255 255 255/0.04));
+    --disc: light-dark(rgb(0 0 0/0.05), rgb(255 255 255/0.075));
+    --hover: light-dark(rgb(0 0 0/0.1), rgb(255 255 255/0.075));
+    --tip: light-dark(#0b0b0b, #303030);
+    --tip-ink: light-dark(#fff, rgb(255 255 255/0.93));
+    --accent: light-dark(#1757ac, #6aabf1);
+    --tint: rgb(37 125 224/0.12);
+    --shade: light-dark(hsl(0 0% 4.3%/0.08), rgb(0 0 0/0.24));
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    overflow: hidden;
+    pointer-events: none;
+    color-scheme: light dark;
+    color: var(--ink);
+    font:
+      13px/17px ui-sans-serif,
+      -apple-system,
+      system-ui,
+      "Segoe UI",
+      sans-serif;
+    letter-spacing: normal;
+    -webkit-font-smoothing: antialiased;
+    text-align: start;
+    text-transform: none;
+  }
+  :root[data-theme="light"] artifact-controls {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] artifact-controls {
+    color-scheme: dark;
+  }
+  artifact-controls
+    :is(
+      input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+      select,
+      button
+    ) {
+    all: unset;
+    box-sizing: border-box;
+    height: 28px;
+    padding: 0 6px;
+    border-radius: 8px;
+    font:
+      15px/21px ui-sans-serif,
+      -apple-system,
+      system-ui,
+      "Segoe UI",
+      sans-serif;
+    color: var(--ink);
+  }
+  artifact-controls :is(input[type="text"], input:not([type])) {
+    flex: 1;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+  artifact-controls input::placeholder {
+    color: var(--hint);
+    opacity: 1;
+  }
+  artifact-controls :is(select, button) {
+    cursor: pointer;
+  }
+  artifact-controls
+    :is(
+      select,
+      button,
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"]
+    ):focus-visible {
+    outline: 2px solid var(--accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    artifact-controls :is(select, button):hover {
+      background: var(--hover);
+    }
+  }
+  @media (pointer: coarse) {
+    artifact-controls :is(input, select) {
+      font-size: 16px !important;
+    }
+  }
+</style>
+<script id="artifact-controls-script">
+  if (!customElements.get("artifact-controls")) {
+    const CSS = `
+*{box-sizing:border-box;margin:0}
+button,a{font:inherit;color:inherit;border:0;background:none;padding:0;text-decoration:none;outline:0}
+svg{display:block;width:20px;height:20px;fill:currentColor}
+.corner{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:var(--soft);opacity:0;scale:.45;transition:opacity .2s ease,scale .2s cubic-bezier(.165,.84,.44,1)}
+.side{position:absolute;top:-16px;width:5px;height:32px;border-radius:3px;background:var(--soft);opacity:0;transition:opacity .2s ease}
+[data-slot=l]{left:3px}[data-slot=r]{right:3px}
+.dragging :is(.corner,.side){opacity:.35}
+.dragging :is(.corner,.side).on{opacity:.6}.dragging .corner.on{scale:1}
+#skin{position:absolute;left:-1px;top:-1px;border:2px solid var(--edge);background:var(--skin);filter:drop-shadow(0 4px 10px var(--shade)) drop-shadow(0 1px 3px var(--shade));transition:filter .2s;will-change:transform}
+.open #skin{filter:drop-shadow(0 2px 2px var(--shade)) drop-shadow(0 6px 8px var(--shade))}
+.dragging #skin{filter:drop-shadow(0 10px 14px var(--shade)) drop-shadow(0 6px 8px var(--shade)) drop-shadow(0 2px 4px var(--shade))}
+#puck{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:grab;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
+#puck>*{grid-area:1/1}
+#disc{width:44px;height:44px;border-radius:50%;background:var(--disc);opacity:0;transition:opacity .06s}
+#icon svg{width:24px;height:24px}
+.open #puck{pointer-events:none}.open #icon{scale:.8}
+.dragging #puck{cursor:grabbing}
+.tip{position:absolute;height:24px;padding:3px 8px;border-radius:6px;background:var(--tip);color:var(--tip-ink);box-shadow:inset 0 0 0 1px rgb(255 255 255/.04),0 1px 2px rgb(11 11 11/.06),0 2px 8px var(--shade);line-height:18px;white-space:nowrap;pointer-events:none;opacity:0;scale:.98;transition:opacity .12s cubic-bezier(.1,1.18,0,1),scale .12s cubic-bezier(.32,.72,0,1)}
+#tip{right:52px;top:10px}
+#tip kbd{margin-left:8px;font-family:inherit;font-size:12px;letter-spacing:1px;color:rgb(255 255 255/.57)}
+#name-tip{top:-24px}
+.left #tip{right:auto;left:52px}
+#puck:focus-visible #disc{opacity:1;box-shadow:inset 0 0 0 1px var(--ring),0 0 0 1px #257de0,0 0 0 1.7px rgb(23 87 172/.04),0 0 0 2.3px rgb(23 87 172/.04),0 0 0 2.9px rgb(23 87 172/.04),0 0 0 3.6px rgb(23 87 172/.04),0 0 0 4.5px rgb(23 87 172/.04),0 0 0 5.6px rgb(23 87 172/.02),0 0 0 7px rgb(23 87 172/.02)}
+#puck:focus-visible #tip{opacity:1;scale:1}
+@media(hover:hover) and (pointer:fine){#puck:hover :is(#disc,#tip){opacity:1}#puck:hover #tip{scale:1;transition-delay:.3s}}
+.dragging :is(#disc,#tip),.open :is(#disc,#tip){opacity:0!important}
+#card{position:absolute;left:50%;bottom:16px;width:min(560px,100% - 32px);height:74px;translate:-50% 0;opacity:0}
+.open #card{pointer-events:auto}
+#top{display:flex;align-items:center;gap:2px;height:30px;padding:0 8px 0 12px;border-bottom:1px solid var(--line);color:var(--soft)}
+#label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#links{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
+#links a{flex:none;display:grid;place-items:center;min-width:28px;height:22px;border-radius:6px;font-variant-numeric:tabular-nums}
+#links a[aria-current]{background:var(--tint);color:var(--accent)}
+#bottom{display:flex;align-items:center;gap:4px;height:44px;padding:8px}
+#chip{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:4px;height:28px;padding:4px 9px;border-radius:8px;background:var(--tint);color:var(--accent);font-size:14px;line-height:20px;font-weight:435}
+#chip svg{flex:none;margin:-4px 0 -4px -4px}
+#name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#controls{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:4px}
+#hint{padding-left:6px;font-size:15px;line-height:21px;color:var(--hint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;cursor:pointer}
+:is(#links a,.step):focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+@media(hover:hover) and (pointer:fine){#links a:not([aria-current]):hover,.step:hover{background:var(--hover);color:var(--ink)}#card:has(:is(#links a,.step):hover) #name-tip{opacity:1;scale:1;transition-delay:.3s}}
+@media(pointer:coarse){#hint{display:none}}
+@media(max-width:700px){.framed #card{bottom:68px}}
+@media(max-width:480px){#chip{max-width:40%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}`;
+
+    const svg = (path) => `<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${path}"/></svg>`;
+    const SLIDERS = svg(
+      "M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z",
+    );
+    const LEFT = svg(
+      "M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z",
+    );
+    const RIGHT = svg(
+      "M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z",
+    );
+    const HTML = `<style>${CSS}</style>
+<div id="root">
+${["tl", "tr", "bl", "br"].map((slot) => `<span class="corner" data-slot="${slot}"></span>`).join("")}
+<span class="side" data-slot="l"></span><span class="side" data-slot="r"></span>
+<div id="skin"></div>
+<div id="card" role="dialog" aria-label="Customize" inert>
+<div id="top"><span id="label"></span><nav id="links" aria-label="Variants"></nav></div>
+<div id="bottom">
+<span id="chip">${SLIDERS}<output id="name"></output></span>
+<div id="controls"><slot></slot></div>
+<button class="step" type="button" data-step="-1" aria-label="Previous variant">${LEFT}</button>
+<button class="step" type="button" data-step="1" aria-label="Next variant">${RIGHT}</button>
+</div>
+<span id="name-tip" class="tip" aria-hidden="true"></span>
+</div>
+<button id="puck" type="button" aria-label="Customize" aria-expanded="false" aria-controls="card" aria-describedby="help" aria-keyshortcuts="Alt+,">
+<span id="disc"></span><span id="icon">${SLIDERS}</span><span id="tip" class="tip" aria-hidden="true">Customize<kbd>${/Mac|iP/.test(navigator.platform) ? "⌥," : "Alt+,"}</kbd></span>
+</button>
+<span id="help" hidden>Drag, or press the arrow keys, to move to another corner or to the left or right edge.</span>
+</div>`;
+
+    const KEY = "artifact-controls";
+    const REST = 38,
+      ACTIVE = 44,
+      LIFTED = 48,
+      CARD_HEIGHT = 74,
+      INSET = 36,
+      TUCK = -6;
+    const CLAUDE_ROW = self === top ? 0 : 52;
+    const MARGIN = INSET + CLAUDE_ROW;
+    const TRAVEL = [470, 38],
+      SIZE = [600, 32],
+      COLLAPSE = [1540, 78.5];
+    const spring = (value) => ({ value, speed: 0 });
+    const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const touch = matchMedia("(pointer: coarse)");
+    const step = (part, target, [stiffness, damping], seconds) => {
+      if (reduced.matches) {
+        part.value = target;
+        part.speed = 0;
+        return;
+      }
+      for (let left = seconds; left > 0; left -= 0.0005) {
+        const slice = Math.min(left, 0.0005);
+        part.speed += (stiffness * (target - part.value) - damping * part.speed) * slice;
+        part.value += part.speed * slice;
+      }
+      if (Math.abs(target - part.value) < 0.05 && Math.abs(part.speed) < 2) {
+        part.value = target;
+        part.speed = 0;
+      }
+    };
+
+    customElements.define(
+      "artifact-controls",
+      class extends HTMLElement {
+        connectedCallback() {
+          if (this.shadowRoot) return;
+          const host = this,
+            shadow = host.attachShadow({ mode: "open" });
+          shadow.innerHTML = HTML;
+          const $ = (id) => shadow.getElementById(id);
+          const variants = [...document.querySelectorAll("[data-variant]")];
+          const control = host.querySelector("input,select,button"),
+            card = $("card");
+          $("label").textContent = document.title;
+          if (!host.children.length) {
+            const hint = document.createElement("span");
+            hint.id = "hint";
+            hint.textContent = "Press ← or → to switch";
+            $("controls").replaceChildren(hint);
+          }
+
+          const links = variants.map((variant, i) => {
+            const link = document.createElement("a");
+            link.href = "#" + variant.id;
+            link.textContent = i + 1;
+            link.setAttribute("aria-label", variant.dataset.variant);
+            return link;
+          });
+          $("links").append(...links);
+          let current = 0;
+          const show = () => {
+            const index = variants.findIndex((variant) => "#" + variant.id === location.hash);
+            if (index >= 0) current = index;
+            variants.forEach((variant, i) => {
+              variant.hidden = i !== current;
+              if (i === current && variant.dataset.src && !variant.getAttribute("src"))
+                variant.src = variant.dataset.src;
+            });
+            links.forEach((link, i) =>
+              i === current
+                ? link.setAttribute("aria-current", "true")
+                : link.removeAttribute("aria-current"),
+            );
+            links[current]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+            $("name").textContent = variants[current]?.dataset.variant ?? "";
+          };
+          const nameTip = $("name-tip");
+          card.addEventListener("pointerover", (event) => {
+            const target = event.target.closest("#links a,.step");
+            if (!target) return;
+            nameTip.textContent = target.ariaLabel;
+            const box = target.getBoundingClientRect(),
+              frame = card.getBoundingClientRect(),
+              width = nameTip.offsetWidth;
+            nameTip.style.left =
+              clamp(box.left + box.width / 2 - width / 2, 4, innerWidth - width - 4) -
+              frame.left +
+              "px";
+          });
+          const go = (by) => {
+            location.hash = variants[(current + by + variants.length) % variants.length].id;
+          };
+          let focused = null;
+          card.addEventListener("focusin", (event) => {
+            focused = event.target;
+          });
+          addEventListener("hashchange", () => {
+            show();
+            if (mode === "open" && !host.matches(":focus-within"))
+              (touch.matches || links.includes(focused) ? links[current] : focused)?.focus({
+                preventScroll: true,
+              });
+          });
+          for (const button of shadow.querySelectorAll(".step"))
+            button.addEventListener("click", () => go(+button.dataset.step));
+
+          const saved = (() => {
+            try {
+              return JSON.parse(localStorage.getItem(KEY)) || {};
+            } catch {
+              return {};
+            }
+          })();
+          const root = $("root"),
+            puck = $("puck"),
+            skin = $("skin"),
+            disc = $("disc"),
+            icon = $("icon");
+          root.classList.toggle("framed", CLAUDE_ROW > 0);
+          const marks = [...shadow.querySelectorAll(".corner,.side")],
+            corners = marks.slice(0, 4);
+          const body = { x: spring(0), y: spring(0), size: spring(REST), extra: spring(0) };
+          let slot = marks.some((mark) => mark.dataset.slot === saved.slot) ? saved.slot : "bl";
+          let edge = Number.isFinite(saved.edge) ? clamp(saved.edge, 0, 1) : 0.5;
+          let mode = "rest",
+            lifted = false,
+            peek = false,
+            drag = null,
+            suppressClick = false,
+            last = 0,
+            running = false;
+          let w = 0,
+            h = 0,
+            cardWidth = 0,
+            cardBottom = 0;
+
+          const place = (name, out) => {
+            if (name.length === 1) {
+              const x = out ? INSET : TUCK;
+              return {
+                x: name === "l" ? x : w - x,
+                y: MARGIN + edge * (h - 2 * MARGIN),
+              };
+            }
+            return {
+              x: name.endsWith("l") ? INSET : w - INSET,
+              y: name.startsWith("t") ? MARGIN : h - MARGIN,
+            };
+          };
+          const nearest = (x, y, vx = 0, vy = 0) => {
+            if (x < 16 || x > w - 16) return x < w / 2 ? "l" : "r";
+            return (y + vy * 0.13 < h / 2 ? "t" : "b") + (x + vx * 0.13 < w / 2 ? "l" : "r");
+          };
+          const setEdge = (y) => {
+            edge = Math.round(clamp((y - MARGIN) / (h - 2 * MARGIN), 0, 1) * 100) / 100;
+          };
+
+          const draw = () => {
+            const x = body.x.value,
+              y = body.y.value,
+              size = body.size.value,
+              extra = Math.max(0, body.extra.value);
+            const part = Math.min(1, extra / (90 - 0.41 * size));
+            const width = size + extra,
+              height = size + (CARD_HEIGHT - size) * part;
+            const left = x - (size / 2) * (1 - part) - 22 * part;
+            const bottom = y + (size / 2) * (1 - part) + 22 * part;
+            skin.style.width = width + 2 + "px";
+            skin.style.height = height + 2 + "px";
+            skin.style.borderRadius = 1 + size / 2 + (14 - size / 2) * part + "px";
+            skin.style.transform = `translate(${left}px,${bottom - height}px)`;
+            puck.style.transform = `translate(${x}px,${y}px)`;
+            disc.style.scale = size / ACTIVE;
+            const reveal = mode === "open" ? clamp((width - cardWidth + 43) / 43, 0, 1) : 0;
+            card.style.opacity = reveal;
+            icon.style.opacity = 1 - reveal;
+            root.classList.toggle("left", x < w / 2);
+          };
+
+          const tick = (now) => {
+            const seconds = Math.min(0.032, Math.max(0, now - last) / 1000);
+            last = now;
+            let target,
+              size,
+              extra = 0;
+            if (mode === "open") {
+              target = { x: (w - cardWidth) / 2 + 22, y: cardBottom - 22 };
+              size = ACTIVE;
+              if (
+                body.extra.value > 0 ||
+                Math.hypot(target.x - body.x.value, target.y - body.y.value) < 12
+              )
+                extra = cardWidth - ACTIVE;
+            } else if (mode === "drag") {
+              target = drag;
+              size = LIFTED;
+            } else {
+              target = place(slot, peek);
+              if (lifted && Math.hypot(target.x - body.x.value, target.y - body.y.value) < 15) {
+                lifted = false;
+                if (!peek) body.size.speed = -320;
+              }
+              size = lifted ? LIFTED : peek ? ACTIVE : REST;
+            }
+            step(body.size, size, SIZE, seconds);
+            if (mode === "rest" && body.extra.value > 0) {
+              step(body.extra, reduced.matches ? 0 : -24, COLLAPSE, seconds);
+              if (body.extra.value <= 0) body.extra = spring(0);
+              target = { x: body.x.value, y: body.y.value };
+            } else step(body.extra, extra, TRAVEL, seconds);
+            if (mode === "drag") {
+              body.x.value = target.x;
+              body.y.value = target.y;
+            } else {
+              step(body.x, target.x, TRAVEL, seconds);
+              step(body.y, target.y, TRAVEL, seconds);
+            }
+            draw();
+            const isStill =
+              mode !== "rest" ? mode === "drag" || extra > 0 : body.extra.value === 0 && !lifted;
+            const goal = mode === "rest" ? place(slot, peek) : target;
+            if (
+              isStill &&
+              body.x.value === goal.x &&
+              body.y.value === goal.y &&
+              body.size.value === size &&
+              body.extra.value === extra
+            )
+              running = false;
+            else requestAnimationFrame(tick);
+          };
+          const wake = () => {
+            if (running) return;
+            running = true;
+            last = performance.now();
+            requestAnimationFrame(tick);
+          };
+
+          const settle = (next) => {
+            slot = next;
+            try {
+              localStorage.setItem(KEY, JSON.stringify({ slot, edge }));
+            } catch {}
+            wake();
+          };
+          const open = () => {
+            mode = "open";
+            lifted = false;
+            root.classList.add("open");
+            puck.setAttribute("aria-expanded", "true");
+            puck.tabIndex = -1;
+            card.inert = false;
+            const first = touch.matches ? links[current] : (control ?? links[current]);
+            first?.focus({ preventScroll: true });
+            wake();
+          };
+          const close = () => {
+            if (mode !== "open") return;
+            mode = "rest";
+            peek = false;
+            body.x.speed = body.y.speed = 0;
+            root.classList.remove("open");
+            puck.setAttribute("aria-expanded", "false");
+            puck.tabIndex = 0;
+            card.inert = true;
+            wake();
+          };
+
+          puck.addEventListener("pointerdown", (event) => {
+            if (event.button !== 0 || mode !== "rest") return;
+            suppressClick = false;
+            drag = {
+              id: event.pointerId,
+              startX: event.clientX,
+              startY: event.clientY,
+              dx: body.x.value - event.clientX,
+              dy: body.y.value - event.clientY,
+              x: body.x.value,
+              y: body.y.value,
+              trail: [],
+            };
+            puck.setPointerCapture(event.pointerId);
+          });
+          puck.addEventListener("pointermove", (event) => {
+            if (!drag || event.pointerId !== drag.id) return;
+            if (mode !== "drag") {
+              if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 4) return;
+              mode = "drag";
+              lifted = suppressClick = true;
+              body.extra = spring(0);
+              root.classList.add("dragging");
+              for (const mark of corners) {
+                const at = place(mark.dataset.slot);
+                mark.style.translate = `${at.x}px ${at.y}px`;
+              }
+            }
+            drag.x = event.clientX + drag.dx;
+            drag.y = event.clientY + drag.dy;
+            drag.trail.push([event.timeStamp, drag.x, drag.y]);
+            while (drag.trail.length > 2 && event.timeStamp - drag.trail[0][0] > 80)
+              drag.trail.shift();
+            const on = nearest(drag.x, drag.y);
+            for (const mark of marks) {
+              mark.classList.toggle("on", mark.dataset.slot === on);
+              if (mark.className.startsWith("side")) mark.style.translate = `0 ${drag.y}px`;
+            }
+            wake();
+          });
+          const release = (event) => {
+            if (!drag || event.pointerId !== drag.id) return;
+            const { trail, x, y } = drag;
+            drag = null;
+            if (mode !== "drag") return;
+            mode = "rest";
+            peek = false;
+            body.x = spring(x);
+            body.y = spring(y);
+            root.classList.remove("dragging");
+            const [t0, x0, y0] = trail[0],
+              [t1, x1, y1] = trail.at(-1);
+            const seconds = (t1 - t0) / 1000;
+            const isFling = event.type === "pointerup" && event.timeStamp - t1 < 80 && seconds > 0;
+            setEdge(y);
+            settle(
+              isFling ? nearest(x, y, (x1 - x0) / seconds, (y1 - y0) / seconds) : nearest(x, y),
+            );
+          };
+          for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
+            puck.addEventListener(type, release);
+          puck.addEventListener("click", (event) => {
+            if (suppressClick && event.detail) {
+              suppressClick = false;
+              return;
+            }
+            if (mode === "rest") open();
+          });
+          const setPeek = (value) => {
+            if (mode === "rest") {
+              peek = value;
+              wake();
+            }
+          };
+          puck.addEventListener("pointerenter", (event) => {
+            if (event.pointerType === "mouse") setPeek(true);
+          });
+          puck.addEventListener("pointerleave", () => setPeek(puck.matches(":focus-visible")));
+          puck.addEventListener("focus", () => setPeek(puck.matches(":focus-visible")));
+          puck.addEventListener("blur", () => setPeek(false));
+          puck.addEventListener("keydown", (event) => {
+            const isTucked = slot.length === 1,
+              side = slot.at(-1),
+              row = isTucked ? (edge < 0.5 ? "t" : "b") : slot[0];
+            const next = {
+              ArrowLeft: isTucked
+                ? side === "r"
+                  ? row + "r"
+                  : slot
+                : side === "r"
+                  ? row + "l"
+                  : "l",
+              ArrowRight: isTucked
+                ? side === "l"
+                  ? row + "l"
+                  : slot
+                : side === "l"
+                  ? row + "r"
+                  : "r",
+              ArrowUp: isTucked ? slot : "t" + side,
+              ArrowDown: isTucked ? slot : "b" + side,
+            }[event.key];
+            if (!next || mode !== "rest") return;
+            event.preventDefault();
+            if (!isTucked) edge = row === "t" ? 0 : 1;
+            else if (next === slot)
+              edge = clamp(edge + ({ ArrowUp: -0.25, ArrowDown: 0.25 }[event.key] ?? 0), 0, 1);
+            peek = next.length === 2;
+            settle(next);
+          });
+
+          card.addEventListener("keydown", (event) => {
+            const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+            if (event.key === "Escape") {
+              event.preventDefault();
+              close();
+            } else if (by && !host.contains(event.target)) {
+              event.preventDefault();
+              go(by);
+            }
+          });
+          document.addEventListener(
+            "pointerdown",
+            (event) => {
+              if (!event.composedPath().includes(card)) close();
+            },
+            true,
+          );
+          addEventListener("blur", () =>
+            setTimeout(() => {
+              if (
+                document.activeElement?.tagName === "IFRAME" ||
+                !document.documentElement.matches(":hover")
+              )
+                close();
+            }),
+          );
+          const toggle = (event) => {
+            const { altKey, ctrlKey, metaKey, shiftKey } = event;
+            if (event.code !== "Comma" || !altKey || ctrlKey || metaKey || shiftKey) return;
+            event.preventDefault();
+            if (event.repeat) return;
+            if (mode === "rest") open();
+            else close();
+          };
+          document.addEventListener("keydown", toggle, true);
+          for (const variant of variants)
+            if (variant.tagName === "IFRAME")
+              variant.addEventListener("load", () =>
+                variant.contentDocument?.addEventListener("keydown", toggle, true),
+              );
+          document.documentElement.addEventListener("pointerleave", (event) => {
+            const { clientX: x, clientY: y, pointerType } = event;
+            if (mode !== "rest" || slot.length > 1 || pointerType !== "mouse") return;
+            if (x <= 0 || x >= w) return;
+            if (Math.abs(x - body.x.value) > 64 || Math.abs(y - body.y.value) > 29) return;
+            const isBelow = body.y.value >= y ? y + 66 <= h - MARGIN : y - 66 < MARGIN;
+            setEdge(y + (isBelow ? 66 : -66));
+            settle(slot);
+          });
+          const home = () => {
+            const at = place(slot, peek);
+            body.x = spring(at.x);
+            body.y = spring(at.y);
+            draw();
+          };
+          const resize = () => {
+            w = host.clientWidth;
+            h = host.clientHeight;
+            cardWidth = card.offsetWidth;
+            cardBottom = card.offsetTop + CARD_HEIGHT;
+            if (mode === "rest") home();
+            else wake();
+          };
+          new ResizeObserver(resize).observe(host);
+          show();
+          resize();
+        }
+      },
+    );
+  }
+</script>

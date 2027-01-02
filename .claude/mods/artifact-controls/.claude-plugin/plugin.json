@@ -1,0 +1,10 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "artifact-controls",
+  "version": "0.0.1",
+  "description": "Add a draggable control that switches variants to artifacts on claude.ai",
+  "author": {
+    "name": "Gabriele Canepa"
+  },
+  "license": "MIT"
+}
